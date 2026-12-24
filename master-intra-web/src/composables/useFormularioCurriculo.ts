@@ -95,7 +95,7 @@ export function validarRascunho(r: RascunhoCurriculo, mensagemObrigatorio: strin
   for (const issue of resultado.error.issues) {
     const campo = String(issue.path[0] ?? 'geral');
     if (erros[campo]) continue;
-    const ausente = issue.code === 'invalid_type' || (issue.code === 'too_small' && issue.minimum === 2) || issue.code === 'invalid_enum_value';
+    const ausente = issue.code === 'invalid_type' || (issue.code === 'too_small' && issue.minimum === 2) || issue.code === 'invalid_value';
     erros[campo] = ausente ? mensagemObrigatorio : issue.message;
   }
   return { ok: false, erros };

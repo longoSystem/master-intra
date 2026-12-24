@@ -19,5 +19,17 @@
     "build": "npm run build:contratos && npm run build --workspace master-intra-api && npm run build --workspace master-intra-web",
     "typecheck": "npm run build:contratos && npm run typecheck --workspace master-intra-api && npm run typecheck --workspace master-intra-web",
     "test": "npm run build:contratos && npm run test --workspace master-intra-api && npm run test --workspace master-intra-web"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.6",
+      "deepmerge-ts": "^8.0.3"
+    },
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.5",
+    "editorconfig": "^4.0.3",
+    "js-beautify": {
+      "glob": "^14.0.9"
+    }
   }
 }

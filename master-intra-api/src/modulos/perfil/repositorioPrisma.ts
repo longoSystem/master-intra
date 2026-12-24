@@ -31,7 +31,7 @@ import type {
 } from './ports.js';
 
 const tx = obterClienteTransacao;
-const camposCifradosSchema = z.record(z.string());
+const camposCifradosSchema = z.record(z.string(), z.string());
 const PRIVACIDADE_PADRAO: PrivacidadePerfilDto = {
   exibir_aniversario: true,
   exibir_tempo_casa: true,

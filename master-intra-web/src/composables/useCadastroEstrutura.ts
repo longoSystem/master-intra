@@ -15,7 +15,7 @@ export function textoOuNulo(valor: string): string | null {
 }
 
 /** Erros de validação Zod → mapa campo → mensagem genérica de campo obrigatório/inválido. */
-export function mapaErros(issues: readonly { path: readonly (string | number)[] }[], mensagem: string): Record<string, string> {
+export function mapaErros(issues: readonly { path: readonly PropertyKey[] }[], mensagem: string): Record<string, string> {
   return Object.fromEntries(issues.map((i) => [String(i.path[0] ?? ''), mensagem]));
 }
 

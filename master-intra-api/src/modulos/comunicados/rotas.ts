@@ -33,7 +33,7 @@ export interface DependenciasRotasComunicados {
 const paramId = z.object({ id: idSchema });
 const paramAnexo = z.object({ id: idSchema, anexoId: idSchema });
 const arquivarSchema = z.object({ arquivado: z.boolean() }).strict();
-const finalidadesQuery = z.object({ incluir_inativas: z.enum(['true', 'false']).transform((v) => v === 'true').default('false') });
+const finalidadesQuery = z.object({ incluir_inativas: z.enum(['true', 'false']).transform((v) => v === 'true').prefault('false') });
 
 /** /api/v1/comunicados — sessão + permissão COM; objeto sem acesso responde 404 (serviço). */
 export function criarRotasComunicados(deps: DependenciasRotasComunicados): FastifyPluginAsyncZod {

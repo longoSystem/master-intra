@@ -20,7 +20,7 @@ export const ambienteSchema = z
     API_PUBLIC_URL: textoOpcional,
     WEB_PUBLIC_URL: textoOpcional,
     CORS_ALLOWED_ORIGINS: z.string().default(''),
-    TRUST_PROXY: booleano.default('false'),
+    TRUST_PROXY: booleano.prefault('false'),
     APP_TIMEZONE_DEFAULT: z.string().default('America/Sao_Paulo'),
 
     JWT_ACCESS_SECRET: z.string().min(32),
@@ -36,7 +36,7 @@ export const ambienteSchema = z
     FIELD_ENCRYPTION_KEY: hex64,
     HASH_PEPPER: z.string().min(32),
 
-    OIDC_ENABLED: booleano.default('false'),
+    OIDC_ENABLED: booleano.prefault('false'),
     OIDC_ISSUER_URL: textoOpcional,
     OIDC_CLIENT_ID: textoOpcional,
     OIDC_CLIENT_SECRET: textoOpcional,
@@ -47,7 +47,7 @@ export const ambienteSchema = z
     SMTP_USER: textoOpcional,
     SMTP_PASS: textoOpcional,
     EMAIL_FROM: textoOpcional,
-    SMTP_USE_MAILPIT: booleano.default('false'),
+    SMTP_USE_MAILPIT: booleano.prefault('false'),
 
     STORAGE_DRIVER: z.enum(['local_private']).default('local_private'),
     STORAGE_LOCAL_DIR: z.string().default('./.private-storage'),
@@ -59,7 +59,7 @@ export const ambienteSchema = z
     ANTIVIRUS_DRIVER: z.enum(['none', 'clamav']).default('none'),
     CLAMAV_HOST: textoOpcional,
     CLAMAV_PORT: z.coerce.number().int().positive().optional().or(z.literal('').transform(() => undefined)),
-    WORKER_ENABLED: booleano.default('true'),
+    WORKER_ENABLED: booleano.prefault('true'),
     WORKER_INTERVAL_MS: inteiroPositivo.min(1000).default(30_000),
     /** RN-SOF-01: hosts internos (intranet) liberados para HTTP; demais URLs só HTTPS. */
     SOFTWARE_HOSTS_INTERNOS: z

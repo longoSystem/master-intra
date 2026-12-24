@@ -200,7 +200,7 @@ export const listarComunicadosQuerySchema = listagemBase.extend({
   finalidade_id: idSchema.optional(),
   status: z.enum(valoresEnum(StatusComunicado)).optional(),
   /** Arquivo (RF-COM-19): somente arquivados. */
-  arquivados: z.enum(['true', 'false']).transform((v) => v === 'true').default('false'),
+  arquivados: z.enum(['true', 'false']).transform((v) => v === 'true').prefault('false'),
 });
 export type ListarComunicadosQuery = z.infer<typeof listarComunicadosQuerySchema>;
 

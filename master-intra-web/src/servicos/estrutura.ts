@@ -47,7 +47,7 @@ export interface MapaEntidades {
 /** DTO retornado pela listagem de cada entidade. */
 export type DtoEstrutura<E extends EntidadeEstrutura> = MapaEntidades[E]['dto'];
 
-const ESQUEMAS: { [E in EntidadeEstrutura]: z.ZodType<MapaEntidades[E]['dto'], z.ZodTypeDef, unknown> } = {
+const ESQUEMAS: { [E in EntidadeEstrutura]: z.ZodType<MapaEntidades[E]['dto'], unknown> } = {
   unidades: unidadeSchema,
   departamentos: departamentoSchema,
   cargos: cargoSchema,

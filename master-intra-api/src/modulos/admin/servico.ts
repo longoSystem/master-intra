@@ -7,6 +7,7 @@ import {
   feriadosSchema,
   imagensIdentidadeSchema,
   modelosMensagemSchema,
+  SENHA_TAMANHO_MINIMO,
   SlotImagemIdentidade,
   StatusAntivirus,
   type ArmazenamentoModuloDto,
@@ -47,7 +48,7 @@ const EXTENSOES_IMAGEM = ['png', 'jpg', 'jpeg', 'webp'] as const;
 
 export const SEGURANCA_PADRAO: ConfiguracaoSegurancaDto = {
   sessao_inatividade_minutos: 30,
-  senha_tamanho_minimo: 10,
+  senha_tamanho_minimo: SENHA_TAMANHO_MINIMO,
   senha_expira_dias: null,
   tentativas_bloqueio: 5,
   mfa_obrigatorio_administradores: false,
@@ -110,7 +111,7 @@ export class ServicoAdmin {
   }
 
   /** Lê/grava um parâmetro validado e audita a alteração (sem valores sensíveis). */
-  private parametro<S extends z.ZodTypeAny>(chave: ChaveParametro, schema: S, padrao: z.output<S>) {
+  private parametro<S extends z.ZodType<object>>(chave: ChaveParametro, schema: S, padrao: z.output<S>) {
     return {
       ler: (ator: UsuarioAutenticado): Promise<z.output<S>> =>
         this.executar(ator, (ctx) => lerParametro(this.parametros, ctx, chave, schema, padrao)),

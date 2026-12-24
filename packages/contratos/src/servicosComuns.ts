@@ -30,7 +30,7 @@ export const MODULO_DO_CONTEUDO: Readonly<Record<TipoConteudo, ModuloCodigo>> = 
 
 /** Exclusões exigem confirmação explícita (RF-GER-11). */
 export const confirmacaoExclusaoQuerySchema = z.object({
-  confirmar: z.literal('true', { errorMap: () => ({ message: 'Confirme a exclusão com confirmar=true' }) }),
+  confirmar: z.literal('true', { error: 'Confirme a exclusão com confirmar=true' }),
 });
 
 // ---------------------------------------------------------------------------
@@ -137,7 +137,7 @@ export type CriarComentarioEntrada = z.infer<typeof criarComentarioEntradaSchema
 export const reagirEntradaSchema = z.object({ tipo: z.enum(valoresEnum(TipoReacao)) });
 export const resumoReacoesSchema = z.object({
   total: z.number().int().min(0),
-  por_tipo: z.record(z.enum(valoresEnum(TipoReacao)), z.number().int().min(0)),
+  por_tipo: z.partialRecord(z.enum(valoresEnum(TipoReacao)), z.number().int().min(0)),
   minha: z.enum(valoresEnum(TipoReacao)).nullable(),
 });
 export type ResumoReacoesDto = z.infer<typeof resumoReacoesSchema>;

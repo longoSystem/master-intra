@@ -1,0 +1,64 @@
+# Wave 02 — Backend: Chat e Reuniões, Canais (Blogs, Hotsites, Newsletter, TV) e Engajamento
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções CHT, CAN e ENG do documento de requisitos
+- IDs: RF-CHT-01..08, RN-CHT-01..03, RF-CAN-02..08, RN-CAN-01, RF-ENG-01..06, RN-ENG-01..03
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Automações `01_mvp_inicial` e `02_fase2_produtividade_pessoas` concluídas (gates verdes) e waves `01_` desta fase concluídas.
+- **Reutilize** os serviços das Fases 1 e 2 (visibilidade, anexos/antivírus, comentários, busca, auditoria, fila, `Notificador`, pendências, agenda, base de conhecimento, documentos, API de integração, moderação do SOC) — estenda por ports, não duplique.
+- Consulte `.alethe/elephant-state.md` e `README.md` raiz para os contratos globais já estabelecidos.
+
+## Escopo Permitido e Entregáveis
+
+### 1. Chat (`modulos/chat`)
+- Conversas individuais e em grupo com administradores, entrada/saída (RF-CHT-01/05); arquivos via pipeline de anexos (RF-CHT-02); resposta a mensagem (RF-CHT-03); presença, entrega e leitura (RF-CHT-04); busca no histórico só das conversas do usuário (RF-CHT-06); mensagem apagada vira "mensagem removida" (RN-CHT-02); acesso só de participantes — acesso por auditoria exige permissão especial e é registrado (RN-CHT-01).
+- Tempo real via WebSocket (`@fastify/websocket` — registre a dependência no relatório) autenticado pelo access token, com fallback de polling; contrato de eventos tipado em `@master-intra/contratos`.
+
+### 2. Reuniões online
+- Videoconferência por **integração** com provedor externo atrás de port (RN-CHT-03; motor próprio fora de escopo — seção 2.3); adaptador "link configurável" padrão; persiste **apenas metadados** (provedor, título, início/fim, participantes) e a URL da sala, aceita somente `https://` validada (Zod `url()` + esquema `https`, host do provedor configurado quando houver); agendamento pela agenda gerando o link (RF-CHT-07/08).
+
+### 3. Canais (`modulos/canais`)
+- Blogs por tema/público com autores (RF-CAN-02); hotsite de campanha por blocos tipados com HTML sanitizado (RF-CAN-03); newsletters manuais ou programadas pela fila com medição de envio, abertura (pixel) e cliques (redirect assinado, sem open redirect) (RF-CAN-04/05).
+- TV corporativa: locais, programação com ordem, duração e período (RF-CAN-06/07); endpoint de playlist por token de dispositivo (somente leitura) com cabeçalhos de cache para operar offline (RF-CAN-08); **rejeite conteúdo privado ou com dados pessoais** (RN-CAN-01).
+
+### 4. Engajamento (`modulos/engajamento`)
+- Stories em foto/vídeo expirando em 24 h (RF-ENG-01, RN-ENG-01); reconhecimentos ligados a valores da empresa, compartilhados na linha do tempo, com selos no perfil, sem autorreconhecimento e com limite por período (RF-ENG-02/03, RN-ENG-02); classificados com expiração de 30 dias e aviso de não intermediação (RF-ENG-04, RN-ENG-03); comunidades abertas/por convite (RF-ENG-05); moderação reutilizando o serviço do SOC (RF-ENG-06).
+
+### Regras transversais desta wave (backend)
+- Cada módulo em `master-intra-api/src/modulos/<modulo>/` com `rotas.ts` (schemas Zod de entrada/saída, sem regra de negócio), `casosDeUso/` ou `servico.ts`, `ports.ts` (interfaces de repositório) e `repositorioPrisma.ts` (implementação), registrados por injeção explícita em `aplicacao.ts`.
+- Toda rota autenticada usa o guard de sessão e o **verificador de permissão** (`modulo × acao × escopo`) da wave 03; acesso a recurso privado sem permissão responde **404** (CA-04 / RN-GER-01).
+- Todo dado listado passa pelo **serviço de visibilidade** (RN-GER-02: E entre tipos, OU dentro do mesmo tipo) — inclusive busca, contadores, feed e notificações.
+- Mutações relevantes gravam `logs_auditoria` (antes/depois sem dados sensíveis) na mesma transação.
+- Listagens com paginação, ordenação e filtros do contrato comum (RF-GER-05..07). Erros de domínio desacoplados do Fastify.
+- Testes Vitest de casos de uso com repositórios em memória (sem banco) + testes de rota via `app.inject` com dependências falsas, cobrindo caminho feliz, permissão negada (404/403) e validação (400).
+- Pendências do módulo entram no registro de provedores de "Minhas pendências" (RF-INI-11) e prazos usam o agendador de lembretes (RF-NOT-08).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Testes: não participante recebe 404 numa conversa; mensagem removida mantém marca; autorreconhecimento rejeitado; item de TV privado rejeitado.
+2. Conexão WebSocket rejeitada sem token válido.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

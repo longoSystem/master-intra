@@ -1,0 +1,65 @@
+# Wave 06 — Backend: Perfil do Colaborador, Página Inicial, Linha do Tempo e Aniversariantes
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções PER, INI, SOC, ANI e fluxo 8 (central de pendências) do documento de requisitos
+- IDs: RF-PER-01..17, RN-PER-01..04, RF-INI-01..12, RN-INI-01/02, RF-SOC-01..12, RN-SOC-01..03, RF-ANI-01..07, RN-ANI-01..03, RNF-SEG-05
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Waves `01_` a `05_` concluídas (contratos, schema Prisma e Unidade de Trabalho com contexto RLS disponíveis).
+- Use os enums e schemas de `@master-intra/contratos`; novos contratos HTTP desta wave devem ser adicionados lá (snake_case, sem `z.any()`).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Perfil (`modulos/perfil`)
+- `GET /perfil/:usuarioId` (cabeçalho, dados visíveis conforme privacidade — RF-PER-01/15) e `GET /perfil/eu`; edição de dados pessoais e de contato (RF-PER-02/03) com finalidade informada para campos sensíveis opcionais (RN-PER-03); campos de RH bloqueados ao colaborador (RN-PER-01).
+- Habilidades e interesses como etiquetas com sugestões mais usadas no departamento/empresa (RF-PER-04/05).
+- Quadro organizacional: superior, pessoa e subordinados diretos com contagem, navegação e busca; alerta de ausência de superior; sem ciclos (RF-PER-07..09, RN-PER-04). PDF do quadro pode ser gerado no frontend (registre a decisão).
+- Currículo (formação, experiências, cursos/palestras com certificado anexo, projetos, informações adicionais — RF-PER-10/11); busca do RH por habilidade/formação/experiência e campanha de atualização de dados (RF-PER-12).
+- **Ficha médica** (peso, altura, grupo sanguíneo) e **até dois contatos de emergência**: cifrados por campo (RNF-SEG-05), visíveis só ao titular e a quem ele autorizar (RN-PER-02, **decisão 13.7**), protegidos também pela RLS da wave 02 (RF-PER-13/14). **Zero break-glass:** sem bypass administrativo, sem endpoint de emergência e sem tabela/visão de "cartão de emergência"; ADMIN da empresa, RH, gestores e brigada **não** têm acesso automático — só por concessão explícita. Endpoints do titular: `GET/POST /perfil/ficha-medica/concessoes` (autorizado ativo da mesma empresa, escopo, `expira_em` opcional) e `POST /perfil/ficha-medica/concessoes/:id/revogar`; concessão vale só se `revogado_em IS NULL` e `(expira_em IS NULL OR expira_em > now())`. Cada leitura/alteração gera auditoria **só com metadados** (`ator_id`, `ficha_id`, ação, timestamp), nunca valores médicos em `logs_auditoria` ou logs (RN-LGP-04). A ficha é pessoal/autodeclarada, separada de prontuário ocupacional/ASO.
+- Privacidade do perfil (RF-PER-15), pedido de remoção encaminhado ao LGP (RF-PER-16) e percentual de preenchimento com pendências (RF-PER-17).
+
+### 2. Página inicial (`modulos/inicio`)
+- `GET /inicio/menu` (grupos Comunicação/Produtividade/Colaboração conforme permissões e configuração do admin — RF-INI-01..03), contadores (já entregues na wave 04 — reutilize), banners ativos (RF-INI-06), painéis configuráveis pelo admin com arranjo de colunas e ordem (RF-INI-07), atividades recentes dos colegas filtradas por visibilidade (RF-INI-09), **"Minhas pendências"** agregando apenas itens que exigem ação (RF-INI-11; nesta fase: comunicados e avisos — exponha um registro de provedores de pendência para as Fases 2/3 incluírem requisições, tarefas, documentos e cursos), links de app móvel configuráveis (RF-INI-12).
+
+### 3. Linha do tempo (`modulos/social`)
+- Publicação com texto, mídias (anexos da wave 04), marcação de pessoas, emoji, agendamento e visibilidade (RF-SOC-01/02); enquete pelo compositor delegando ao módulo de enquetes da wave 07 via port (RF-SOC-03 / RF-ENQ-08 — deixe o port pronto); feed cronológico com paginação por cursor (RF-SOC-04); reações e comentários (RF-SOC-05); cartões automáticos (RF-SOC-06/07); publicar na linha do tempo de colega (RF-SOC-08); editar/excluir a própria com marca "editado" (RF-SOC-09, RN-SOC-03); denúncia e moderação com motivo e aviso ao autor (RF-SOC-10/11, RN-SOC-01/02); fixar por período (RF-SOC-12).
+
+### 4. Aniversariantes (`modulos/aniversariantes`)
+- Listagem com filtros (hoje, semana, últimos 7 dias, este mês, próximos 15/30 dias — RF-ANI-01/02), **sem ano nem idade** (RN-ANI-01), ocultos pela privacidade não aparecem nem geram publicação (RN-ANI-02); mensagem de parabéns publicada na linha do tempo (RF-ANI-03); tempo de casa (RF-ANI-04); aniversário de contatos externos (RF-ANI-05, depende da wave 07 — use port); job diário de publicação automática agrupando pessoas do mesmo dia (RF-ANI-06, RN-ANI-03); aviso ao gestor sobre a equipe (RF-ANI-07).
+
+### Regras transversais desta wave (backend)
+- Cada módulo em `master-intra-api/src/modulos/<modulo>/` com `rotas.ts` (schemas Zod de entrada/saída, sem regra de negócio), `casosDeUso/` ou `servico.ts`, `ports.ts` (interfaces de repositório) e `repositorioPrisma.ts` (implementação), registrados por injeção explícita em `aplicacao.ts`.
+- Toda rota autenticada usa o guard de sessão e o **verificador de permissão** (`modulo × acao × escopo`) da wave 03; acesso a recurso privado sem permissão responde **404** (CA-04 / RN-GER-01).
+- Todo dado listado passa pelo **serviço de visibilidade** (RN-GER-02: E entre tipos, OU dentro do mesmo tipo) — inclusive busca, contadores, feed e notificações.
+- Mutações relevantes gravam `logs_auditoria` (antes/depois sem dados sensíveis) na mesma transação.
+- Listagens com paginação, ordenação e filtros do contrato comum (RF-GER-05..07). Erros de domínio desacoplados do Fastify.
+- Testes Vitest de casos de uso com repositórios em memória (sem banco) + testes de rota via `app.inject` com dependências falsas, cobrindo caminho feliz, permissão negada (404/403) e validação (400).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Testes provam que a ficha médica só é lida pelo titular ou autorizado com concessão válida (ADMIN, RH, gestor, autorizado revogado/expirado/inativo ou de outra empresa recebem 404) e que cada leitura gera auditoria sem valores médicos.
+2. Feed, aniversariantes e atividades recentes respeitam visibilidade e privacidade (ano de nascimento nunca serializado).
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

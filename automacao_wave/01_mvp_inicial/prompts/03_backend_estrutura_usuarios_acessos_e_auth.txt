@@ -1,0 +1,73 @@
+# Wave 03 — Backend: Estrutura Organizacional, Usuários, Perfis de Acesso e Autenticação
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções 3.1–3.3 (perfis e matriz), 5.1.2 (AUT), EST, ADM e 6.4 (segurança) do documento de requisitos
+- IDs: RF-AUT-01..10, RN-AUT-01..05, RF-EST-01..08, RN-EST-01/02, RF-ADM-01..05, RF-ADM-08/10, RN-ADM-01..03, RNF-SEG-02/03/06/08
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Waves `01_` e `02_` concluídas (contratos, schema Prisma e Unidade de Trabalho com contexto RLS disponíveis).
+- Use os enums e schemas de `@master-intra/contratos`; novos contratos HTTP desta wave devem ser adicionados lá (snake_case, sem `z.any()`).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Autenticação (`modulos/auth`)
+- `POST /api/v1/auth/login` (código/slug da empresa ou subdomínio + e-mail + senha — `LAC-03`; o tenant é resolvido por `empresa_identificadores` e o contexto `app.empresa_id_atual` é aplicado **antes** de buscar o usuário): mensagem genérica em erro (RN-AUT-03), bloqueio temporário após `LOGIN_MAX_FAILED_ATTEMPTS` (RF-AUT-06), usuário inativo não entra (RN-AUT-05), troca obrigatória no primeiro acesso (RF-AUT-05), etapa MFA TOTP de 6 dígitos quando ativo (RF-AUT-04, `otplib`, segredo cifrado).
+- Tokens: access JWT curto (`JWT_ACCESS_SECRET`) no corpo com `sub` e `empresa_id`; refresh opaco **rotativo** em cookie `HttpOnly; Secure; SameSite=Strict` (hash em `sessoes`; o valor opaco carrega o identificador não secreto da empresa para aplicar o contexto antes da busca; detecção de reuso revoga a família). Expiração por inatividade: 30 min para perfis administrativos e 8 h para os demais (RNF-SEG-06).
+- `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/sessoes` e `DELETE /auth/sessoes/:id` (RF-AUT-07/08), `POST /auth/esqueci-senha` (resposta sempre neutra; token de uso único, 30 min — RN-AUT-02, e-mail via port `ServicoEmail`), `POST /auth/redefinir-senha`, `POST /auth/trocar-senha`, `POST /auth/mfa/ativar` e `/mfa/confirmar`, `GET /auth/eu` (perfil + permissões efetivas + módulos ativos para montar o menu — RF-INI-03).
+- Política de senha (RN-AUT-04): mínimo 12 caracteres, rejeição de lista de senhas comuns embarcada (arquivo local, sem rede). Hash Argon2id (fallback bcrypt) — RNF-SEG-02.
+- Termos (RF-AUT-10): `GET /auth/termos-pendentes`, `POST /auth/aceitar-termos` registrando versão; `GET /publico/empresas/:slug/login-config` com banners de login (RF-AUT-09) e identidade visual da empresa, sem autenticação (slug inexistente ou inativo → 404 genérico).
+- SSO OIDC (RF-AUT-03): adaptador atrás de port, registrado **somente** quando `OIDC_ENABLED=true`; documente a configuração.
+- Inativação/desligamento de usuário revoga todas as sessões (efeito em ≤ 5 min — RN-AUT-05) e as concessões de ficha médica em que ele é titular ou autorizado (decisão 13.7, garantido também por trigger da wave 02). Rate limit específico nas rotas de auth (RNF-SEG-08).
+
+### 2. Autorização (`modulos/acessos`)
+- Serviço `VerificadorPermissao` (`pode(usuario, modulo, acao, recurso?)`) baseado em `perfil_permissoes` e `usuario_perfis` (admin por módulo — RF-ADM-05), com escopos `TODOS/EQUIPE/AREA/PROPRIOS` (equipe = subordinados via `superior_id`).
+- Decorators/hooks Fastify `exigirAutenticacao` e `exigirPermissao(modulo, acao)`, que também abrem a Unidade de Trabalho aplicando `SELECT set_config('app.empresa_id_atual', $1, true)` e `SELECT set_config('app.usuario_id_atual', $1, true)` a partir do token (nunca de parâmetro do cliente).
+- CRUD de perfis personalizados e permissões (RF-ADM-04/05) respeitando RN-ADM-02 (ninguém concede o que não possui) e RN-ADM-01 (sempre ≥ 1 admin geral ativo).
+
+### 3. Estrutura organizacional (`modulos/estrutura`)
+- CRUD de unidades (`MATRIZ`/`FILIAL`, respeitando o limite de unidades da empresa — erro de domínio `ErroConflito` mapeado da violação do trigger), acesso usuário × unidade (`usuario_unidades`), departamentos (hierarquia e responsável), cargos (descrição, responsabilidades, requisitos), competências e associação a cargos (RF-EST-01..04); exclusão bloqueada com pessoas ativas — apenas inativação (RN-EST-01); histórico de vigência em mudança de cargo/departamento (RN-EST-02).
+- Segmentos manuais e dinâmicos por regra (RF-EST-06/07) com avaliador de regra tipado (campos permitidos: unidade, departamento, cargo, admissão, perfil) e endpoint de pré-visualização de membros.
+- `GET /estrutura/meu-cargo` (RF-EST-08).
+
+### 4. Usuários (`modulos/usuarios`)
+- CRUD, inativação/reativação (RF-ADM-01), definição do superior imediato sem ciclos (RF-EST-05 / RN-PER-04), CPF cifrado + hash para busca.
+- Importação CSV (RF-ADM-02/03): `POST /usuarios/importacao/simular` (inclusões, alterações e inativações sem gravar) e `POST /usuarios/importacao/aplicar`; inativação em lote acima de 10% exige confirmação de um segundo administrador (RN-ADM-03).
+- Transferência de atividades de um usuário removido para outro (RF-ADM-10) como caso de uso reutilizável pelas fases seguintes.
+
+### Regras transversais desta wave (backend)
+- Cada módulo em `master-intra-api/src/modulos/<modulo>/` com `rotas.ts` (schemas Zod de entrada/saída, sem regra de negócio), `casosDeUso/` ou `servico.ts`, `ports.ts` (interfaces de repositório) e `repositorioPrisma.ts` (implementação), registrados por injeção explícita em `aplicacao.ts`.
+- Toda rota autenticada usa o guard de sessão e o **verificador de permissão** (`modulo × acao × escopo`) da wave 03; acesso a recurso privado sem permissão responde **404** (CA-04 / RN-GER-01).
+- Todo dado listado passa pelo **serviço de visibilidade** (RN-GER-02: E entre tipos, OU dentro do mesmo tipo) — inclusive busca, contadores, feed e notificações.
+- Mutações relevantes gravam `logs_auditoria` (antes/depois sem dados sensíveis) na mesma transação.
+- Listagens com paginação, ordenação e filtros do contrato comum (RF-GER-05..07). Erros de domínio desacoplados do Fastify.
+- Testes Vitest de casos de uso com repositórios em memória (sem banco) + testes de rota via `app.inject` com dependências falsas, cobrindo caminho feliz, permissão negada (404/403) e validação (400).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Fluxos de login, refresh rotativo, logout, bloqueio, recuperação de senha, MFA e aceite de termos cobertos por testes, incluindo erro genérico e usuário inativo.
+2. `VerificadorPermissao` testado contra a matriz 3.3 (ficha médica só do titular e autorizados; Administrador geral sem acesso a holerite).
+2.1. Testes provam que o login de um e-mail existente em outra empresa falha com mensagem genérica, que o token de uma empresa não acessa recurso de outra (404) e que criar unidade acima do limite retorna conflito.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

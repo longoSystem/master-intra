@@ -1,0 +1,84 @@
+# Wave 10 — Frontend: Comunicados, Avisos, Notícias, Institucional e Banners
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Skill `gemini-frontend-design`:** antes de criar ou alterar telas/componentes, leia `~/.claude/skills/gemini-frontend-design/SKILL.md` (Claude) ou `~/.gemini/config/skills/gemini-frontend-design/SKILL.md` (agy) e aplique suas regras de layout, cor, tipografia, imagem e movimento dentro da stack oficial.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- `automacao_wave/01_mvp_inicial/INDICE_VISUAL_REFERENCIAS.md` (tokens de estilo e mapeamento tela → requisito → o que aproveitar/adaptar)
+- `planejamento/telas-modelo/estilo-gemini-frontend/` (4 referências de estilo: login administrativo, sidebar com abas sublinhadas e estado vazio, dashboard de KPIs e modal de edição)
+- `planejamento/telas-modelo/telas-modelo-negocio/` (somente as telas listadas no escopo — abra cada imagem apenas quando for construir a tela correspondente)
+- Seções COM, AVI, NTC, INS e CAN (RF-CAN-01) do documento de requisitos
+- IDs: RF-COM-01..20, RN-COM-01..06, RF-AVI-01..08, RN-AVI-01/02, RF-NTC-01..09, RF-INS-01..07, RF-CAN-01, CA-01
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Waves `01_` a `09_` concluídas; os endpoints consumidos existem no backend (consulte `/api/v1/docs` ou os schemas de `@master-intra/contratos`).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Comunicados (`src/visoes/comunicados/`)
+- Caixa de entrada (filtros Não respondidos/Respondidos/Todos) e caixa de saída com número, assunto, situação, início e limite (RF-COM-10..12); status do comunicado e situação do destinatário exibidos separadamente com ícone + texto (RN-COM-01/02).
+- Criação em duas etapas (dados + destinatários/cópias/cópias ocultas por pessoa ou segmento, opções de comentário, posicionamento obrigatório, conclusão com comentário, respostas rápidas, agendamento, aviso por e-mail) (RF-COM-01..09).
+- Detalhe em formato de documento com painel lateral de status, limite, responsáveis e cópias, **pendentes destacados em vermelho** para o emissor, **cópias ocultas nunca exibidas** a quem não pode vê-las (RF-COM-13/14, RN-COM-05, CA-01); posicionamento com respostas rápidas e comentário; histórico; controle de leitura/alcance; botão de PDF de evidência (RF-COM-15..17/20); estado "concluído" com o motivo (`TODOS_RESPONDERAM`, `PRAZO_EXPIRADO`, `MANUAL`) e a data de conclusão, destinatários `DISPENSADO` sinalizados e fora do percentual, botão **Encerrar** (com confirmação) para autor/admin autorizado em comunicado sem limite de retorno, e "respondido fora do prazo" (RN-COM-03) — decisão 13.6.
+- Configuração de finalidades e arquivo (RF-COM-18).
+- Telas de referência:
+  - Tela 3 — `3 - Pagina de detalhe do comunicado.png` (RF-GER-13, RF-COM-02, RF-COM-13, RF-COM-14)
+  - Tela 3.2 — `3.2 - Comunicado Interno - Detalhes (Continuacao).jpg` (RF-COM-15, RF-COM-16)
+  - Tela 3.3 — `3.3 - Comunicado Interno - Adicionar (Parte 1).png` (RF-GER-03, RF-GER-17, RF-NOT-04, RF-COM-01, RF-COM-03, RF-COM-06, RF-COM-07, RF-COM-08, RF-COM-09)
+  - Tela 3.4 — `3.4 - Comunicado Interno - Adicionar (Parte 2).png` (RF-COM-01, RF-COM-04, RF-COM-05, RF-EST-06)
+  - Tela 3.5 — `3.5 - Comunicado Interno - Caixa de Entrada.png` (RF-GER-05, RF-GER-07, RF-GER-15, RF-GER-16, RF-COM-10, RF-COM-11, RF-COM-12, RF-COM-18)
+  - Tela 3.6 — `3.6 - Comunicado Interno - Detalhe Concluida.png` (Comprova status Concluída com destinatário pendente (RN-COM))
+
+### 2. Avisos (`src/visoes/avisos/`)
+- Lista com data em formato de calendário, abas Não vistos/Vistos, filtros por período/assunto/criador, detalhe em modal **sem marcar como visto** e botão "Vistar" (RF-AVI-01..05, RN-AVI-02); gestão com público-alvo, agendamento e encerramento, e alcance com percentual (RF-AVI-07/08).
+  - Tela 4 — `4 - Avisos - Lista Nao Vistos.png` (RF-GER-06, RF-AVI-01, RF-AVI-02, RF-AVI-03, RF-AVI-05)
+  - Tela 4.1 — `4.1 - Avisos - Detalhe (Modal).png` (RF-AVI-04)
+
+### 3. Notícias (`src/visoes/noticias/`)
+- Lista com imagem, autor, data, título, resumo, categoria e comentários; filtros; detalhe com reações, comentários, "foi útil?", imprimir, enviar por e-mail e sugestões (RF-NTC-01..07); criação com agendamento, destaque, visibilidade e fluxo de aprovação (RF-NTC-08/09); indicação "atualizado em" (RN-NTC-01).
+  - Tela 10 — `10 - Noticias - Lista.png` (RF-NTC-01, RF-NTC-02)
+  - Tela 10.1 — `10.1 - Noticias - Detalhe.png` (RF-NTC-03, RF-NTC-04, RF-NTC-05, RF-NTC-07)
+  - Tela 10.2 — `10.2 - Noticias - Detalhe (Continuacao).png` (RF-GER-10, RF-GER-11, RF-AUT-10, RF-NTC-06)
+
+### 4. Institucional e banners
+- Páginas Sobre, Missão/Visão/Valores, Fotos (paginadas) e Unidades, editáveis pelo admin (RF-INS-01..07).
+  - Tela 9 — `9 - Institucional - Sobre.png` (RF-INS-01, RF-INS-05)
+  - Tela 9.1 — `9.1 - Institucional - Missao Visao Valores.png` (RF-INS-02)
+  - Tela 9.2 — `9.2 - Institucional - Fotos.png` (RF-INS-03)
+  - Tela 9.3 — `9.3 - Institucional - Unidades.png` (RF-GER-06, RF-INS-04, RF-EST-01)
+- Gestão de banners da página inicial e do login com período e ordem (RF-CAN-01).
+
+### Regras transversais desta wave (frontend)
+- Componentes em `<script setup lang="ts">` com `defineProps`/`defineEmits` tipados; tipos derivados de `@master-intra/contratos`; chamadas HTTP só em `src/servicos/` (cliente Axios com refresh automático e `withCredentials`), estado em stores Pinia, regras de tela em composables.
+- **Máscaras apenas na tela** (CPF, telefone, datas no fuso da unidade — RN-GER-04); envie dados limpos à API.
+- Padrão de página fixo (seção 9): menu global, menu do módulo com botão **"Adicionar"**, área de conteúdo com breadcrumb, **"Configurações"** no rodapé do menu do módulo. Formulário curto em modal, longo em página; campos obrigatórios marcados; status com **ícone + texto**; contadores só de itens que exigem ação; estados vazio, carregando e erro sempre desenhados.
+- Acessibilidade WCAG 2.2 AA (RNF-USA-01): contraste, foco visível, rótulos, navegação por teclado, `aria-*` em modais e menus; responsivo a partir de 360 px (RNF-USA-04); textos em `src/i18n/pt-BR.ts`.
+- Recurso não encontrado/sem permissão (404) mostra a mesma tela "não encontrado" (CA-04). Botões e menus aparecem conforme as permissões de `GET /auth/eu`.
+- **Identidade própria MasterIntra:** use os tokens do `INDICE_VISUAL_REFERENCIAS.md`; as capturas servem só para fluxo, campos e hierarquia de informação. Proibido reproduzir a marca, a barra rosa, logotipos, fotos ou nomes reais das imagens; use dados fictícios.
+- Testes Vitest + Vue Test Utils para composables e componentes críticos (validação de formulário, renderização por permissão, estados vazios).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Fluxo completo de comunicado: criar → enviar → destinatário responde → emissor vê alcance e pendentes; cópia oculta invisível ao destinatário comum.
+2. Abrir detalhe de aviso não altera o contador; só o botão Vistar.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

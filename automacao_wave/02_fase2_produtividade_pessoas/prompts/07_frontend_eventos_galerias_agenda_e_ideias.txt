@@ -1,0 +1,79 @@
+# Wave 07 — Frontend: Eventos e Sorteios, Galerias, Agenda e Caixa de Ideias
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Skill `gemini-frontend-design`:** antes de criar ou alterar telas/componentes, leia `~/.claude/skills/gemini-frontend-design/SKILL.md` (Claude) ou `~/.gemini/config/skills/gemini-frontend-design/SKILL.md` (agy) e aplique suas regras de layout, cor, tipografia, imagem e movimento dentro da stack oficial.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- `automacao_wave/01_mvp_inicial/INDICE_VISUAL_REFERENCIAS.md` (tokens de estilo e mapeamento tela → requisito → o que aproveitar/adaptar)
+- `planejamento/telas-modelo/estilo-gemini-frontend/` (4 referências de estilo: login administrativo, sidebar com abas sublinhadas e estado vazio, dashboard de KPIs e modal de edição)
+- `planejamento/telas-modelo/telas-modelo-negocio/` (somente as telas listadas no escopo — abra cada imagem apenas quando for construir a tela correspondente)
+- Seções EVE, GAL, AGE e IDE do documento de requisitos
+- IDs: RF-EVE-01..12, RF-GAL-01..09, RF-AGE-01..11, RF-IDE-01..09
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Automação `01_mvp_inicial` concluída (Fase 1 entregue, gates verdes) e waves `01_` a `06_` desta fase concluídas.
+- **Reutilize** os serviços compartilhados da Fase 1 (visibilidade, anexos, comentários/reações, busca FTS, auditoria, fila de tarefas, `Notificador`, agendador de lembretes, registro de provedores de "Minhas pendências", `VerificadorPermissao`, Unidade de Trabalho com RLS) — não duplique nem reescreva; estenda por novas implementações dos ports.
+- Consulte `.alethe/elephant-state.md` e `README.md` raiz para os contratos globais já estabelecidos.
+- Reutilize o design system, layout, componentes base (`TabelaDados`, `ModalBase`, `SeletorVisibilidade`, `EditorRico`, `UploadAnexos`, `EstadoVazio`, `EtiquetaStatus`) e o cliente HTTP da Fase 1 — não crie variantes paralelas.
+
+## Escopo Permitido e Entregáveis
+
+### 1. Eventos e sorteios (`src/visoes/eventos/`)
+- Abas Próximos/Em andamento/Realizados com filtros, criação, confirmação/recusa, vagas e lista de espera, fotos; sorteios com inscrição, resultado e ganhadores; Minhas participações (RF-EVE-01..12).
+  - Tela 7 — `7 - Eventos - Lista.png` (RF-GER-12, RF-GER-14, RF-EVE-01, RF-EVE-02)
+  - Tela 7.1 — `7.1 - Eventos - Sorteios.png` (RF-EVE-08, RF-EVE-09, RF-EVE-10)
+  - Tela 7.2 — `7.2 - Eventos - Minhas Participacoes.png` (RF-EVE-11)
+
+### 2. Galerias (`src/visoes/galerias/`)
+- Álbuns de fotos e vídeos com filtros Meus/Todos e categorias; criação de álbum público/privado; envio múltiplo com barra de progresso e reenvio de falhas; visualizador acessível (setas, Esc); pedido de remoção de foto (RF-GAL-01..09).
+  - Tela 8 — `8 - Galerias - Fotos.png` (RF-GER-14, RF-GER-16, RF-GAL-01, RF-GAL-03, RF-GAL-07)
+  - Tela 8.1 — `8.1 - Galerias - Videos.png` (RF-GAL-02, RF-GAL-06)
+  - Tela 8.2 — `8.2 - Galerias - Adicionar Album de Fotos.png` (RF-GAL-04)
+  - Tela 8.3 — `8.3 - Galerias - Adicionar Album de Fotos (Privado).png` (RF-GER-01, RF-GAL-05)
+
+### 3. Agenda (`src/visoes/agenda/`)
+- Calendário semanal por hora com faixa de dia inteiro, alternância dia/semana/mês, navegação e "hoje"; próximos 30 dias; menu Adicionar (evento/anotação); modal de evento com convidados, recorrência, local e lembrete; disponibilidade de colega (livre/ocupado); anotações privadas; feriados (RF-AGE-01..10). Navegação por teclado no calendário e alternativa em lista para leitores de tela.
+  - Tela 11 — `11 - Agenda - Calendario.png` (RF-GER-16, RF-AGE-01, RF-AGE-02, RF-AGE-03, RF-AGE-06, RF-AGE-08, RF-AGE-10)
+  - Tela 11.1 — `11.1 - Agenda - Menu Adicionar.png` (RF-AGE-04)
+  - Tela 11.2 — `11.2 - Agenda - Adicionar Evento (Modal).png` (RF-AGE-04)
+  - Tela 11.3 — `11.3 - Agenda - Adicionar Anotacao (Modal).png` (RF-GER-03, RF-AGE-07)
+
+### 4. Caixa de ideias (`src/visoes/ideias/`)
+- Campanhas com período, quantidade de ideias e situação; envio (anônimo quando permitido) desabilitado fora do período; minhas ideias com retorno; votos e comentários; avaliação por critérios e premiação para gestores; botão "transformar em tarefa" (RF-IDE-01..09).
+  - Tela 19 — `19 - Caixa de Ideias - Campanhas.png` (RF-IDE-01, RF-IDE-02, RF-IDE-03)
+
+### Regras transversais desta wave (frontend)
+- Componentes em `<script setup lang="ts">` com `defineProps`/`defineEmits` tipados; tipos derivados de `@master-intra/contratos`; chamadas HTTP só em `src/servicos/` (cliente Axios com refresh automático e `withCredentials`), estado em stores Pinia, regras de tela em composables.
+- **Máscaras apenas na tela** (CPF, telefone, datas no fuso da unidade — RN-GER-04); envie dados limpos à API.
+- Padrão de página fixo (seção 9): menu global, menu do módulo com botão **"Adicionar"**, área de conteúdo com breadcrumb, **"Configurações"** no rodapé do menu do módulo. Formulário curto em modal, longo em página; campos obrigatórios marcados; status com **ícone + texto**; contadores só de itens que exigem ação; estados vazio, carregando e erro sempre desenhados.
+- Acessibilidade WCAG 2.2 AA (RNF-USA-01): contraste, foco visível, rótulos, navegação por teclado, `aria-*` em modais e menus; responsivo a partir de 360 px (RNF-USA-04); textos em `src/i18n/pt-BR.ts`.
+- Recurso não encontrado/sem permissão (404) mostra a mesma tela "não encontrado" (CA-04). Botões e menus aparecem conforme as permissões de `GET /auth/eu`.
+- **Identidade própria MasterIntra:** use os tokens do `INDICE_VISUAL_REFERENCIAS.md`; as capturas servem só para fluxo, campos e hierarquia de informação. Proibido reproduzir a marca, a barra rosa, logotipos, fotos ou nomes reais das imagens; use dados fictícios.
+- Testes Vitest + Vue Test Utils para composables e componentes críticos (validação de formulário, renderização por permissão, estados vazios).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Calendário da agenda operável por teclado e com visão em lista; envio de ideia bloqueado fora do período.
+2. Upload múltiplo da galeria mostra progresso e permite reenviar apenas as falhas.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

@@ -1,0 +1,82 @@
+# Wave 11 — Frontend: Linha do Tempo, Aniversariantes, Enquetes/Quiz, Contatos e Softwares
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Skill `gemini-frontend-design`:** antes de criar ou alterar telas/componentes, leia `~/.claude/skills/gemini-frontend-design/SKILL.md` (Claude) ou `~/.gemini/config/skills/gemini-frontend-design/SKILL.md` (agy) e aplique suas regras de layout, cor, tipografia, imagem e movimento dentro da stack oficial.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- `automacao_wave/01_mvp_inicial/INDICE_VISUAL_REFERENCIAS.md` (tokens de estilo e mapeamento tela → requisito → o que aproveitar/adaptar)
+- `planejamento/telas-modelo/estilo-gemini-frontend/` (4 referências de estilo: login administrativo, sidebar com abas sublinhadas e estado vazio, dashboard de KPIs e modal de edição)
+- `planejamento/telas-modelo/telas-modelo-negocio/` (somente as telas listadas no escopo — abra cada imagem apenas quando for construir a tela correspondente)
+- Seções SOC, ANI, ENQ, CTT e SOF do documento de requisitos
+- IDs: RF-SOC-01..12, RF-ANI-01..07, RN-ANI-01..03, RF-ENQ-01..11, RN-ENQ-01..04, RF-CTT-01..10, RN-CTT-01..03, RF-SOF-01..08
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Waves `01_` a `10_` concluídas; os endpoints consumidos existem no backend (consulte `/api/v1/docs` ou os schemas de `@master-intra/contratos`).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Linha do tempo (`src/visoes/social/`)
+- Compositor com texto, mídia, marcação de pessoas, emoji, agendamento, visibilidade e criação de enquete (RF-SOC-01..03, RF-ENQ-08); feed cronológico com carregamento contínuo acessível (botão "carregar mais" como alternativa — RF-SOC-04); reações, comentários, cartões automáticos com download da imagem, publicação no perfil de colega, edição com marca "editado", exclusão, denúncia, moderação e fixação (RF-SOC-05..12). Integre o feed à página inicial e à aba Linha do tempo do perfil.
+  - Tela 20 — `20 - Social - Feed (Continuacao).png` (RF-GER-10, RF-GER-11, RF-INI-08, RF-EVE-12, RF-SOC-01, RF-SOC-02, RF-SOC-03, RF-SOC-04, RF-SOC-05, RF-SOC-06, RF-SOC-07, RF-ANI-06)
+
+### 2. Aniversariantes (`src/visoes/aniversariantes/`)
+- Lista do mês com filtros (hoje, semana, últimos 7 dias, este mês, próximos 15/30), **sem ano nem idade** (RN-ANI-01), tempo de casa, contatos externos e envio de mensagem de parabéns (RF-ANI-01..05).
+  - Tela 18 — `18 - Aniversariantes - Lista do Mes.png` (RF-ANI-01, RF-ANI-02, RF-ANI-04, RF-ANI-05)
+  - Tela 18.1 — `18.1 - Aniversariantes - Enviar Mensagem.png` (RF-ANI-03)
+
+### 3. Enquetes e quiz (`src/visoes/enquetes/`)
+- Lista com situação, votos, período e indicador de anônima, filtros Abertas/Fechadas/Todas; criação pública e privada (seletor de visibilidade); voto único; resultado com total e percentual (oculto quando anônima com < 5 votos); quiz com pontuação ao participante e classificação ao criador; exportação (RF-ENQ-01..11). Deixe claro na interface quando a enquete é anônima e que o anonimato não muda após o primeiro voto (RN-ENQ-02).
+  - Tela 6 — `6 - Enquetes - Lista.png` (RF-ENQ-04, RF-ENQ-05)
+  - Tela 6.1 — `6.1 - Enquetes - Criar Enquete (Publico).png` (RF-ENQ-01, RF-ENQ-02)
+  - Tela 6.2 — `6.2 - Enquetes - Criar Enquete (Privado).png` (RF-GER-01, RF-ENQ-03, RF-EST-06)
+  - Tela 6.3 — `6.3 - Enquetes - Quiz.png` (RF-GER-12, RF-ENQ-09)
+
+### 4. Contatos (`src/visoes/contatos/`)
+- Diretório com índice alfabético (letras sem registro desabilitadas), filtros rápidos e avançados, painel lateral com resumo e "Acessar perfil", ações e-mail/ligação/chat (RF-CTT-01..05/10); agenda externa com cadastro em etapas, importação/exportação e **alerta de duplicidade** antes de salvar (RF-CTT-06..09, RN-CTT-02).
+  - Tela 5 — `5 - Contatos e Ramais - Contatos.png` (RF-CTT-01, RF-CTT-02, RF-CTT-03, RF-EST-05)
+  - Tela 5.1 — `5.1 - Contatos e Ramais - Filtro Avancado.png` (RF-GER-05, RF-CTT-04)
+  - Tela 5.2 — `5.2 - Contatos e Ramais - Detalhe Contato (Painel).png` (RF-CTT-05)
+  - Tela 5.3 — `5.3 - Contatos e Ramais - Agenda da Empresa.png` (RF-CTT-06)
+  - Tela 5.3.1 — `5.3.1 - Contatos e Ramais - Cadastrar Contato - Dados.png` (RF-CTT-07)
+  - Tela 5.3.2 — `5.3.2 - Contatos e Ramais - Cadastrar Contato - Informacoes Gerais.png` (RF-CTT-08)
+
+### 5. Softwares (`src/visoes/softwares/`)
+- Blocos por categoria expansíveis com contagem, busca, favoritos (refletidos no menu), mais acessados, abertura em nova aba com `rel="noopener noreferrer"` e gestão do admin (RF-SOF-01..07).
+  - Tela 16 — `16 - Softwares - Todos.png` (RF-SOF-01, RF-SOF-04, RF-SOF-05)
+  - Tela 16.1 — `16.1 - Softwares - Categorias Expandidas.png` (RF-SOF-02, RF-SOF-03)
+
+### Regras transversais desta wave (frontend)
+- Componentes em `<script setup lang="ts">` com `defineProps`/`defineEmits` tipados; tipos derivados de `@master-intra/contratos`; chamadas HTTP só em `src/servicos/` (cliente Axios com refresh automático e `withCredentials`), estado em stores Pinia, regras de tela em composables.
+- **Máscaras apenas na tela** (CPF, telefone, datas no fuso da unidade — RN-GER-04); envie dados limpos à API.
+- Padrão de página fixo (seção 9): menu global, menu do módulo com botão **"Adicionar"**, área de conteúdo com breadcrumb, **"Configurações"** no rodapé do menu do módulo. Formulário curto em modal, longo em página; campos obrigatórios marcados; status com **ícone + texto**; contadores só de itens que exigem ação; estados vazio, carregando e erro sempre desenhados.
+- Acessibilidade WCAG 2.2 AA (RNF-USA-01): contraste, foco visível, rótulos, navegação por teclado, `aria-*` em modais e menus; responsivo a partir de 360 px (RNF-USA-04); textos em `src/i18n/pt-BR.ts`.
+- Recurso não encontrado/sem permissão (404) mostra a mesma tela "não encontrado" (CA-04). Botões e menus aparecem conforme as permissões de `GET /auth/eu`.
+- **Identidade própria MasterIntra:** use os tokens do `INDICE_VISUAL_REFERENCIAS.md`; as capturas servem só para fluxo, campos e hierarquia de informação. Proibido reproduzir a marca, a barra rosa, logotipos, fotos ou nomes reais das imagens; use dados fictícios.
+- Testes Vitest + Vue Test Utils para composables e componentes críticos (validação de formulário, renderização por permissão, estados vazios).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Voto em enquete anônima não mostra quem votou em nenhuma tela; resultado segmentado oculto com menos de 5 votos.
+2. Diretório de contatos navegável por teclado pelo índice alfabético; alerta de duplicidade exibido no cadastro.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

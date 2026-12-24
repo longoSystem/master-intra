@@ -1,0 +1,62 @@
+# Wave 01 — Banco da Fase 2: Schema Prisma Incremental, Migrations e Seeds
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções 7.1/7.2 (modelo conceitual), EVE, GAL, AGE, IDE, BAS, CAP, REQ, RES, TAR, ARQ, DOC, CPA, IND e API do documento de requisitos
+- IDs-chave de dados: RN-EVE-01/02, RN-GAL-01/02, RN-AGE-01..03, RN-BAS-01..04, RN-CAP-01..03, RF-REQ-14..23, RN-REQ-01..06, RN-RES-01..06, RN-TAR-01..03, RN-ARQ-01..03, RN-DOC-01..04, RN-CPA-02, RN-IND-01, RN-API-01..04, CA-02, CA-03, CA-06
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Automação `01_mvp_inicial` concluída (Fase 1 entregue, gates verdes).
+- **Reutilize** os serviços compartilhados da Fase 1 (visibilidade, anexos, comentários/reações, busca FTS, auditoria, fila de tarefas, `Notificador`, agendador de lembretes, registro de provedores de "Minhas pendências", `VerificadorPermissao`, Unidade de Trabalho com RLS) — não duplique nem reescreva; estenda por novas implementações dos ports.
+- Consulte `.alethe/elephant-state.md` e `README.md` raiz para os contratos globais já estabelecidos.
+
+## Escopo Permitido e Entregáveis
+
+**Migrations incrementais** sobre o schema da Fase 1 (nunca recrie nem apague tabelas existentes; nada de `prisma migrate reset`). Mesmas convenções da Fase 1 — **`LAC-15`: nomes em português do Brasil e `id serial4 NOT NULL`** (`serial8` em `logs_auditoria` e `tarefas_fila`; FKs `int4`, `criado_em`/`atualizado_em`, constraints `pk_`/`fk_`/`uq_`/`idx_`/`ck_`/`ex_`, funções `fn_`, procedimentos `pr_`, triggers `trg_`, políticas `pol_`; detalhes em `automacao_wave/01_mvp_inicial/prompts/02_banco_schema_fase1_rls_e_seeds.txt`) —, `snake_case` com `@@map`, UTC, enums espelhados em `@master-intra/contratos`, compatível com PostgreSQL 12. **Multiempresa (`LAC-03`):** toda tabela nova multi-tenant leva `empresa_id int4 NOT NULL`, `uq_<tabela>_empresa_id_id`, FKs compostas `(empresa_id, <x>_id)`, unicidades escopadas por empresa e `ENABLE` + `FORCE ROW LEVEL SECURITY` fail-closed com `pol_<tabela>_isolamento_empresa` (`fn_empresa_atual()`); seeds e migrations de dados aplicam `set_config('app.empresa_id_atual', …, true)`. Restrições PG12 do `LAC-05` (sem `NULLS NOT DISTINCT`, `MERGE` ou `security_invoker`); migrations **não** criam extensões — `pgcrypto`, `pg_trgm`, `unaccent` e `btree_gist` vêm do `00_papeis_e_permissoes.sql`.
+
+### 1. Entidades
+1. **Eventos e sorteios (EVE):** `eventos` (vagas, local, período, categoria, visibilidade), `evento_participantes` (confirmado/recusado/lista de espera, ordem), `evento_fotos`, `sorteios`, `sorteio_premios`, `sorteio_inscricoes` (único por pessoa), `sorteio_resultados` (lista de inscritos congelada + semente/registro de auditoria — RN-EVE-01/02).
+2. **Galerias (GAL):** `albuns`, `album_fotos` (miniatura, sem EXIF de localização — RN-GAL-01), `videos` (arquivo ou link), `categorias_galeria` (foto/vídeo), `pedidos_remocao_imagem` (RF-GAL-09, base legal — RN-GAL-02).
+3. **Agenda (AGE):** `agenda_eventos` (recorrência RRULE simplificada tipada, lembrete, local, origem `MANUAL|RESERVA|EVENTO`), `agenda_convidados` (aceite/recusa), `agenda_anotacoes` (privadas — RN-AGE-02, RLS por autor), `feriados` (por unidade).
+4. **Ideias (IDE):** `campanhas_ideias` (período, público, critérios, premiação, aceita anônimo), `ideias` (autor nulo se anônima), `ideia_votos`, `ideia_avaliacoes` (por critério), `ideia_retornos`.
+5. **Base de conhecimento (BAS):** reutilize `conteudos` quando adequado ou crie `itens_conhecimento` (tipo `PERGUNTA|ARTIGO|MANUAL|VIDEO|FLUXO`, assunto, área, vencimento, status de aprovação) + `versoes_item_conhecimento` (RF-BAS-17), `manual_topicos`, `respostas_conhecimento` (melhor resposta), `assuntos_conhecimento` (ícone), `pontuacoes_conhecimento` (RN-BAS-04), `buscas_sem_solucao` (RN-BAS-02).
+6. **Capacitação (CAP):** `areas_conhecimento`, `cursos` (rápido/completo, visibilidade pública/privada/convidados), `curso_modulos`, `curso_aulas`, `avaliacoes` (nota mínima, tentativas), `questoes`, `trilhas` + `trilha_cursos`, `matriculas` (progresso, tempos), `tentativas_avaliacao`, `certificados` (código de verificação único, snapshot imutável do curso — RN-CAP-03), `cursos_obrigatorios` (cargo/departamento, prazo).
+7. **Requisições (REQ):** `areas_fluxo`, `fluxos`, `versoes_fluxo` (imutáveis após publicação — RF-REQ-23), `etapas_fluxo` (tipo de responsável `PESSOA|GRUPO|CARGO|SUPERIOR`, prazo em horas úteis, regras de desvio jsonb tipado), `campos_formulario` (tipo, obrigatório, ordem, condição de exibição), `requisicoes` (número único por sequence, `versao_fluxo_id` fixo, etapa ativa única — RN-REQ-01, prazo, pausado_em), `requisicao_respostas`, `tramites` (ação, justificativa, ator, delegado de), `delegacoes_aprovacao`, `etiquetas_requisicao`. Marque fluxos sensíveis (saúde/desligamento — RN-REQ-04) para cifra/visibilidade restrita.
+8. **Reservas (RES):** `tipos_recurso`, `recursos` (responsáveis, horários, dias, regras, intervalo), `reservas` (finalidade, status, expira_em para pedidos aguardando — RN-RES-04), `reserva_slots` com **constraint de exclusão** `EXCLUDE USING gist (recurso_id WITH =, periodo WITH &&)` sobre `tstzrange` filtrada por status ativo (`btree_gist`, já habilitada pelo script de papéis) — garantia de banco para CA-03 / RN-RES-01; `retiradas_devolucoes` (RF-RES-15).
+9. **Tarefas (TAR):** `areas_tarefa` (participantes — RN-TAR-02), `tarefas` (prioridade, estimativa, entrega, status, recorrência, bloqueio de anexos), `subtarefas`/`checklists`, `registros_horas`, `atividades_area`.
+10. **Arquivos (ARQ):** `pastas` (árvore, herança — RN-ARQ-01), `permissoes_pasta`/`permissoes_arquivo` (ver, baixar, editar, gerenciar), `arquivos` + `versoes_arquivo` (reutilizando `anexos` para o binário), `downloads_arquivo`, `lixeira` (30 dias — RF-ARQ-08), `links_download` (expiram, ligados ao usuário — RN-ARQ-03).
+11. **Documentos para assinatura (DOC):** `documentos`, `versoes_documento` (hash SHA-256), `documento_signatarios` (todos/departamentos/cargos), `documento_aberturas` (RN-DOC-02), `assinaturas` (versão, data/hora, IP hash, código de verificação, `desatualizada` — RN-DOC-01, CA-06).
+12. **Campanhas automáticas (CPA):** `automacoes_publicacao` (tipo, ativa, público, horário, modelo), `publicacoes_previstas` (adiamento), `execucoes_automacao` com unicidade pessoa+automação+período (RN-CPA-02), `calendario_campanhas`.
+13. **Indicadores (IND):** `acessos_registro` (agregável por dia/unidade/departamento/módulo, sem dados excessivos), visões materializadas ou tabelas de agregação com `atualizado_em` (RN-IND-03), `relatorios_agendados`.
+14. **API pública (API):** `credenciais_api` (client_id, hash do segredo, escopos, expiração, revogação), `tokens_api`, `chamadas_api` (registro), `webhooks` (URL, eventos, segredo cifrado), `entregas_webhook` (tentativas), `chaves_idempotencia` (RN-API-02).
+
+### 2. Seeds
+- `seed.ts`: permissões das novas funcionalidades por perfil (matriz 3.3), assuntos/áreas iniciais, tipos de recurso, ative em `modulos_configuracao` (via seed idempotente) apenas os módulos entregues nesta fase.
+- `seed-test.ts` (somente local, `--confirm-local`): dados fictícios para cada módulo da fase nas 2 empresas de teste (com caso negativo de isolamento entre elas), incluindo um fluxo de requisição com desvio condicional, um recurso com responsável e outro sem, um documento com duas versões e um curso com avaliação.
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Constraint de exclusão de reservas e sequence de requisições presentes nas migrations SQL; `versoes_fluxo` e `certificados` imutáveis por regra de serviço documentada.
+2. Migrations da Fase 2 aplicadas somente se `DATABASE_MIGRATION_URL` estiver configurada; caso contrário, registradas como pendência no relatório.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npx --prefix master-intra-api prisma validate`
+   - `npm run build --prefix master-intra-api`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

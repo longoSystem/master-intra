@@ -1,0 +1,34 @@
+{
+  "model": "gemini-4-hydrogen",
+  "thinkingLevel": "medium",
+  "autoCompactTokens": 400000,
+  "contextFileName": "GEMINI.md",
+  "hooks": {
+    "BeforeAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "route-thinking-before",
+            "type": "command",
+            "command": "\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .gemini/hooks/route_thinking.py",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "route-thinking-after",
+            "type": "command",
+            "command": "\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .gemini/hooks/route_thinking.py",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

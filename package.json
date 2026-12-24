@@ -1,0 +1,23 @@
+{
+  "name": "master-intra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MasterIntra — intranet corporativa SaaS multiempresa (monólito modular)",
+  "workspaces": [
+    "packages/contratos",
+    "master-intra-api",
+    "master-intra-web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "gerar:env": "node scripts/gerar-env-local.mjs",
+    "build:contratos": "npm run build --workspace @master-intra/contratos",
+    "dev:api": "npm run build:contratos && npm run dev --workspace master-intra-api",
+    "dev:web": "npm run build:contratos && npm run dev --workspace master-intra-web",
+    "build": "npm run build:contratos && npm run build --workspace master-intra-api && npm run build --workspace master-intra-web",
+    "typecheck": "npm run build:contratos && npm run typecheck --workspace master-intra-api && npm run typecheck --workspace master-intra-web",
+    "test": "npm run build:contratos && npm run test --workspace master-intra-api && npm run test --workspace master-intra-web"
+  }
+}

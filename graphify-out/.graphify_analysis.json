@@ -1,0 +1,255 @@
+{
+  "communities": {
+    "0": [
+      "argparse",
+      "py_compile",
+      "setup_alethe_economy",
+      "setup_alethe_economy_build_skill_backend_md",
+      "setup_alethe_economy_build_skill_frontend_md",
+      "setup_alethe_economy_main",
+      "setup_alethe_economy_rationale_1",
+      "setup_alethe_economy_rationale_361",
+      "setup_alethe_economy_sync_domain_skills_and_cleanup",
+      "sys"
+    ],
+    "1": [
+      "setup_alethe_economy_ensure_elephant_state",
+      "setup_alethe_economy_py_path",
+      "setup_alethe_economy_rationale_42",
+      "setup_alethe_economy_rationale_59",
+      "setup_alethe_economy_rationale_604",
+      "setup_alethe_economy_update_gitignore",
+      "setup_alethe_economy_write_lf",
+      "setup_alethe_economy_write_managed"
+    ],
+    "2": [
+      "datetime",
+      "os",
+      "pathlib",
+      "setup_alethe_economy_claude",
+      "setup_alethe_economy_claude_deny_rules",
+      "setup_alethe_economy_claude_rationale_1",
+      "stat"
+    ],
+    "3": [
+      "json",
+      "setup_alethe_economy_detect_project_profile",
+      "setup_alethe_economy_is_protected_mcp",
+      "setup_alethe_economy_protect_antigravity_mcp_configs",
+      "setup_alethe_economy_rationale_517",
+      "setup_alethe_economy_rationale_73",
+      "setup_alethe_economy_rationale_80"
+    ],
+    "4": [
+      "setup_alethe_economy_claude_configure_project_settings",
+      "setup_alethe_economy_claude_load_json",
+      "setup_alethe_economy_claude_merge_list",
+      "setup_alethe_economy_claude_rationale_527",
+      "setup_alethe_economy_claude_rationale_92",
+      "setup_alethe_economy_claude_save_json",
+      "setup_alethe_economy_claude_save_prune_state"
+    ],
+    "5": [
+      "setup_alethe_economy_claude_main",
+      "setup_alethe_economy_claude_rationale_61",
+      "setup_alethe_economy_claude_rationale_78",
+      "setup_alethe_economy_claude_render",
+      "setup_alethe_economy_claude_update_gitignore",
+      "setup_alethe_economy_claude_write_lf",
+      "setup_alethe_economy_claude_write_managed"
+    ],
+    "6": [
+      "setup_alethe_economy_claude_as_dict",
+      "setup_alethe_economy_claude_configure_local_settings",
+      "setup_alethe_economy_claude_rationale_601",
+      "setup_alethe_economy_claude_rationale_736",
+      "setup_alethe_economy_claude_remove_from_list",
+      "setup_alethe_economy_claude_restore_all_mcps"
+    ],
+    "7": [
+      "setup_alethe_economy_claude_backup_file",
+      "setup_alethe_economy_claude_ensure_claude_md",
+      "setup_alethe_economy_claude_ensure_elephant_state",
+      "setup_alethe_economy_claude_py_path",
+      "setup_alethe_economy_claude_rationale_774",
+      "setup_alethe_economy_claude_rationale_811"
+    ],
+    "8": [
+      "setup_alethe_economy_claude_import_jev_from_antigravity",
+      "setup_alethe_economy_claude_is_protected_mcp",
+      "setup_alethe_economy_claude_rationale_384",
+      "setup_alethe_economy_claude_rationale_682",
+      "shutil",
+      "subprocess"
+    ],
+    "9": [
+      "setup_alethe_economy_claude_claude_json_path",
+      "setup_alethe_economy_claude_find_project_key",
+      "setup_alethe_economy_claude_find_project_key_norm",
+      "setup_alethe_economy_claude_prune_claude_json_mcps",
+      "setup_alethe_economy_claude_rationale_647"
+    ],
+    "10": [
+      "setup_alethe_economy_backup_file",
+      "setup_alethe_economy_rationale_49",
+      "setup_alethe_economy_rationale_565",
+      "setup_alethe_economy_restore_all_mcps"
+    ],
+    "11": [
+      "setup_alethe_economy_claude_build_skill_backend_md",
+      "setup_alethe_economy_claude_build_skill_frontend_md",
+      "setup_alethe_economy_claude_rationale_324",
+      "setup_alethe_economy_claude_sync_domain_skills_and_cleanup"
+    ],
+    "12": [
+      "setup_alethe_economy_configure_settings_json",
+      "setup_alethe_economy_ensure_agy_hook_command",
+      "setup_alethe_economy_rationale_430",
+      "setup_alethe_economy_rationale_467"
+    ],
+    "13": [
+      "setup_alethe_economy_claude_claude_home",
+      "setup_alethe_economy_claude_configure_user_settings",
+      "setup_alethe_economy_claude_rationale_578"
+    ],
+    "14": [
+      "setup_alethe_economy_claude_detect_project_profile",
+      "setup_alethe_economy_claude_rationale_390"
+    ],
+    "15": [
+      "setup_alethe_economy_claude_ensure_hook_command",
+      "setup_alethe_economy_claude_rationale_493"
+    ]
+  },
+  "cohesion": {
+    "0": 0.3333333333333333,
+    "1": 0.35714285714285715,
+    "2": 0.2857142857142857,
+    "3": 0.3333333333333333,
+    "4": 0.38095238095238093,
+    "5": 0.38095238095238093,
+    "6": 0.4,
+    "7": 0.4666666666666667,
+    "8": 0.3333333333333333,
+    "9": 0.4,
+    "10": 0.5,
+    "11": 0.5,
+    "12": 0.5,
+    "13": 0.6666666666666666,
+    "14": 1.0,
+    "15": 1.0
+  },
+  "gods": [
+    {
+      "id": "setup_alethe_economy_claude_main",
+      "label": "main()",
+      "degree": 24
+    },
+    {
+      "id": "setup_alethe_economy_main",
+      "label": "main()",
+      "degree": 16
+    },
+    {
+      "id": "setup_alethe_economy_claude_prune_claude_json_mcps",
+      "label": "prune_claude_json_mcps()",
+      "degree": 14
+    },
+    {
+      "id": "setup_alethe_economy_claude_backup_file",
+      "label": "backup_file()",
+      "degree": 13
+    },
+    {
+      "id": "setup_alethe_economy_backup_file",
+      "label": "backup_file()",
+      "degree": 11
+    },
+    {
+      "id": "setup_alethe_economy_claude_load_json",
+      "label": "load_json()",
+      "degree": 11
+    },
+    {
+      "id": "setup_alethe_economy_claude_configure_project_settings",
+      "label": "configure_project_settings()",
+      "degree": 11
+    },
+    {
+      "id": "setup_alethe_economy_claude_configure_local_settings",
+      "label": "configure_local_settings()",
+      "degree": 11
+    },
+    {
+      "id": "setup_alethe_economy_claude_restore_all_mcps",
+      "label": "restore_all_mcps()",
+      "degree": 11
+    },
+    {
+      "id": "setup_alethe_economy_sync_domain_skills_and_cleanup",
+      "label": "sync_domain_skills_and_cleanup()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "main()",
+      "target": "write_lf()",
+      "source_files": [
+        "setup_alethe_economy.py",
+        "setup_alethe_economy.py"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 \u2192 community 0"
+    },
+    {
+      "source": "backup_file()",
+      "target": "Path",
+      "source_files": [
+        "setup_alethe_economy.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "note": "Bridges community 1 \u2192 community 10"
+    },
+    {
+      "source": "configure_settings_json()",
+      "target": "Path",
+      "source_files": [
+        "setup_alethe_economy.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "note": "Bridges community 1 \u2192 community 12"
+    },
+    {
+      "source": "detect_project_profile()",
+      "target": "Path",
+      "source_files": [
+        "setup_alethe_economy.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "note": "Bridges community 1 \u2192 community 3"
+    },
+    {
+      "source": "backup_file()",
+      "target": "shutil",
+      "source_files": [
+        "setup_alethe_economy.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 10 \u2192 community 8"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

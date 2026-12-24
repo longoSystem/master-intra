@@ -1,0 +1,60 @@
+# Wave 08 — Integração da Fase 3: Testes, Auditoria Final de Segurança/LGPD e Prontidão
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Skill `gemini-frontend-design`:** antes de criar ou alterar telas/componentes, leia `~/.claude/skills/gemini-frontend-design/SKILL.md` (Claude) ou `~/.gemini/config/skills/gemini-frontend-design/SKILL.md` (agy) e aplique suas regras de layout, cor, tipografia, imagem e movimento dentro da stack oficial.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções 6, 10, 11 e 12.1 do documento de requisitos
+- IDs: CA-07 e regressão de CA-01..CA-08; RNF-SEG-01..08, RNF-PRI-01..05, RNF-USA-01/04, RNF-MAN-02/05, RNF-OBS-01..03, RNF-ESC-03
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Automações `01_mvp_inicial` e `02_fase2_produtividade_pessoas` concluídas (gates verdes) e waves `01_` a `07_` desta fase concluídas.
+- **Reutilize** os serviços das Fases 1 e 2 (visibilidade, anexos/antivírus, comentários, busca, auditoria, fila, `Notificador`, pendências, agenda, base de conhecimento, documentos, API de integração, moderação do SOC) — estenda por ports, não duplique.
+- Consulte `.alethe/elephant-state.md` e `README.md` raiz para os contratos globais já estabelecidos.
+
+## Escopo Permitido e Entregáveis
+
+### 1. Testes
+- Integração com banco (ignorados com aviso sem `DATABASE_URL_TEST`): **CA-07** (IDOR de holerite negado e auditado, inclusive para Administrador geral), RLS do holerite e do chat com o papel de runtime, extranet isolada (RN-EXT-01), denúncia sem vínculo, expiração de acesso externo.
+- Regressão completa das Fases 1 e 2 (todos os CA-01..CA-08 verdes).
+- Frontend: testes de guards da extranet, reconfirmação de identidade do holerite, player de TV offline e chat com fallback.
+
+### 2. Auditoria final de segurança e LGPD (corrija o que encontrar)
+- Revisão de todas as rotas públicas (`/api/v1/publico/*`): rate limit, validação, ausência de dados pessoais; varredura de `any` vazia; cifra de campos sensíveis (CPF, ficha médica, holerite, MFA) confirmada no schema; logs sem dados pessoais; retenção (notificações 12 meses, auditoria 5 anos, currículos externos) com jobs ativos; registro de tratamentos por módulo completo (RF-LGP-09).
+- Verifique cobertura de testes do backend (`vitest --coverage` se já configurado) e registre o percentual frente à meta de 80% (RNF-MAN-02), sem instalar novas dependências sem registrar no relatório.
+
+### 3. Documentação final
+- Atualize `automacao_wave/01_mvp_inicial/MASSA_TESTES_RESUMO.md` (exceção de escrita autorizada) com os cenários da Fase 3, sem senhas.
+- Atualize o `README.md` raiz: runbook completo, módulos por fase, jobs, integrações externas (vídeo, OIDC, antivírus, provedor anti-bot) e **matriz final de rastreabilidade** requisitos × entregue/pendente (seção 12.1) com justificativa das pendências.
+- Atualize `.alethe/elephant-state.md` (< 800 tokens) com o estado final dos contratos globais.
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Todos os testes unitários das três fases passam; testes de integração passam com `DATABASE_URL_TEST` e são ignorados com aviso sem ela.
+2. Matriz de rastreabilidade final publicada no `README.md` raiz, sem segredos nem dados pessoais reais.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npx --prefix master-intra-api prisma validate`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+   - `npm test --prefix master-intra-web`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

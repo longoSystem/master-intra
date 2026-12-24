@@ -1,0 +1,97 @@
+# Wave 01 — Setup da Raiz, Contratos Compartilhados e Infraestrutura Local
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções 2 (escopo e premissas), 3.1/3.3 (perfis e matriz de permissões), 4.2 (arquitetura lógica: monólito modular), 6 (requisitos não funcionais) e 13 (decisões pendentes)
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Diretório raiz `master-intra/` com `planejamento/`, `SKILL-*.md` e `.alethe/` existentes.
+- Node.js 20+ e npm instalados. PostgreSQL 12 local em `localhost:5432` com o banco `"master-intra-saas"` já criado (não recrie).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Arquivos de Suporte na Raiz (`master-intra/`)
+- `.gitignore`: **faça merge preservando todas as regras já existentes** (Alethe, `.claude/settings.local.json`, `.alethe/waves/` etc. — **não** sobrescreva) e acrescente, se faltarem: `node_modules/`, `dist/`, `coverage/`, `.env`, `.env.local`, `.automacao.lock`, `*.log`, `.private-storage/`, `automacao_wave/**/.etapas_*`, `automacao_wave/**/controle_execucao.log`.
+- `.env.example` com **placeholders vazios** (nunca valores reais) documentando:
+  - Banco (formato Prisma/Node; nome do banco com hífen exige aspas duplas em SQL cru):
+    - `DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/master-intra-saas?schema=public"` *(papel de **runtime** da API — sem `SUPERUSER` nem `BYPASSRLS`)*
+    - `DATABASE_MIGRATION_URL="postgresql://MIGRATION_USER:PASSWORD@localhost:5432/master-intra-saas?schema=public"` *(papel exclusivo de migrations/DDL)*
+  - API: `PORT=3333`, `NODE_ENV=development`, `API_PUBLIC_URL=`, `WEB_PUBLIC_URL=`, `CORS_ALLOWED_ORIGINS=`, `TRUST_PROXY=false`, `APP_TIMEZONE_DEFAULT=America/Sao_Paulo`.
+  - Auth (segredos novos, independentes e distintos entre si): `JWT_ACCESS_SECRET=`, `JWT_REFRESH_SECRET=`, `JWT_ACCESS_EXPIRES_IN=15m`, `SESSION_IDLE_MINUTES_ADMIN=30`, `SESSION_IDLE_MINUTES_DEFAULT=480` (RNF-SEG-06), `LOGIN_MAX_FAILED_ATTEMPTS=5`, `LOGIN_LOCK_MINUTES=15` (RF-AUT-06), `PASSWORD_RESET_TTL_MINUTES=30` (RN-AUT-02), `MFA_ISSUER=MasterIntra`.
+  - Cifra de campos sensíveis (RNF-SEG-05: CPF, ficha médica, holerite): `FIELD_ENCRYPTION_KEY=` (32 bytes hex, AES-256-GCM) e `HASH_PEPPER=` (HMAC para buscas por igualdade, ex.: CPF).
+  - SSO opcional (RF-AUT-03, desligado por padrão): `OIDC_ENABLED=false`, `OIDC_ISSUER_URL=`, `OIDC_CLIENT_ID=`, `OIDC_CLIENT_SECRET=`, `OIDC_REDIRECT_URI=`.
+  - E-mail: `SMTP_HOST=`, `SMTP_PORT=`, `SMTP_USER=`, `SMTP_PASS=`, `EMAIL_FROM=`, `SMTP_USE_MAILPIT=false`.
+  - Armazenamento de anexos (RNF-SEG-07): `STORAGE_DRIVER=local_private`, `STORAGE_LOCAL_DIR=`, `UPLOAD_MAX_MB=20`, `UPLOAD_ALLOWED_EXTENSIONS=pdf,png,jpg,jpeg,webp,docx,xlsx,pptx,txt,csv,mp4`, `ANTIVIRUS_DRIVER=none`, `CLAMAV_HOST=`, `CLAMAV_PORT=`.
+  - Web: `VITE_API_BASE_URL=http://localhost:3333/api/v1`, `VITE_APP_NAME=MasterIntra`.
+  - Seed de teste local: `SEED_TEST_PASSWORD=` (somente desenvolvimento).
+- **Criação automática e segura de `.env` local (idempotente, nunca sobrescrever):**
+  - Primeiro garanta que `.env` está no `.gitignore`.
+  - Se `.env` **não existir**, gere-o via script Node.js (`scripts/gerar-env-local.mjs`) usando `crypto.randomBytes(32).toString('hex')` para `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FIELD_ENCRYPTION_KEY` e `HASH_PEPPER` (valores **distintos entre si**, **nunca** impressos no terminal/log e **nunca** copiados de outro projeto), com defaults de dev: `PORT=3333`, `NODE_ENV=development`, `API_PUBLIC_URL=http://localhost:3333`, `WEB_PUBLIC_URL=http://localhost:5173`, `CORS_ALLOWED_ORIGINS=http://localhost:5173`, `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_USE_MAILPIT=true`, `EMAIL_FROM=no-reply@masterintra.local`, `STORAGE_DRIVER=local_private`, `STORAGE_LOCAL_DIR=./.private-storage`, `ANTIVIRUS_DRIVER=none`, `OIDC_ENABLED=false`, demais chaves de auth/upload conforme o `.env.example`.
+  - Banco: `DATABASE_URL="postgresql://master_intra_app:SUBSTITUA_PELA_SENHA_RUNTIME@localhost:5432/master-intra-saas?schema=public"` e `DATABASE_MIGRATION_URL="postgresql://master_intra_migrator:SUBSTITUA_PELA_SENHA_MIGRATION@localhost:5432/master-intra-saas?schema=public"` (não invente nem leia senhas do PostgreSQL do host; `pgpass.conf` não deve ser lido).
+  - Se `.env` já existir, **não sobrescreva**; apenas acrescente chaves ausentes (sem exibir valores).
+  - Ao final informe **somente os nomes** das chaves que exigem preenchimento manual.
+- `docker-compose.yml` opcional: `mailpit` (profile `dev-mail`, UI `8025`/SMTP `1025`) e `postgres:16-alpine` em profile `db` na porta **`5433`** (para não colidir com o PostgreSQL 12 local já existente). Só placeholders.
+- `package.json` raiz com workspaces (`packages/contratos`, `master-intra-api`, `master-intra-web`) e scripts portáveis (`dev:api`, `dev:web`, `build`, `test`, `gerar:env`).
+- `README.md` raiz inicial: arquitetura, pré-requisitos, setup, estrutura de pastas e link para `automacao_wave/`.
+- **Não** modifique `planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `setup_alethe_economy*.py`, `.alethe/`, `.claude/` ou `automacao_wave/`.
+
+### 2. Pacote de Contratos Canônicos (`packages/contratos/`)
+- `package.json` (`@master-intra/contratos`), `tsconfig.json` (`strict`, `noImplicitAny`, `noUncheckedIndexedAccess`), build para `dist/` com tipos.
+- JSON HTTP canônico em **`snake_case`** (sem duplicar `camelCase`), datas em `z.string().datetime()` ISO UTC (RN-GER-04), CPF/telefone **só dígitos**, IDs como inteiros positivos (`id serial4` no banco — `LAC-15`; schema compartilhado `idSchema = z.coerce.number().int().positive()`), proibido `z.any()`.
+- `src/enums.ts` (constantes centralizadas `as const` + tipos derivados):
+  - `PerfilAcessoCodigo`: `COLABORADOR`, `GESTOR`, `COMUNICACAO`, `RH`, `ADMIN_MODULO`, `ADMIN_GERAL`, `DPO`, `DIRETORIA`, `EXTERNO` (seção 3.1).
+  - `AcaoPermissao`: `VISUALIZAR`, `CRIAR`, `GERENCIAR`, `APROVAR`, `PROPRIOS` (legenda V/C/G/A/P da seção 3.3).
+  - `ModuloCodigo`: as 40 siglas da seção 2.2 (`GER`, `AUT`, `INI`, `NOT`, `PER`, `AVI`, `COM`, `CTT`, `ENQ`, `EVE`, `GAL`, `INS`, `NTC`, `CHT`, `CAN`, `AGE`, `BAS`, `CAP`, `REQ`, `RES`, `SOF`, `TAR`, `ARQ`, `HLP`, `BIB`, `AUD`, `SOC`, `ANI`, `IDE`, `ENG`, `HOL`, `DOC`, `REC`, `EST`, `CPA`, `EXT`, `ADM`, `LGP`, `IND`, `API`) com área e fase.
+  - `SituacaoUsuario` (`ATIVO`, `INATIVO`, `BLOQUEADO`, `PRIMEIRO_ACESSO`), `Visibilidade` (`PUBLICO`, `PRIVADO`), `CriterioVisibilidade` (`UNIDADE`, `DEPARTAMENTO`, `CARGO`, `SEGMENTO`), `TipoConteudo`, `TipoReacao`, `StatusPublicacao` (`RASCUNHO`, `AGENDADO`, `PUBLICADO`, `ARQUIVADO`), `CanalNotificacao` (`IN_APP`, `EMAIL`, `PUSH`), `StatusComunicado`, `PapelDestinatario` (`RESPONSAVEL`, `COPIA`, `COPIA_OCULTA`), `SituacaoDestinatario` (inclui `DISPENSADO`), `MotivoConclusaoComunicado` (`TODOS_RESPONDERAM`, `PRAZO_EXPIRADO`, `MANUAL`), `TipoUnidade` (`MATRIZ`, `FILIAL`), `EscopoConcessaoFicha` (`FICHA`, `CONTATOS`, `AMBOS`), `TipoSolicitacaoLgpd`, `StatusSolicitacaoLgpd`.
+- `src/comum.ts`: paginação (`pagina`, `por_pagina`, `total`, `faixa_inicio`, `faixa_fim` — RF-GER-06), ordenação (RF-GER-07), envelope de erro `{ codigo, mensagem, detalhes?, id_requisicao }` (RNF-OBS-03), regra de visibilidade, validadores de dígitos limpos.
+- `src/index.ts` com exports consolidados.
+
+### 3. Esqueleto do Backend (`master-intra-api/`)
+- `package.json` com scripts `dev`, `build`, `start`, `test` (`vitest run`), `prisma:generate`, `prisma:validate`, `prisma:migrate`, `seed`, `seed:test`; dependências: `fastify`, `@fastify/cors`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/jwt`, `@fastify/rate-limit`, `@fastify/multipart`, `@fastify/swagger`, `@fastify/swagger-ui`, `dotenv`, `prisma`, `@prisma/client`, `zod`, `fastify-type-provider-zod`, `argon2` (com fallback `bcryptjs` se a compilação nativa falhar no Windows — RNF-SEG-02), `otplib`, `nodemailer`, `sanitize-html`, `file-type`, `exceljs`, `@master-intra/contratos` (**sem** TipTap no backend — `LAC-09`); devDeps `typescript`, `tsx`, `vitest`, `@types/node`, `@types/nodemailer`, `@types/sanitize-html`.
+- `tsconfig.json` (`strict`, `noImplicitAny`, `noUncheckedIndexedAccess`, `target: ES2022`).
+- Estrutura em `src/`:
+  - `config/ambiente.ts`: validação estrita do env com Zod (carregando o `.env` da raiz), exigindo `JWT_ACCESS_SECRET` ≠ `JWT_REFRESH_SECRET`, `FIELD_ENCRYPTION_KEY` com 64 hex e `DATABASE_URL` `postgresql://`.
+  - `compartilhado/erros/`: `ErroDominio` base + `ErroValidacao`, `ErroNaoAutenticado`, `ErroProibido`, `ErroNaoEncontrado`, `ErroConflito`, `ErroLimiteTaxa`, `ErroServicoIndisponivel` — puros, sem Fastify, com `codigo` estável; mapeamento HTTP só em `compartilhado/http/tratadorErros.ts` (mensagens sem termos técnicos — RNF-USA-05 — e com `id_requisicao`).
+  - `compartilhado/ports/`: interfaces de repositório base, `UnidadeTrabalho`, `Relogio`, `ServicoEmail`, `ArmazenamentoArquivos`, `Antivirus`, `FilaTarefas`, `CifraCampos`.
+  - `compartilhado/utilitarios/`: `cifraCampos.ts` (AES-256-GCM), `hash.ts` (HMAC com pepper), `logger.ts` (pino estruturado redigindo senha, token, CPF, e-mail, ficha médica — RNF-OBS-01).
+  - `compartilhado/http/`: `tratadorErros.ts`, `configurarCors.ts`, `idRequisicao.ts`.
+  - `modulos/`: pastas para `estrutura`, `usuarios`, `acessos`, `auth`, `comum`, `notificacoes`, `inicio`, `perfil`, `avisos`, `comunicados`, `contatos`, `enquetes`, `institucional`, `noticias`, `banners`, `softwares`, `social`, `aniversariantes`, `admin`, `lgpd` (Fase 1; módulos das Fases 2 e 3 serão criados nas automações `02_` e `03_`).
+  - `aplicacao.ts` (registro de plugins, helmet com HSTS — RNF-SEG-01, rate-limit global, swagger em `/api/v1/docs` — RNF-MAN-05) e `servidor.ts` (`GET /api/v1/saude` e encerramento gracioso em `SIGINT`/`SIGTERM`).
+  - Prefixo de rotas `/api/v1` (RNF-INT-02), rotas **sem extensão**.
+- Um teste Vitest mínimo (`saude.test.ts` via `app.inject`) para que `npm test` passe.
+- Nenhum arquivo com `TODO` vazio: tudo compila e tem implementação mínima funcional.
+
+### 4. Esqueleto do Frontend (`master-intra-web/`)
+- `package.json` com scripts `dev`, `build`, `preview`, `typecheck` (`vue-tsc --noEmit`), `test` (`vitest run`); dependências `vue`, `vue-router`, `pinia`, `axios`, `zod`, `lucide-vue-next`, `@master-intra/contratos`; devDeps `vite`, `@vitejs/plugin-vue`, `tailwindcss`, `postcss`, `autoprefixer`, `typescript`, `vue-tsc`, `vitest`, `@vue/test-utils`, `jsdom`.
+- `tsconfig.json` estrito, `vite.config.ts` (alias `@/` → `./src`, proxy `/api` → `http://localhost:3333`), `tailwind.config.js`, `postcss.config.js`, `index.html` (`lang="pt-BR"`, viewport, título MasterIntra).
+- `src/`: `assets/main.css` (diretivas Tailwind + tokens CSS vazios a preencher na wave 08), `componentes/`, `composables/`, `servicos/`, `stores/`, `roteador/`, `tipos/`, `utils/`, `i18n/pt-BR.ts` (textos separados do código — RNF-COM-03), `visoes/`, `App.vue`, `main.ts`.
+- Um teste Vitest mínimo para que `npm test` passe.
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Arquivos de raiz criados (`.gitignore` preservando regras, `.env.example` só com placeholders, `.env` gerado e ignorado pelo Git sem exibir valores, `docker-compose.yml`, `package.json`, `README.md`).
+2. `packages/contratos`, `master-intra-api` e `master-intra-web` instalados (`npm install` na raiz) e compilando.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

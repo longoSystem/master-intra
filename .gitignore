@@ -1,0 +1,25 @@
+# Alethe & Claude Code runtime artifacts
+.alethe/waves/
+.alethe/last-run.log
+.alethe/backups/
+.alethe/mcp-pruned.json
+.claude/settings.local.json
+*.bak_*
+
+# Alethe & Antigravity runtime artifacts
+.gemini/*.bak_*
+
+# MasterIntra — Node, build, ambiente e automação
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.automacao.lock
+*.log
+*.tsbuildinfo
+.private-storage/
+automacao_wave/**/.etapas_*
+automacao_wave/**/controle_execucao.log
+__pycache__/
+*.pyc

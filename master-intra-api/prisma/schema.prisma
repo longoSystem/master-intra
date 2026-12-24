@@ -1,0 +1,2269 @@
+// =============================================================================
+// MasterIntra — Schema Prisma da Fase 1 (PostgreSQL 12)
+//
+// Convenções (LAC-15): objetos físicos em português, snake_case, sem acentos;
+// PK `id serial4` (serial8 em logs_auditoria/tarefas_fila; uuid só em
+// enquete_votos); nomes explícitos pk_/fk_/uq_/idx_ (ck_/trg_/fn_/pol_ e índices
+// parciais ficam nas migrations SQL complementares).
+// Multiempresa (LAC-03): toda tabela multi-tenant tem `empresa_id` +
+// `uq_<tabela>_empresa_id_id`, e as referências entre tabelas multi-tenant são
+// FKs compostas `(empresa_id, <x>_id)`, o que impede apontar para outra empresa.
+// RLS fail-closed: ver migrations/20261223000200_multiempresa_rls.
+//
+// Atenção ao gerar novas migrations: objetos criados só em SQL (CHECKs, índices
+// parciais/GIN/trigram, triggers, funções, políticas) não são conhecidos pelo
+// Prisma. Gere com `prisma migrate diff` e revise para não removê-los.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_MIGRATION_URL")
+}
+
+// =============================================================================
+// Enums (espelham @master-intra/contratos)
+// =============================================================================
+
+enum SituacaoEmpresa {
+  ATIVA
+  SUSPENSA
+  CANCELADA
+
+  @@map("situacao_empresa")
+}
+
+enum TipoUnidade {
+  MATRIZ
+  FILIAL
+
+  @@map("tipo_unidade")
+}
+
+enum SituacaoUsuario {
+  ATIVO
+  INATIVO
+  BLOQUEADO
+  PRIMEIRO_ACESSO
+
+  @@map("situacao_usuario")
+}
+
+enum TipoSegmento {
+  MANUAL
+  REGRA
+
+  @@map("tipo_segmento")
+}
+
+enum CodigoModulo {
+  GER
+  AUT
+  INI
+  NOT
+  PER
+  AVI
+  COM
+  CTT
+  ENQ
+  EVE
+  GAL
+  INS
+  NTC
+  CHT
+  CAN
+  AGE
+  BAS
+  CAP
+  REQ
+  RES
+  SOF
+  TAR
+  ARQ
+  HLP
+  BIB
+  AUD
+  SOC
+  ANI
+  IDE
+  ENG
+  HOL
+  DOC
+  REC
+  EST
+  CPA
+  EXT
+  ADM
+  LGP
+  IND
+  API
+
+  @@map("codigo_modulo")
+}
+
+enum AreaModulo {
+  PLATAFORMA
+  COMUNICACAO
+  PRODUTIVIDADE
+  COLABORACAO
+  RECURSOS_HUMANOS
+  EXTRANET
+  ADMINISTRACAO
+
+  @@map("area_modulo")
+}
+
+enum CodigoPerfilAcesso {
+  COLABORADOR
+  GESTOR
+  COMUNICACAO
+  RH
+  ADMIN_MODULO
+  ADMIN_GERAL
+  DPO
+  DIRETORIA
+  EXTERNO
+
+  @@map("codigo_perfil_acesso")
+}
+
+enum AcaoPermissao {
+  VISUALIZAR
+  CRIAR
+  GERENCIAR
+  APROVAR
+  PROPRIOS
+
+  @@map("acao_permissao")
+}
+
+enum EscopoPermissao {
+  TODOS
+  EQUIPE
+  AREA
+  PROPRIOS
+
+  @@map("escopo_permissao")
+}
+
+enum TipoTermo {
+  TERMOS_USO
+  POLITICA_PRIVACIDADE
+
+  @@map("tipo_termo")
+}
+
+enum TipoEtiqueta {
+  HABILIDADE
+  INTERESSE
+
+  @@map("tipo_etiqueta")
+}
+
+enum TipoItemCurriculo {
+  FORMACAO
+  EXPERIENCIA
+  CURSO_PALESTRA
+  PROJETO
+  INFO_ADICIONAL
+
+  @@map("tipo_item_curriculo")
+}
+
+enum EscopoConcessaoFicha {
+  FICHA
+  CONTATOS
+  AMBOS
+
+  @@map("escopo_concessao_ficha")
+}
+
+enum TipoConteudo {
+  NOTICIA
+  AVISO
+  COMUNICADO
+  ENQUETE
+  PUBLICACAO_SOCIAL
+  PAGINA_INSTITUCIONAL
+  BANNER
+  COMENTARIO
+
+  @@map("tipo_conteudo")
+}
+
+enum Visibilidade {
+  PUBLICO
+  PRIVADO
+
+  @@map("visibilidade")
+}
+
+enum CriterioVisibilidade {
+  UNIDADE
+  DEPARTAMENTO
+  CARGO
+  SEGMENTO
+
+  @@map("criterio_visibilidade")
+}
+
+enum StatusPublicacao {
+  RASCUNHO
+  AGENDADO
+  PUBLICADO
+  ARQUIVADO
+
+  @@map("status_publicacao")
+}
+
+enum TipoReacao {
+  CURTIR
+  AMEI
+  APOIO
+  PARABENS
+  ENGRACADO
+
+  @@map("tipo_reacao")
+}
+
+enum StatusAntivirus {
+  PENDENTE
+  LIMPO
+  INFECTADO
+  ERRO
+  NAO_VERIFICADO
+
+  @@map("status_antivirus")
+}
+
+/// Chaves de parametros_empresa (Wave 04) — valor JSONB validado por Zod.
+enum ChaveParametro {
+  SEGURANCA
+  SERVIDOR_EMAIL
+  MODELOS_MENSAGEM
+  FERIADOS
+  AVISOS_OBRIGATORIOS
+  PRAZOS_GUARDA
+  IMAGENS_IDENTIDADE
+  PAINEIS_INICIO
+  LINKS_APLICATIVO
+  MODERACAO_SOCIAL
+
+  @@map("chave_parametro")
+}
+
+enum StatusTarefa {
+  PENDENTE
+  EM_EXECUCAO
+  CONCLUIDA
+  FALHOU
+
+  @@map("status_tarefa")
+}
+
+enum CanalNotificacao {
+  IN_APP
+  EMAIL
+  PUSH
+  RESUMO_DIARIO
+
+  @@map("canal_notificacao")
+}
+
+enum StatusComunicado {
+  RASCUNHO
+  AGENDADO
+  EM_ANDAMENTO
+  CONCLUIDO
+  CANCELADO
+
+  @@map("status_comunicado")
+}
+
+enum PapelDestinatario {
+  RESPONSAVEL
+  COPIA
+  COPIA_OCULTA
+
+  @@map("papel_destinatario")
+}
+
+enum SituacaoDestinatario {
+  PENDENTE
+  RESPONDIDO
+  RESPONDIDO_FORA_PRAZO
+  DISPENSADO
+
+  @@map("situacao_destinatario")
+}
+
+enum MotivoConclusaoComunicado {
+  TODOS_RESPONDERAM
+  PRAZO_EXPIRADO
+  MANUAL
+
+  @@map("motivo_conclusao_comunicado")
+}
+
+enum OrigemDestinatario {
+  INDIVIDUAL
+  SEGMENTO
+  DEPARTAMENTO
+  UNIDADE
+  CARGO
+
+  @@map("origem_destinatario")
+}
+
+enum TipoEventoComunicado {
+  CRIADO
+  EDITADO
+  PUBLICADO
+  LIDO
+  RESPONDIDO
+  DISPENSADO
+  CONCLUIDO
+  CANCELADO
+
+  @@map("tipo_evento_comunicado")
+}
+
+enum SecaoInstitucional {
+  SOBRE
+  MISSAO
+  VISAO
+  VALORES
+  FOTOS
+  POLITICAS
+  DOCUMENTOS
+
+  @@map("secao_institucional")
+}
+
+enum TipoPosicionamentoComunicado {
+  LIDO
+  RESPOSTA_RAPIDA
+  COMENTARIO
+
+  @@map("tipo_posicionamento_comunicado")
+}
+
+enum TipoEnquete {
+  ENQUETE
+  QUIZ
+
+  @@map("tipo_enquete")
+}
+
+enum TipoMensagemAniversario {
+  ANIVERSARIO
+  TEMPO_CASA
+
+  @@map("tipo_mensagem_aniversario")
+}
+
+/// Wave 06 — RN-SOC-01/02.
+enum ModeracaoPublicacao {
+  VISIVEL
+  OCULTA
+  REMOVIDA
+
+  @@map("moderacao_publicacao")
+}
+
+/// Wave 06 — cards automáticos (RF-SOC-06/07, RF-ANI-06).
+enum OrigemPublicacaoAutomatica {
+  ANIVERSARIO
+  TEMPO_CASA
+  NOVO_COLABORADOR
+
+  @@map("origem_publicacao_automatica")
+}
+
+enum TipoSoftware {
+  SOFTWARE
+  LINK
+
+  @@map("tipo_software")
+}
+
+enum TipoContatoExterno {
+  CLIENTE
+  FORNECEDOR
+  OUTROS
+
+  @@map("tipo_contato_externo")
+}
+
+enum BaseLegalLgpd {
+  CONSENTIMENTO
+  OBRIGACAO_LEGAL
+  EXECUCAO_CONTRATO
+  EXERCICIO_DIREITOS
+  PROTECAO_VIDA
+  TUTELA_SAUDE
+  LEGITIMO_INTERESSE
+
+  @@map("base_legal_lgpd")
+}
+
+enum TipoSolicitacaoLgpd {
+  CONFIRMACAO_TRATAMENTO
+  ACESSO
+  CORRECAO
+  PORTABILIDADE
+  REVOGACAO_CONSENTIMENTO
+  ELIMINACAO
+
+  @@map("tipo_solicitacao_lgpd")
+}
+
+enum StatusSolicitacaoLgpd {
+  ABERTA
+  EM_ANALISE
+  ATENDIDA
+  NEGADA
+  CANCELADA
+
+  @@map("status_solicitacao_lgpd")
+}
+
+enum GravidadeIncidente {
+  BAIXA
+  MEDIA
+  ALTA
+  CRITICA
+
+  @@map("gravidade_incidente")
+}
+
+enum StatusIncidenteLgpd {
+  ABERTO
+  EM_ANALISE
+  COMUNICADO
+  ENCERRADO
+
+  @@map("status_incidente_lgpd")
+}
+
+// =============================================================================
+// Catálogos globais (sem empresa_id; somente leitura para o runtime)
+// =============================================================================
+
+model Modulo {
+  id            Int          @id(map: "pk_modulos") @default(autoincrement()) @db.Integer
+  codigo        CodigoModulo @unique(map: "uq_modulos_codigo")
+  nome          String       @db.VarChar(120)
+  area          AreaModulo
+  fase          Int          @db.SmallInt
+  criado_em     DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  modulos_configuracao ModuloConfiguracao[]
+
+  @@map("modulos")
+}
+
+model Permissao {
+  id            Int             @id(map: "pk_permissoes") @default(autoincrement()) @db.Integer
+  codigo        String          @unique(map: "uq_permissoes_codigo") @db.VarChar(120)
+  modulo        CodigoModulo
+  recurso       String          @default("GERAL") @db.VarChar(60)
+  acao          AcaoPermissao
+  escopo        EscopoPermissao
+  descricao     String          @db.VarChar(255)
+  criado_em     DateTime        @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+
+  perfil_padrao_permissoes PerfilPadraoPermissao[]
+  perfil_permissoes        PerfilPermissao[]
+
+  @@unique([modulo, recurso, acao, escopo], map: "uq_permissoes_modulo_recurso_acao_escopo")
+  @@map("permissoes")
+}
+
+model PerfilPadrao {
+  id            Int                @id(map: "pk_perfis_padrao") @default(autoincrement()) @db.Integer
+  codigo        CodigoPerfilAcesso @unique(map: "uq_perfis_padrao_codigo")
+  nome          String             @db.VarChar(100)
+  descricao     String             @db.VarChar(255)
+  criado_em     DateTime           @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+
+  perfil_padrao_permissoes PerfilPadraoPermissao[]
+  perfis_acesso            PerfilAcesso[]
+
+  @@map("perfis_padrao")
+}
+
+model PerfilPadraoPermissao {
+  perfil_padrao_id Int
+  permissao_id     Int
+  criado_em        DateTime @default(now()) @db.Timestamptz(6)
+
+  perfil_padrao PerfilPadrao @relation(fields: [perfil_padrao_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_perfil_padrao_permissoes_perfis_padrao")
+  permissao     Permissao    @relation(fields: [permissao_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_perfil_padrao_permissoes_permissoes")
+
+  @@id([perfil_padrao_id, permissao_id], map: "pk_perfil_padrao_permissoes")
+  @@index([permissao_id], map: "idx_perfil_padrao_permissoes_permissao_id")
+  @@map("perfil_padrao_permissoes")
+}
+
+model BaseLegalPadrao {
+  id             Int           @id(map: "pk_bases_legais_padrao") @default(autoincrement()) @db.Integer
+  tratamento     String        @unique(map: "uq_bases_legais_padrao_tratamento") @db.VarChar(150)
+  finalidade     String        @db.VarChar(500)
+  base_legal     BaseLegalLgpd
+  dados_tratados String        @db.VarChar(500)
+  retencao       String        @db.VarChar(150)
+  criado_em      DateTime      @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@map("bases_legais_padrao")
+}
+
+// =============================================================================
+// 1. Estrutura e pessoas (EST, ADM, 7.1)
+// =============================================================================
+
+model Empresa {
+  id              Int             @id(map: "pk_empresas") @default(autoincrement()) @db.Integer
+  nome            String          @db.VarChar(150)
+  slug            String          @unique(map: "uq_empresas_slug") @db.VarChar(63)
+  situacao        SituacaoEmpresa @default(ATIVA)
+  limite_unidades Int
+  criado_em       DateTime        @default(now()) @db.Timestamptz(6)
+  atualizado_em   DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em     DateTime?       @db.Timestamptz(6)
+
+  empresa_identificadores    EmpresaIdentificador[]
+  unidades                   Unidade[]
+  usuario_unidades           UsuarioUnidade[]
+  contadores_empresa         ContadorEmpresa[]
+  departamentos              Departamento[]
+  cargos                     Cargo[]
+  competencias               Competencia[]
+  cargo_competencias         CargoCompetencia[]
+  segmentos                  Segmento[]
+  segmento_membros           SegmentoMembro[]
+  usuarios                   Usuario[]
+  credenciais_usuario        CredencialUsuario[]
+  perfis_acesso              PerfilAcesso[]
+  perfil_permissoes          PerfilPermissao[]
+  usuario_perfis             UsuarioPerfil[]
+  sessoes                    Sessao[]
+  tokens_recuperacao_senha   TokenRecuperacaoSenha[]
+  termos_versoes             TermoVersao[]
+  aceites_termos             AceiteTermo[]
+  perfil_dados_pessoais      PerfilDadosPessoais[]
+  etiquetas                  Etiqueta[]
+  usuario_etiquetas          UsuarioEtiqueta[]
+  itens_curriculo            ItemCurriculo[]
+  fichas_medicas             FichaMedica[]
+  contatos_emergencia        ContatoEmergencia[]
+  autorizacoes_ficha_medica  AutorizacaoFichaMedica[]
+  preferencias_privacidade   PreferenciaPrivacidade[]
+  categorias                 Categoria[]
+  conteudos                  Conteudo[]
+  regras_visibilidade        RegraVisibilidade[]
+  comentarios                Comentario[]
+  reacoes                    Reacao[]
+  visualizacoes              Visualizacao[]
+  anexos                     Anexo[]
+  rascunhos                  Rascunho[]
+  logs_auditoria             LogAuditoria[]
+  tarefas_fila               TarefaFila[]
+  notificacoes               Notificacao[]
+  preferencias_notificacao   PreferenciaNotificacao[]
+  finalidades_comunicado     FinalidadeComunicado[]
+  comunicados                Comunicado[]
+  comunicado_destinatarios   ComunicadoDestinatario[]
+  comunicado_posicionamentos ComunicadoPosicionamento[]
+  comunicado_eventos         ComunicadoEvento[]
+  avisos_vistos              AvisoVisto[]
+  noticias_detalhe           NoticiaDetalhe[]
+  paginas_institucionais     PaginaInstitucional[]
+  banners                    Banner[]
+  publicacoes_sociais        PublicacaoSocial[]
+  publicacao_mencoes         PublicacaoMencao[]
+  denuncias_publicacao       DenunciaPublicacao[]
+  mensagens_aniversario      MensagemAniversario[]
+  enquetes                   Enquete[]
+  enquete_opcoes             EnqueteOpcao[]
+  enquete_perguntas          EnquetePergunta[]
+  enquete_participacoes      EnqueteParticipacao[]
+  enquete_votos              EnqueteVoto[]
+  contatos_externos          ContatoExterno[]
+  contato_etiquetas          ContatoEtiqueta[]
+  softwares                  Software[]
+  software_favoritos         SoftwareFavorito[]
+  bases_legais               BaseLegal[]
+  consentimentos             Consentimento[]
+  solicitacoes_lgpd          SolicitacaoLgpd[]
+  incidentes_lgpd            IncidenteLgpd[]
+  usuario_movimentacoes      UsuarioMovimentacao[]
+  configuracoes_sistema      ConfiguracaoSistema?
+  modulos_configuracao       ModuloConfiguracao[]
+  parametros_empresa         ParametroEmpresa[]
+  noticia_versoes            NoticiaVersao[]
+  noticia_avaliacoes         NoticiaAvaliacao[]
+  empresa_institucional      EmpresaInstitucional?
+
+  @@map("empresas")
+}
+
+/// Tabela global mínima para resolver o tenant no login (slug → empresa).
+model EmpresaIdentificador {
+  id            Int      @id(map: "pk_empresa_identificadores") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  slug          String   @unique(map: "uq_empresa_identificadores_slug") @db.VarChar(63)
+  ativo         Boolean  @default(true)
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_empresa_identificadores_empresas")
+
+  @@unique([empresa_id, id], map: "uq_empresa_identificadores_empresa_id_id")
+  @@map("empresa_identificadores")
+}
+
+model Unidade {
+  id            Int         @id(map: "pk_unidades") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  tipo          TipoUnidade
+  matriz_id     Int?
+  nome          String      @db.VarChar(150)
+  logradouro    String?     @db.VarChar(200)
+  numero        String?     @db.VarChar(20)
+  complemento   String?     @db.VarChar(100)
+  bairro        String?     @db.VarChar(100)
+  cidade        String?     @db.VarChar(100)
+  uf            String?     @db.Char(2)
+  cep           String?     @db.VarChar(8)
+  fuso_horario  String      @default("America/Sao_Paulo") @db.VarChar(64)
+  criado_em     DateTime    @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em   DateTime?   @db.Timestamptz(6)
+
+  empresa Empresa   @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_unidades_empresas")
+  matriz  Unidade?  @relation("UnidadeMatriz", fields: [empresa_id, matriz_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_unidades_unidades_matriz_id")
+  filiais Unidade[] @relation("UnidadeMatriz")
+
+  usuario_unidades      UsuarioUnidade[]
+  usuarios              Usuario[]
+  usuario_movimentacoes UsuarioMovimentacao[]
+
+  @@unique([empresa_id, id], map: "uq_unidades_empresa_id_id")
+  @@unique([empresa_id, nome], map: "uq_unidades_empresa_id_nome")
+  @@index([empresa_id, matriz_id], map: "idx_unidades_empresa_id_matriz_id")
+  @@map("unidades")
+}
+
+model UsuarioUnidade {
+  empresa_id Int
+  usuario_id Int
+  unidade_id Int
+  criado_em  DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_unidades_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_usuario_unidades_usuarios")
+  unidade Unidade @relation(fields: [empresa_id, unidade_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_unidades_unidades")
+
+  @@id([empresa_id, usuario_id, unidade_id], map: "pk_usuario_unidades")
+  @@index([empresa_id, unidade_id], map: "idx_usuario_unidades_empresa_id_unidade_id")
+  @@map("usuario_unidades")
+}
+
+/// Numeração sequencial por empresa (ex.: número do comunicado) — fn_incrementar_contador_empresa.
+model ContadorEmpresa {
+  id            Int      @id(map: "pk_contadores_empresa") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  chave         String   @db.VarChar(60)
+  valor         Int      @default(0)
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_contadores_empresa_empresas")
+
+  @@unique([empresa_id, id], map: "uq_contadores_empresa_empresa_id_id")
+  @@unique([empresa_id, chave], map: "uq_contadores_empresa_empresa_id_chave")
+  @@map("contadores_empresa")
+}
+
+model Departamento {
+  id             Int       @id(map: "pk_departamentos") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  nome           String    @db.VarChar(150)
+  sigla          String?   @db.VarChar(20)
+  superior_id    Int?
+  responsavel_id Int?
+  criado_em      DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em    DateTime? @db.Timestamptz(6)
+
+  empresa      Empresa        @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_departamentos_empresas")
+  responsavel  Usuario?       @relation("DepartamentoResponsavel", fields: [empresa_id, responsavel_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_departamentos_usuarios_responsavel_id")
+  superior     Departamento?  @relation("DepartamentoSuperior", fields: [empresa_id, superior_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_departamentos_departamentos_superior_id")
+  subordinados Departamento[] @relation("DepartamentoSuperior")
+
+  usuarios              Usuario[]             @relation("UsuarioDepartamento")
+  usuario_movimentacoes UsuarioMovimentacao[]
+
+  @@unique([empresa_id, id], map: "uq_departamentos_empresa_id_id")
+  @@unique([empresa_id, nome], map: "uq_departamentos_empresa_id_nome")
+  @@index([empresa_id, superior_id], map: "idx_departamentos_empresa_id_superior_id")
+  @@index([empresa_id, responsavel_id], map: "idx_departamentos_empresa_id_responsavel_id")
+  @@map("departamentos")
+}
+
+model Cargo {
+  id                Int       @id(map: "pk_cargos") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  nome              String    @db.VarChar(150)
+  descricao         String?
+  responsabilidades String?
+  requisitos        String?
+  nivel             String?   @db.VarChar(60)
+  criado_em         DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em     DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em       DateTime? @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_cargos_empresas")
+
+  cargo_competencias    CargoCompetencia[]
+  usuarios              Usuario[]
+  usuario_movimentacoes UsuarioMovimentacao[]
+
+  @@unique([empresa_id, id], map: "uq_cargos_empresa_id_id")
+  @@unique([empresa_id, nome], map: "uq_cargos_empresa_id_nome")
+  @@map("cargos")
+}
+
+/// Histórico de cargo/departamento/unidade/superior com data de vigência (RN-EST-02).
+model UsuarioMovimentacao {
+  id                Int       @id(map: "pk_usuario_movimentacoes") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  usuario_id        Int
+  cargo_id          Int?
+  departamento_id   Int?
+  unidade_id        Int?
+  superior_id       Int?
+  vigente_desde     DateTime  @db.Date
+  vigente_ate       DateTime? @db.Date
+  registrado_por_id Int?
+  criado_em         DateTime  @default(now()) @db.Timestamptz(6)
+
+  empresa        Empresa       @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_movimentacoes_empresas")
+  usuario        Usuario       @relation("MovimentacaoUsuario", fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_usuario_movimentacoes_usuarios")
+  cargo          Cargo?        @relation(fields: [empresa_id, cargo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_movimentacoes_cargos")
+  departamento   Departamento? @relation(fields: [empresa_id, departamento_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_movimentacoes_departamentos")
+  unidade        Unidade?      @relation(fields: [empresa_id, unidade_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_movimentacoes_unidades")
+  superior       Usuario?      @relation("MovimentacaoSuperior", fields: [empresa_id, superior_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_movimentacoes_usuarios_superior_id")
+  registrado_por Usuario?      @relation("MovimentacaoRegistradoPor", fields: [empresa_id, registrado_por_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_movimentacoes_usuarios_registrado_por_id")
+
+  @@unique([empresa_id, id], map: "uq_usuario_movimentacoes_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_usuario_movimentacoes_empresa_id_usuario_id")
+  @@map("usuario_movimentacoes")
+}
+
+model Competencia {
+  id            Int       @id(map: "pk_competencias") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  nome          String    @db.VarChar(150)
+  descricao     String?
+  criado_em     DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em   DateTime? @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_competencias_empresas")
+
+  cargo_competencias CargoCompetencia[]
+
+  @@unique([empresa_id, id], map: "uq_competencias_empresa_id_id")
+  @@unique([empresa_id, nome], map: "uq_competencias_empresa_id_nome")
+  @@map("competencias")
+}
+
+model CargoCompetencia {
+  empresa_id     Int
+  cargo_id       Int
+  competencia_id Int
+  nivel_esperado Int?     @db.SmallInt
+  criado_em      DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa     Empresa     @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_cargo_competencias_empresas")
+  cargo       Cargo       @relation(fields: [empresa_id, cargo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_cargo_competencias_cargos")
+  competencia Competencia @relation(fields: [empresa_id, competencia_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_cargo_competencias_competencias")
+
+  @@id([empresa_id, cargo_id, competencia_id], map: "pk_cargo_competencias")
+  @@index([empresa_id, competencia_id], map: "idx_cargo_competencias_empresa_id_competencia_id")
+  @@map("cargo_competencias")
+}
+
+model Segmento {
+  id            Int          @id(map: "pk_segmentos") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  nome          String       @db.VarChar(150)
+  descricao     String?      @db.VarChar(500)
+  tipo          TipoSegmento
+  regra         Json?        @db.JsonB
+  criado_em     DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em   DateTime?    @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_segmentos_empresas")
+
+  segmento_membros SegmentoMembro[]
+
+  @@unique([empresa_id, id], map: "uq_segmentos_empresa_id_id")
+  @@unique([empresa_id, nome], map: "uq_segmentos_empresa_id_nome")
+  @@map("segmentos")
+}
+
+model SegmentoMembro {
+  empresa_id  Int
+  segmento_id Int
+  usuario_id  Int
+  criado_em   DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_segmento_membros_empresas")
+  segmento Segmento @relation(fields: [empresa_id, segmento_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_segmento_membros_segmentos")
+  usuario  Usuario  @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_segmento_membros_usuarios")
+
+  @@id([empresa_id, segmento_id, usuario_id], map: "pk_segmento_membros")
+  @@index([empresa_id, usuario_id], map: "idx_segmento_membros_empresa_id_usuario_id")
+  @@map("segmento_membros")
+}
+
+model Usuario {
+  id              Int             @id(map: "pk_usuarios") @default(autoincrement()) @db.Integer
+  empresa_id      Int
+  nome            String          @db.VarChar(150)
+  email           String          @db.VarChar(254)
+  cpf_cifrado     Bytes?
+  cpf_hash        String?         @db.Char(64)
+  matricula       String?         @db.VarChar(40)
+  nascimento      DateTime?       @db.Date
+  admissao        DateTime?       @db.Date
+  situacao        SituacaoUsuario @default(ATIVO)
+  superior_id     Int?
+  unidade_id      Int?
+  departamento_id Int?
+  cargo_id        Int?
+  ramal           String?         @db.VarChar(20)
+  telefone        String?         @db.VarChar(20)
+  avatar_chave    String?         @db.VarChar(255)
+  externo         Boolean         @default(false)
+  anonimizado_em  DateTime?       @db.Timestamptz(6)
+  desligado_em    DateTime?       @db.Timestamptz(6)
+  criado_em       DateTime        @default(now()) @db.Timestamptz(6)
+  atualizado_em   DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa      Empresa       @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuarios_empresas")
+  superior     Usuario?      @relation("UsuarioSuperior", fields: [empresa_id, superior_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuarios_usuarios_superior_id")
+  subordinados Usuario[]     @relation("UsuarioSuperior")
+  unidade      Unidade?      @relation(fields: [empresa_id, unidade_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuarios_unidades")
+  departamento Departamento? @relation("UsuarioDepartamento", fields: [empresa_id, departamento_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuarios_departamentos")
+  cargo        Cargo?        @relation(fields: [empresa_id, cargo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuarios_cargos")
+
+  usuario_unidades                     UsuarioUnidade[]
+  segmento_membros                     SegmentoMembro[]
+  credenciais_usuario                  CredencialUsuario?
+  usuario_perfis                       UsuarioPerfil[]
+  sessoes                              Sessao[]
+  tokens_recuperacao_senha             TokenRecuperacaoSenha[]
+  aceites_termos                       AceiteTermo[]
+  perfil_dados_pessoais                PerfilDadosPessoais?
+  usuario_etiquetas                    UsuarioEtiqueta[]
+  itens_curriculo                      ItemCurriculo[]
+  fichas_medicas                       FichaMedica?
+  contatos_emergencia                  ContatoEmergencia[]
+  autorizacoes_ficha_medica_titular    AutorizacaoFichaMedica[]   @relation("AutorizacaoFichaTitular")
+  autorizacoes_ficha_medica_autorizado AutorizacaoFichaMedica[]   @relation("AutorizacaoFichaAutorizado")
+  preferencias_privacidade             PreferenciaPrivacidade?
+  conteudos                            Conteudo[]
+  comentarios                          Comentario[]
+  reacoes                              Reacao[]
+  visualizacoes                        Visualizacao[]
+  anexos                               Anexo[]
+  rascunhos                            Rascunho[]
+  logs_auditoria                       LogAuditoria[]
+  notificacoes                         Notificacao[]
+  preferencias_notificacao             PreferenciaNotificacao[]
+  comunicados_emissor                  Comunicado[]               @relation("ComunicadoEmissor")
+  comunicados_concluido_por            Comunicado[]               @relation("ComunicadoConcluidoPor")
+  comunicado_destinatarios             ComunicadoDestinatario[]
+  comunicado_posicionamentos           ComunicadoPosicionamento[]
+  comunicado_eventos                   ComunicadoEvento[]
+  avisos_vistos                        AvisoVisto[]
+  noticias_aprovadas                   NoticiaDetalhe[]           @relation("NoticiaAprovadaPor")
+  noticia_versoes                      NoticiaVersao[]            @relation("NoticiaVersaoAutor")
+  noticia_avaliacoes                   NoticiaAvaliacao[]         @relation("NoticiaAvaliacaoUsuario")
+  publicacao_mencoes                   PublicacaoMencao[]
+  publicacoes_recebidas                PublicacaoSocial[]         @relation("PublicacaoSocialAlvo")
+  denuncias_publicacao                 DenunciaPublicacao[]       @relation("DenunciaPublicacaoDenunciante")
+  mensagens_aniversario_remetente      MensagemAniversario[]      @relation("MensagemAniversarioRemetente")
+  mensagens_aniversario_destinatario   MensagemAniversario[]      @relation("MensagemAniversarioDestinatario")
+  enquete_participacoes                EnqueteParticipacao[]
+  enquete_votos                        EnqueteVoto[]
+  software_favoritos                   SoftwareFavorito[]
+  consentimentos                       Consentimento[]
+  solicitacoes_lgpd_titular            SolicitacaoLgpd[]          @relation("SolicitacaoLgpdTitular")
+  solicitacoes_lgpd_responsavel        SolicitacaoLgpd[]          @relation("SolicitacaoLgpdResponsavel")
+  incidentes_lgpd                      IncidenteLgpd[]
+  departamentos_responsavel            Departamento[]             @relation("DepartamentoResponsavel")
+  movimentacoes                        UsuarioMovimentacao[]      @relation("MovimentacaoUsuario")
+  movimentacoes_superior               UsuarioMovimentacao[]      @relation("MovimentacaoSuperior")
+  movimentacoes_registradas            UsuarioMovimentacao[]      @relation("MovimentacaoRegistradoPor")
+
+  @@unique([empresa_id, id], map: "uq_usuarios_empresa_id_id")
+  @@unique([empresa_id, email], map: "uq_usuarios_empresa_id_email")
+  @@unique([empresa_id, cpf_hash], map: "uq_usuarios_empresa_id_cpf_hash")
+  @@unique([empresa_id, matricula], map: "uq_usuarios_empresa_id_matricula")
+  @@index([empresa_id, departamento_id], map: "idx_usuarios_empresa_id_departamento_id")
+  @@index([empresa_id, unidade_id], map: "idx_usuarios_empresa_id_unidade_id")
+  @@index([empresa_id, superior_id], map: "idx_usuarios_empresa_id_superior_id")
+  @@index([empresa_id, cargo_id], map: "idx_usuarios_empresa_id_cargo_id")
+  @@index([empresa_id, situacao], map: "idx_usuarios_empresa_id_situacao")
+  @@index([nome(ops: raw("gin_trgm_ops"))], map: "idx_usuarios_nome_trgm", type: Gin)
+  @@map("usuarios")
+}
+
+// =============================================================================
+// 2. Acesso e autenticação (AUT, ADM)
+// =============================================================================
+
+model CredencialUsuario {
+  id                  Int       @id(map: "pk_credenciais_usuario") @default(autoincrement()) @db.Integer
+  empresa_id          Int
+  usuario_id          Int
+  senha_hash          String?   @db.VarChar(255)
+  exige_troca_senha   Boolean   @default(false)
+  senha_alterada_em   DateTime? @db.Timestamptz(6)
+  mfa_segredo_cifrado Bytes?
+  mfa_ativo           Boolean   @default(false)
+  tentativas_falhas   Int       @default(0)
+  bloqueado_ate       DateTime? @db.Timestamptz(6)
+  ultimo_login_em     DateTime? @db.Timestamptz(6)
+  criado_em           DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em       DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_credenciais_usuario_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_credenciais_usuario_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_credenciais_usuario_empresa_id_id")
+  @@unique([empresa_id, usuario_id], map: "uq_credenciais_usuario_empresa_id_usuario_id")
+  @@map("credenciais_usuario")
+}
+
+model PerfilAcesso {
+  id               Int       @id(map: "pk_perfis_acesso") @default(autoincrement()) @db.Integer
+  empresa_id       Int
+  codigo           String    @db.VarChar(60)
+  nome             String    @db.VarChar(100)
+  descricao        String?   @db.VarChar(255)
+  sistema          Boolean   @default(false)
+  perfil_padrao_id Int?
+  criado_em        DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em    DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em      DateTime? @db.Timestamptz(6)
+
+  empresa       Empresa       @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_perfis_acesso_empresas")
+  perfil_padrao PerfilPadrao? @relation(fields: [perfil_padrao_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_perfis_acesso_perfis_padrao")
+
+  perfil_permissoes PerfilPermissao[]
+  usuario_perfis    UsuarioPerfil[]
+
+  @@unique([empresa_id, id], map: "uq_perfis_acesso_empresa_id_id")
+  @@unique([empresa_id, codigo], map: "uq_perfis_acesso_empresa_id_codigo")
+  @@map("perfis_acesso")
+}
+
+model PerfilPermissao {
+  empresa_id   Int
+  perfil_id    Int
+  permissao_id Int
+  criado_em    DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa   Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_perfil_permissoes_empresas")
+  perfil    PerfilAcesso @relation(fields: [empresa_id, perfil_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_perfil_permissoes_perfis_acesso")
+  permissao Permissao    @relation(fields: [permissao_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_perfil_permissoes_permissoes")
+
+  @@id([empresa_id, perfil_id, permissao_id], map: "pk_perfil_permissoes")
+  @@index([permissao_id], map: "idx_perfil_permissoes_permissao_id")
+  @@map("perfil_permissoes")
+}
+
+/// `modulo` preenchido apenas para ADMIN_MODULO. Unicidade por índices parciais (migration SQL).
+model UsuarioPerfil {
+  id         Int           @id(map: "pk_usuario_perfis") @default(autoincrement()) @db.Integer
+  empresa_id Int
+  usuario_id Int
+  perfil_id  Int
+  modulo     CodigoModulo?
+  criado_em  DateTime      @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_perfis_empresas")
+  usuario Usuario      @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_usuario_perfis_usuarios")
+  perfil  PerfilAcesso @relation(fields: [empresa_id, perfil_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_perfis_perfis_acesso")
+
+  @@unique([empresa_id, id], map: "uq_usuario_perfis_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_usuario_perfis_empresa_id_usuario_id")
+  @@index([empresa_id, perfil_id], map: "idx_usuario_perfis_empresa_id_perfil_id")
+  @@map("usuario_perfis")
+}
+
+/// Refresh opaco rotativo: guarda só o hash (RF-AUT-07/08).
+model Sessao {
+  id               Int       @id(map: "pk_sessoes") @default(autoincrement()) @db.Integer
+  empresa_id       Int
+  usuario_id       Int
+  refresh_hash     String    @unique(map: "uq_sessoes_refresh_hash") @db.Char(64)
+  familia_id       String    @db.VarChar(64)
+  dispositivo      String?   @db.VarChar(255)
+  ip_hash          String?   @db.Char(64)
+  ultimo_uso_em    DateTime  @default(now()) @db.Timestamptz(6)
+  expira_em        DateTime  @db.Timestamptz(6)
+  revogada_em      DateTime? @db.Timestamptz(6)
+  motivo_revogacao String?   @db.VarChar(40)
+  criado_em        DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em    DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_sessoes_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_sessoes_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_sessoes_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_sessoes_empresa_id_usuario_id")
+  @@index([empresa_id, familia_id], map: "idx_sessoes_empresa_id_familia_id")
+  @@map("sessoes")
+}
+
+/// Uso único, 30 min (RN-AUT-02). Guarda só o hash.
+model TokenRecuperacaoSenha {
+  id         Int       @id(map: "pk_tokens_recuperacao_senha") @default(autoincrement()) @db.Integer
+  empresa_id Int
+  usuario_id Int
+  token_hash String    @unique(map: "uq_tokens_recuperacao_senha_token_hash") @db.Char(64)
+  expira_em  DateTime  @db.Timestamptz(6)
+  usado_em   DateTime? @db.Timestamptz(6)
+  criado_em  DateTime  @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_tokens_recuperacao_senha_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_tokens_recuperacao_senha_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_tokens_recuperacao_senha_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_tokens_recuperacao_senha_empresa_id_usuario_id")
+  @@map("tokens_recuperacao_senha")
+}
+
+model TermoVersao {
+  id            Int       @id(map: "pk_termos_versoes") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  tipo          TipoTermo
+  versao        Int
+  titulo        String    @db.VarChar(150)
+  conteudo_html String
+  vigente_desde DateTime  @default(now()) @db.Timestamptz(6)
+  criado_em     DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_termos_versoes_empresas")
+
+  aceites_termos AceiteTermo[]
+
+  @@unique([empresa_id, id], map: "uq_termos_versoes_empresa_id_id")
+  @@unique([empresa_id, tipo, versao], map: "uq_termos_versoes_empresa_id_tipo_versao")
+  @@map("termos_versoes")
+}
+
+model AceiteTermo {
+  id              Int      @id(map: "pk_aceites_termos") @default(autoincrement()) @db.Integer
+  empresa_id      Int
+  usuario_id      Int
+  termo_versao_id Int
+  ip_hash         String?  @db.Char(64)
+  aceito_em       DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa      Empresa     @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_aceites_termos_empresas")
+  usuario      Usuario     @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_aceites_termos_usuarios")
+  termo_versao TermoVersao @relation(fields: [empresa_id, termo_versao_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_aceites_termos_termos_versoes")
+
+  @@unique([empresa_id, id], map: "uq_aceites_termos_empresa_id_id")
+  @@unique([empresa_id, usuario_id, termo_versao_id], map: "uq_aceites_termos_empresa_id_usuario_id_termo_versao_id")
+  @@map("aceites_termos")
+}
+
+// =============================================================================
+// 3. Perfil (PER)
+// =============================================================================
+
+model PerfilDadosPessoais {
+  id             Int      @id(map: "pk_perfil_dados_pessoais") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  usuario_id     Int
+  apelido        String?  @db.VarChar(60)
+  sobre          String?
+  linkedin_url   String?  @db.VarChar(255)
+  cidade         String?  @db.VarChar(100)
+  uf             String?  @db.Char(2)
+  /// Wave 06 — dados pessoais complementares (validados por Zod; RN-PER-03).
+  dados_pessoais Json?    @db.JsonB
+  /// Wave 06 — contatos complementares (RF-PER-03).
+  contato        Json?    @db.JsonB
+  criado_em      DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_perfil_dados_pessoais_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_perfil_dados_pessoais_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_perfil_dados_pessoais_empresa_id_id")
+  @@unique([empresa_id, usuario_id], map: "uq_perfil_dados_pessoais_empresa_id_usuario_id")
+  @@map("perfil_dados_pessoais")
+}
+
+model Etiqueta {
+  id         Int          @id(map: "pk_etiquetas") @default(autoincrement()) @db.Integer
+  empresa_id Int
+  tipo       TipoEtiqueta
+  nome       String       @db.VarChar(60)
+  criado_em  DateTime     @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_etiquetas_empresas")
+
+  usuario_etiquetas UsuarioEtiqueta[]
+
+  @@unique([empresa_id, id], map: "uq_etiquetas_empresa_id_id")
+  @@unique([empresa_id, tipo, nome], map: "uq_etiquetas_empresa_id_tipo_nome")
+  @@map("etiquetas")
+}
+
+model UsuarioEtiqueta {
+  empresa_id  Int
+  usuario_id  Int
+  etiqueta_id Int
+  criado_em   DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_usuario_etiquetas_empresas")
+  usuario  Usuario  @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_usuario_etiquetas_usuarios")
+  etiqueta Etiqueta @relation(fields: [empresa_id, etiqueta_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_usuario_etiquetas_etiquetas")
+
+  @@id([empresa_id, usuario_id, etiqueta_id], map: "pk_usuario_etiquetas")
+  @@index([empresa_id, etiqueta_id], map: "idx_usuario_etiquetas_empresa_id_etiqueta_id")
+  @@map("usuario_etiquetas")
+}
+
+/// `dados` validado por Zod conforme o `tipo`.
+model ItemCurriculo {
+  id            Int               @id(map: "pk_itens_curriculo") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  usuario_id    Int
+  tipo          TipoItemCurriculo
+  dados         Json              @db.JsonB
+  ordem         Int               @default(0)
+  criado_em     DateTime          @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime          @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_itens_curriculo_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_itens_curriculo_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_itens_curriculo_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_itens_curriculo_empresa_id_usuario_id")
+  @@map("itens_curriculo")
+}
+
+/// Ficha pessoal autodeclarada (não é prontuário ocupacional/ASO). Acesso só do titular
+/// ou de autorizado com concessão válida — RLS (decisão 13.7, zero break-glass).
+model FichaMedica {
+  id             Int      @id(map: "pk_fichas_medicas") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  usuario_id     Int
+  dados_cifrados Bytes
+  criado_em      DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_fichas_medicas_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_fichas_medicas_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_fichas_medicas_empresa_id_id")
+  @@unique([empresa_id, usuario_id], map: "uq_fichas_medicas_empresa_id_usuario_id")
+  @@map("fichas_medicas")
+}
+
+model ContatoEmergencia {
+  id             Int      @id(map: "pk_contatos_emergencia") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  usuario_id     Int
+  dados_cifrados Bytes
+  ordem          Int      @default(0)
+  criado_em      DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_contatos_emergencia_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_contatos_emergencia_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_contatos_emergencia_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_contatos_emergencia_empresa_id_usuario_id")
+  @@map("contatos_emergencia")
+}
+
+/// Concessão explícita do titular (decisão 13.7). Índice único parcial de concessão ativa na migration SQL.
+model AutorizacaoFichaMedica {
+  id            Int                  @id(map: "pk_autorizacoes_ficha_medica") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  titular_id    Int
+  autorizado_id Int
+  escopo        EscopoConcessaoFicha
+  concedido_em  DateTime             @default(now()) @db.Timestamptz(6)
+  expira_em     DateTime?            @db.Timestamptz(6)
+  revogado_em   DateTime?            @db.Timestamptz(6)
+  criado_em     DateTime             @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa    Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_autorizacoes_ficha_medica_empresas")
+  titular    Usuario @relation("AutorizacaoFichaTitular", fields: [empresa_id, titular_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_autorizacoes_ficha_medica_usuarios_titular_id")
+  autorizado Usuario @relation("AutorizacaoFichaAutorizado", fields: [empresa_id, autorizado_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_autorizacoes_ficha_medica_usuarios_autorizado_id")
+
+  @@unique([empresa_id, id], map: "uq_autorizacoes_ficha_medica_empresa_id_id")
+  @@index([empresa_id, titular_id], map: "idx_autorizacoes_ficha_medica_empresa_id_titular_id")
+  @@index([empresa_id, autorizado_id], map: "idx_autorizacoes_ficha_medica_empresa_id_autorizado_id")
+  @@map("autorizacoes_ficha_medica")
+}
+
+/// RF-PER-15: o titular oculta informações do perfil para os colegas.
+model PreferenciaPrivacidade {
+  id                 Int      @id(map: "pk_preferencias_privacidade") @default(autoincrement()) @db.Integer
+  empresa_id         Int
+  usuario_id         Int
+  exibir_aniversario Boolean  @default(true)
+  exibir_tempo_casa  Boolean  @default(true)
+  exibir_telefone    Boolean  @default(true)
+  exibir_email       Boolean  @default(true)
+  exibir_curriculo   Boolean  @default(true)
+  criado_em          DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_preferencias_privacidade_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_preferencias_privacidade_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_preferencias_privacidade_empresa_id_id")
+  @@unique([empresa_id, usuario_id], map: "uq_preferencias_privacidade_empresa_id_usuario_id")
+  @@map("preferencias_privacidade")
+}
+
+// =============================================================================
+// 4. Serviços comuns (GER, 7.2)
+// =============================================================================
+
+model Categoria {
+  id              Int          @id(map: "pk_categorias") @default(autoincrement()) @db.Integer
+  empresa_id      Int
+  modulo          CodigoModulo
+  nome            String       @db.VarChar(80)
+  icone           String?      @db.VarChar(60)
+  ordem           Int          @default(0)
+  /// Notícias desta categoria exigem aprovação antes de publicar (Wave 05).
+  exige_aprovacao Boolean      @default(false)
+  criado_em       DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em   DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em     DateTime?    @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_categorias_empresas")
+
+  conteudos Conteudo[]
+  banners   Banner[]
+  softwares Software[]
+
+  @@unique([empresa_id, id], map: "uq_categorias_empresa_id_id")
+  @@unique([empresa_id, modulo, nome], map: "uq_categorias_empresa_id_modulo_nome")
+  @@map("categorias")
+}
+
+/// Estrutura comum a avisos, notícias, enquetes, publicações e páginas. `corpo_html` já
+/// sanitizado; `busca` (tsvector portuguese + unaccent) mantida por trigger SQL.
+model Conteudo {
+  id                Int                      @id(map: "pk_conteudos") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  tipo              TipoConteudo
+  titulo            String                   @db.VarChar(200)
+  resumo            String?                  @db.VarChar(500)
+  corpo_html        String?
+  autor_id          Int
+  categoria_id      Int?
+  visibilidade      Visibilidade             @default(PUBLICO)
+  status            StatusPublicacao         @default(RASCUNHO)
+  publicado_em      DateTime?                @db.Timestamptz(6)
+  expira_em         DateTime?                @db.Timestamptz(6)
+  destaque          Boolean                  @default(false)
+  imagem_capa_chave String?                  @db.VarChar(255)
+  arquivado_em      DateTime?                @db.Timestamptz(6)
+  busca             Unsupported("tsvector")?
+  criado_em         DateTime                 @default(now()) @db.Timestamptz(6)
+  atualizado_em     DateTime                 @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em       DateTime?                @db.Timestamptz(6)
+
+  empresa   Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_conteudos_empresas")
+  autor     Usuario    @relation(fields: [empresa_id, autor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_conteudos_usuarios")
+  categoria Categoria? @relation(fields: [empresa_id, categoria_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_conteudos_categorias")
+
+  comentarios            Comentario[]
+  visualizacoes          Visualizacao[]
+  avisos_vistos          AvisoVisto[]
+  noticias_detalhe       NoticiaDetalhe?
+  paginas_institucionais PaginaInstitucional?
+  publicacoes_sociais    PublicacaoSocial?
+  enquetes               Enquete?
+  noticia_versoes        NoticiaVersao[]
+  noticia_avaliacoes     NoticiaAvaliacao[]
+
+  @@unique([empresa_id, id], map: "uq_conteudos_empresa_id_id")
+  @@index([empresa_id, tipo, status, publicado_em], map: "idx_conteudos_empresa_id_tipo_status_publicado_em")
+  @@index([empresa_id, autor_id], map: "idx_conteudos_empresa_id_autor_id")
+  @@index([empresa_id, categoria_id], map: "idx_conteudos_empresa_id_categoria_id")
+  @@index([titulo(ops: raw("gin_trgm_ops"))], map: "idx_conteudos_titulo_trgm", type: Gin)
+  @@map("conteudos")
+}
+
+/// Regras polimórficas de público-alvo (`recurso_tipo` + `recurso_id`).
+model RegraVisibilidade {
+  id           Int                  @id(map: "pk_regras_visibilidade") @default(autoincrement()) @db.Integer
+  empresa_id   Int
+  recurso_tipo TipoConteudo
+  recurso_id   Int
+  criterio     CriterioVisibilidade
+  valor_id     Int
+  criado_em    DateTime             @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_regras_visibilidade_empresas")
+
+  @@unique([empresa_id, id], map: "uq_regras_visibilidade_empresa_id_id")
+  @@unique([empresa_id, recurso_tipo, recurso_id, criterio, valor_id], map: "uq_regras_visibilidade_recurso_criterio_valor")
+  @@index([empresa_id, criterio, valor_id], map: "idx_regras_visibilidade_empresa_id_criterio_valor_id")
+  @@map("regras_visibilidade")
+}
+
+model Comentario {
+  id                Int       @id(map: "pk_comentarios") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  conteudo_id       Int
+  autor_id          Int
+  comentario_pai_id Int?
+  texto             String
+  criado_em         DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em     DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em       DateTime? @db.Timestamptz(6)
+
+  empresa        Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comentarios_empresas")
+  conteudo       Conteudo     @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_comentarios_conteudos")
+  autor          Usuario      @relation(fields: [empresa_id, autor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comentarios_usuarios")
+  comentario_pai Comentario?  @relation("ComentarioResposta", fields: [empresa_id, comentario_pai_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_comentarios_comentarios_comentario_pai_id")
+  respostas      Comentario[] @relation("ComentarioResposta")
+
+  @@unique([empresa_id, id], map: "uq_comentarios_empresa_id_id")
+  @@index([empresa_id, conteudo_id, criado_em], map: "idx_comentarios_empresa_id_conteudo_id_criado_em")
+  @@map("comentarios")
+}
+
+/// Uma reação por usuário e alvo (RF-GER-10).
+model Reacao {
+  id            Int          @id(map: "pk_reacoes") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  usuario_id    Int
+  alvo_tipo     TipoConteudo
+  alvo_id       Int
+  tipo          TipoReacao
+  criado_em     DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_reacoes_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_reacoes_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_reacoes_empresa_id_id")
+  @@unique([empresa_id, usuario_id, alvo_tipo, alvo_id], map: "uq_reacoes_empresa_id_usuario_id_alvo_tipo_alvo_id")
+  @@index([empresa_id, alvo_tipo, alvo_id], map: "idx_reacoes_empresa_id_alvo_tipo_alvo_id")
+  @@map("reacoes")
+}
+
+model Visualizacao {
+  id             Int      @id(map: "pk_visualizacoes") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  conteudo_id    Int
+  usuario_id     Int
+  visualizado_em DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_visualizacoes_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_visualizacoes_conteudos")
+  usuario  Usuario  @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_visualizacoes_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_visualizacoes_empresa_id_id")
+  @@unique([empresa_id, conteudo_id, usuario_id], map: "uq_visualizacoes_empresa_id_conteudo_id_usuario_id")
+  @@map("visualizacoes")
+}
+
+/// Anexo polimórfico; `recurso_id` nulo até ser vinculado. Tipo real por magic bytes.
+model Anexo {
+  id                  Int             @id(map: "pk_anexos") @default(autoincrement()) @db.Integer
+  empresa_id          Int
+  recurso_tipo        TipoConteudo?
+  recurso_id          Int?
+  enviado_por_id      Int
+  nome_original       String          @db.VarChar(255)
+  mime_real           String          @db.VarChar(127)
+  tamanho_bytes       Int
+  sha256              String          @db.Char(64)
+  chave_armazenamento String          @unique(map: "uq_anexos_chave_armazenamento") @db.VarChar(255)
+  status_antivirus    StatusAntivirus @default(PENDENTE)
+  criado_em           DateTime        @default(now()) @db.Timestamptz(6)
+  atualizado_em       DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em         DateTime?       @db.Timestamptz(6)
+
+  empresa     Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_anexos_empresas")
+  enviado_por Usuario @relation(fields: [empresa_id, enviado_por_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_anexos_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_anexos_empresa_id_id")
+  @@index([empresa_id, recurso_tipo, recurso_id], map: "idx_anexos_empresa_id_recurso_tipo_recurso_id")
+  @@map("anexos")
+}
+
+/// Rascunho automático de formulários longos (RF-GER-19).
+model Rascunho {
+  id            Int          @id(map: "pk_rascunhos") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  usuario_id    Int
+  modulo        CodigoModulo
+  recurso_tipo  String       @db.VarChar(40)
+  recurso_id    Int?
+  dados         Json         @db.JsonB
+  criado_em     DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_rascunhos_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_rascunhos_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_rascunhos_empresa_id_id")
+  @@index([empresa_id, usuario_id, modulo], map: "idx_rascunhos_empresa_id_usuario_id_modulo")
+  @@map("rascunhos")
+}
+
+/// Append-only (REVOKE UPDATE/DELETE do runtime), retenção de 5 anos (RNF-PRI-03).
+/// `antes_depois` nunca contém dados sensíveis. ID serializado como string na API.
+model LogAuditoria {
+  id                BigInt   @id(map: "pk_logs_auditoria") @default(autoincrement()) @db.BigInt
+  empresa_id        Int
+  ocorrido_em       DateTime @default(now()) @db.Timestamptz(6)
+  ator_id           Int?
+  credencial_api_id Int?
+  acao              String   @db.VarChar(60)
+  entidade          String   @db.VarChar(60)
+  entidade_id       String?  @db.VarChar(40)
+  antes_depois      Json?    @db.JsonB
+  ip_hash           String?  @db.Char(64)
+  id_requisicao     String?  @db.VarChar(64)
+
+  empresa Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_logs_auditoria_empresas")
+  ator    Usuario? @relation(fields: [empresa_id, ator_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_logs_auditoria_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_logs_auditoria_empresa_id_id")
+  @@index([empresa_id, ocorrido_em], map: "idx_logs_auditoria_empresa_id_ocorrido_em")
+  @@index([empresa_id, entidade, entidade_id], map: "idx_logs_auditoria_empresa_id_entidade_entidade_id")
+  @@index([empresa_id, ator_id], map: "idx_logs_auditoria_empresa_id_ator_id")
+  @@map("logs_auditoria")
+}
+
+/// Fila no PostgreSQL consumida com `FOR UPDATE SKIP LOCKED` no contexto de cada empresa (LAC-08).
+model TarefaFila {
+  id             BigInt       @id(map: "pk_tarefas_fila") @default(autoincrement()) @db.BigInt
+  empresa_id     Int
+  tipo           String       @db.VarChar(80)
+  payload        Json         @db.JsonB
+  status         StatusTarefa @default(PENDENTE)
+  tentativas     Int          @default(0)
+  max_tentativas Int          @default(5)
+  executar_em    DateTime     @default(now()) @db.Timestamptz(6)
+  travado_em     DateTime?    @db.Timestamptz(6)
+  concluido_em   DateTime?    @db.Timestamptz(6)
+  erro           String?
+  criado_em      DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_tarefas_fila_empresas")
+
+  @@unique([empresa_id, id], map: "uq_tarefas_fila_empresa_id_id")
+  @@index([empresa_id, status, executar_em], map: "idx_tarefas_fila_empresa_id_status_executar_em")
+  @@map("tarefas_fila")
+}
+
+// =============================================================================
+// 5. Notificações (NOT)
+// =============================================================================
+
+model Notificacao {
+  id                Int          @id(map: "pk_notificacoes") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  usuario_id        Int
+  modulo            CodigoModulo
+  tipo              String       @db.VarChar(60)
+  titulo            String       @db.VarChar(200)
+  link              String?      @db.VarChar(500)
+  lida_em           DateTime?    @db.Timestamptz(6)
+  criado_em         DateTime     @default(now()) @db.Timestamptz(6)
+  /// Wave 04: texto curto, agrupamento de repetidas (RF-NOT-08) e última atualização.
+  texto             String?      @db.VarChar(500)
+  chave_agrupamento String?      @db.VarChar(120)
+  quantidade        Int          @default(1)
+  atualizado_em     DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_notificacoes_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_notificacoes_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_notificacoes_empresa_id_id")
+  @@index([empresa_id, usuario_id, lida_em, criado_em], map: "idx_notificacoes_empresa_id_usuario_id_lida_em_criado_em")
+  @@index([empresa_id, criado_em], map: "idx_notificacoes_empresa_id_criado_em")
+  @@map("notificacoes")
+}
+
+model PreferenciaNotificacao {
+  id            Int              @id(map: "pk_preferencias_notificacao") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  usuario_id    Int
+  modulo        CodigoModulo
+  canal         CanalNotificacao
+  ativo         Boolean          @default(true)
+  criado_em     DateTime         @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_preferencias_notificacao_empresas")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_preferencias_notificacao_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_preferencias_notificacao_empresa_id_id")
+  @@unique([empresa_id, usuario_id, modulo, canal], map: "uq_preferencias_notificacao_usuario_modulo_canal")
+  @@map("preferencias_notificacao")
+}
+
+// =============================================================================
+// 6. Comunicação oficial (COM, AVI, NTC, INS, CAN-01)
+// =============================================================================
+
+model FinalidadeComunicado {
+  id            Int      @id(map: "pk_finalidades_comunicado") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  nome          String   @db.VarChar(100)
+  ativo         Boolean  @default(true)
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_finalidades_comunicado_empresas")
+
+  comunicados Comunicado[]
+
+  @@unique([empresa_id, id], map: "uq_finalidades_comunicado_empresa_id_id")
+  @@unique([empresa_id, nome], map: "uq_finalidades_comunicado_empresa_id_nome")
+  @@map("finalidades_comunicado")
+}
+
+/// `numero` sequencial por empresa (contadores_empresa). `ck_comunicados_conclusao` na migration SQL.
+model Comunicado {
+  id                         Int                        @id(map: "pk_comunicados") @default(autoincrement()) @db.Integer
+  empresa_id                 Int
+  numero                     Int
+  assunto                    String                     @db.VarChar(500)
+  corpo_html                 String
+  finalidade_id              Int
+  emissor_id                 Int
+  enviado_em                 DateTime?                  @db.Timestamptz(6)
+  limite_retorno             DateTime?                  @db.Timestamptz(6)
+  status                     StatusComunicado           @default(RASCUNHO)
+  motivo_conclusao           MotivoConclusaoComunicado?
+  concluido_em               DateTime?                  @db.Timestamptz(6)
+  concluido_por_id           Int?
+  exige_posicionamento       Boolean                    @default(true)
+  avisar_email               Boolean                    @default(false)
+  arquivado_em               DateTime?                  @db.Timestamptz(6)
+  agendado_para              DateTime?                  @db.Timestamptz(6)
+  /// Seleção original (responsáveis, cópias, segmentos...) expandida no ENVIO (decisão 13.6).
+  selecao_destinatarios      Json                       @default("{}") @db.JsonB
+  bloquear_comentarios       Boolean                    @default(false)
+  concluir_so_com_comentario Boolean                    @default(false)
+  respostas_rapidas          String[]                   @default([]) @db.VarChar(40)
+  comunicado_origem_id       Int?
+  lembrete_3d_em             DateTime?                  @db.Timestamptz(6)
+  lembrete_1d_em             DateTime?                  @db.Timestamptz(6)
+  cancelado_em               DateTime?                  @db.Timestamptz(6)
+  criado_em                  DateTime                   @default(now()) @db.Timestamptz(6)
+  atualizado_em              DateTime                   @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa       Empresa              @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicados_empresas")
+  origem        Comunicado?          @relation("ComunicadoCorrecao", fields: [empresa_id, comunicado_origem_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicados_comunicados_origem")
+  correcoes     Comunicado[]         @relation("ComunicadoCorrecao")
+  finalidade    FinalidadeComunicado @relation(fields: [empresa_id, finalidade_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicados_finalidades_comunicado")
+  emissor       Usuario              @relation("ComunicadoEmissor", fields: [empresa_id, emissor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicados_usuarios_emissor_id")
+  concluido_por Usuario?             @relation("ComunicadoConcluidoPor", fields: [empresa_id, concluido_por_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicados_usuarios_concluido_por_id")
+
+  comunicado_destinatarios   ComunicadoDestinatario[]
+  comunicado_posicionamentos ComunicadoPosicionamento[]
+  comunicado_eventos         ComunicadoEvento[]
+
+  @@unique([empresa_id, id], map: "uq_comunicados_empresa_id_id")
+  @@unique([empresa_id, numero], map: "uq_comunicados_empresa_id_numero")
+  @@index([empresa_id, status, limite_retorno], map: "idx_comunicados_empresa_id_status_limite_retorno")
+  @@index([empresa_id, emissor_id], map: "idx_comunicados_empresa_id_emissor_id")
+  @@index([empresa_id, comunicado_origem_id], map: "idx_comunicados_empresa_id_comunicado_origem_id")
+  @@map("comunicados")
+}
+
+/// Snapshot gravado na publicação (decisão 13.6).
+model ComunicadoDestinatario {
+  id            Int                  @id(map: "pk_comunicado_destinatarios") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  comunicado_id Int
+  usuario_id    Int
+  papel         PapelDestinatario
+  oculto        Boolean              @default(false)
+  situacao      SituacaoDestinatario @default(PENDENTE)
+  origem        OrigemDestinatario   @default(INDIVIDUAL)
+  origem_id     Int?
+  dispensado_em DateTime?            @db.Timestamptz(6)
+  lido_em       DateTime?            @db.Timestamptz(6)
+  respondido_em DateTime?            @db.Timestamptz(6)
+  criado_em     DateTime             @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa    Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_destinatarios_empresas")
+  comunicado Comunicado @relation(fields: [empresa_id, comunicado_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_comunicado_destinatarios_comunicados")
+  usuario    Usuario    @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_destinatarios_usuarios")
+
+  comunicado_posicionamentos ComunicadoPosicionamento[]
+
+  @@unique([empresa_id, id], map: "uq_comunicado_destinatarios_empresa_id_id")
+  @@unique([comunicado_id, usuario_id], map: "uq_comunicado_destinatarios_comunicado_id_usuario_id")
+  @@index([empresa_id, usuario_id, situacao], map: "idx_comunicado_destinatarios_empresa_id_usuario_id_situacao")
+  @@map("comunicado_destinatarios")
+}
+
+model ComunicadoPosicionamento {
+  id              Int                          @id(map: "pk_comunicado_posicionamentos") @default(autoincrement()) @db.Integer
+  empresa_id      Int
+  comunicado_id   Int
+  destinatario_id Int
+  autor_id        Int
+  tipo            TipoPosicionamentoComunicado @default(COMENTARIO)
+  resposta_rapida String?                      @db.VarChar(40)
+  texto           String?
+  fora_do_prazo   Boolean                      @default(false)
+  criado_em       DateTime                     @default(now()) @db.Timestamptz(6)
+
+  empresa      Empresa                @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_posicionamentos_empresas")
+  comunicado   Comunicado             @relation(fields: [empresa_id, comunicado_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_comunicado_posicionamentos_comunicados")
+  destinatario ComunicadoDestinatario @relation(fields: [empresa_id, destinatario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_comunicado_posicionamentos_comunicado_destinatarios")
+  autor        Usuario                @relation(fields: [empresa_id, autor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_posicionamentos_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_comunicado_posicionamentos_empresa_id_id")
+  @@index([empresa_id, comunicado_id], map: "idx_comunicado_posicionamentos_empresa_id_comunicado_id")
+  @@map("comunicado_posicionamentos")
+}
+
+/// Histórico imutável (REVOKE UPDATE/DELETE do runtime).
+model ComunicadoEvento {
+  id            Int                  @id(map: "pk_comunicado_eventos") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  comunicado_id Int
+  tipo          TipoEventoComunicado
+  ator_id       Int?
+  detalhes      Json?                @db.JsonB
+  ocorrido_em   DateTime             @default(now()) @db.Timestamptz(6)
+
+  empresa    Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_eventos_empresas")
+  comunicado Comunicado @relation(fields: [empresa_id, comunicado_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_eventos_comunicados")
+  ator       Usuario?   @relation(fields: [empresa_id, ator_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_comunicado_eventos_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_comunicado_eventos_empresa_id_id")
+  @@index([empresa_id, comunicado_id, ocorrido_em], map: "idx_comunicado_eventos_empresa_id_comunicado_id_ocorrido_em")
+  @@map("comunicado_eventos")
+}
+
+/// Avisos já vistos pelo usuário (RF-AVI).
+model AvisoVisto {
+  empresa_id  Int
+  conteudo_id Int
+  usuario_id  Int
+  visto_em    DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_avisos_vistos_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_avisos_vistos_conteudos")
+  usuario  Usuario  @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_avisos_vistos_usuarios")
+
+  @@id([empresa_id, conteudo_id, usuario_id], map: "pk_avisos_vistos")
+  @@index([empresa_id, usuario_id], map: "idx_avisos_vistos_empresa_id_usuario_id")
+  @@map("avisos_vistos")
+}
+
+model NoticiaDetalhe {
+  id                 Int       @id(map: "pk_noticias_detalhe") @default(autoincrement()) @db.Integer
+  empresa_id         Int
+  conteudo_id        Int
+  externa            Boolean   @default(false)
+  fonte_nome         String?   @db.VarChar(150)
+  fonte_url          String?   @db.VarChar(500)
+  idioma             String    @default("pt-BR") @db.VarChar(10)
+  aprovacao_pendente Boolean   @default(false)
+  aprovado_por_id    Int?
+  aprovado_em        DateTime? @db.Timestamptz(6)
+  imagem_alt         String?   @db.VarChar(200)
+  editado_em         DateTime? @db.Timestamptz(6)
+  criado_em          DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em      DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa      Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_noticias_detalhe_empresas")
+  conteudo     Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_noticias_detalhe_conteudos")
+  aprovado_por Usuario? @relation("NoticiaAprovadaPor", fields: [empresa_id, aprovado_por_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_noticias_detalhe_usuarios_aprovado_por_id")
+
+  @@unique([empresa_id, id], map: "uq_noticias_detalhe_empresa_id_id")
+  @@unique([empresa_id, conteudo_id], map: "uq_noticias_detalhe_empresa_id_conteudo_id")
+  @@index([empresa_id, idioma], map: "idx_noticias_detalhe_empresa_id_idioma")
+  @@map("noticias_detalhe")
+}
+
+model PaginaInstitucional {
+  id            Int                @id(map: "pk_paginas_institucionais") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  conteudo_id   Int
+  secao         SecaoInstitucional
+  ordem         Int                @default(0)
+  criado_em     DateTime           @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_paginas_institucionais_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_paginas_institucionais_conteudos")
+
+  @@unique([empresa_id, id], map: "uq_paginas_institucionais_empresa_id_id")
+  @@unique([empresa_id, conteudo_id], map: "uq_paginas_institucionais_empresa_id_conteudo_id")
+  @@index([empresa_id, secao, ordem], map: "idx_paginas_institucionais_empresa_id_secao_ordem")
+  @@map("paginas_institucionais")
+}
+
+/// Banners da página inicial e do login (RF-CAN-01, RF-AUT-09).
+model Banner {
+  id              Int       @id(map: "pk_banners") @default(autoincrement()) @db.Integer
+  empresa_id      Int
+  titulo          String    @db.VarChar(150)
+  categoria_id    Int?
+  imagem_chave    String    @db.VarChar(255)
+  link            String?   @db.VarChar(500)
+  ordem           Int       @default(0)
+  inicio_em       DateTime? @db.Timestamptz(6)
+  fim_em          DateTime? @db.Timestamptz(6)
+  exibir_no_login Boolean   @default(false)
+  ativo           Boolean   @default(true)
+  criado_em       DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em   DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em     DateTime? @db.Timestamptz(6)
+
+  empresa   Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_banners_empresas")
+  categoria Categoria? @relation(fields: [empresa_id, categoria_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_banners_categorias")
+
+  @@unique([empresa_id, id], map: "uq_banners_empresa_id_id")
+  @@index([empresa_id, exibir_no_login, ordem], map: "idx_banners_empresa_id_exibir_no_login_ordem")
+  @@map("banners")
+}
+
+/// Versões anteriores de notícias editadas após publicadas (RN-NTC-01). Append-only.
+model NoticiaVersao {
+  id            Int      @id(map: "pk_noticia_versoes") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  conteudo_id   Int
+  titulo        String   @db.VarChar(200)
+  resumo        String?  @db.VarChar(500)
+  corpo_html    String
+  autor_id      Int
+  versionado_em DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_noticia_versoes_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_noticia_versoes_conteudos")
+  autor    Usuario  @relation("NoticiaVersaoAutor", fields: [empresa_id, autor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_noticia_versoes_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_noticia_versoes_empresa_id_id")
+  @@index([empresa_id, conteudo_id, versionado_em], map: "idx_noticia_versoes_empresa_id_conteudo_id_versionado_em")
+  @@map("noticia_versoes")
+}
+
+/// "Esta notícia foi útil?" — uma avaliação por usuário.
+model NoticiaAvaliacao {
+  empresa_id  Int
+  conteudo_id Int
+  usuario_id  Int
+  util        Boolean
+  avaliado_em DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_noticia_avaliacoes_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_noticia_avaliacoes_conteudos")
+  usuario  Usuario  @relation("NoticiaAvaliacaoUsuario", fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_noticia_avaliacoes_usuarios")
+
+  @@id([empresa_id, conteudo_id, usuario_id], map: "pk_noticia_avaliacoes")
+  @@map("noticia_avaliacoes")
+}
+
+/// Dados institucionais da empresa (RF-INS-01). Um registro por empresa.
+model EmpresaInstitucional {
+  id             Int       @id(map: "pk_empresa_institucional") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  razao_social   String    @db.VarChar(200)
+  nome_fantasia  String?   @db.VarChar(150)
+  cnpj           String?   @db.Char(14)
+  ramo_atividade String?   @db.VarChar(150)
+  data_fundacao  DateTime? @db.Date
+  endereco       String?   @db.VarChar(300)
+  site_url       String?   @db.VarChar(500)
+  capa_chave     String?   @db.VarChar(255)
+  logotipo_chave String?   @db.VarChar(255)
+  criado_em      DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_empresa_institucional_empresas")
+
+  @@unique([empresa_id, id], map: "uq_empresa_institucional_empresa_id_id")
+  @@unique([empresa_id], map: "uq_empresa_institucional_empresa_id")
+  @@map("empresa_institucional")
+}
+
+// =============================================================================
+// 7. Colaboração e diretório (SOC, ANI, ENQ, CTT, SOF)
+// =============================================================================
+
+model PublicacaoSocial {
+  id                Int                         @id(map: "pk_publicacoes_sociais") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  conteudo_id       Int
+  midias            Json?                       @db.JsonB
+  /// Wave 06 — linha do tempo de um colega (RF-SOC-08).
+  alvo_usuario_id   Int?
+  /// Wave 06 — RN-SOC-03 (marca "editado").
+  editado_em        DateTime?                   @db.Timestamptz(6)
+  /// Wave 06 — RF-SOC-12.
+  fixado_ate        DateTime?                   @db.Timestamptz(6)
+  moderacao         ModeracaoPublicacao         @default(VISIVEL)
+  motivo_moderacao  String?                     @db.VarChar(500)
+  origem_automatica OrigemPublicacaoAutomatica?
+  /// Idempotência dos cards automáticos (ex.: ANIVERSARIO:2026-12-23).
+  chave_automatica  String?                     @db.VarChar(100)
+  criado_em         DateTime                    @default(now()) @db.Timestamptz(6)
+  atualizado_em     DateTime                    @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_publicacoes_sociais_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_publicacoes_sociais_conteudos")
+  alvo     Usuario? @relation("PublicacaoSocialAlvo", fields: [empresa_id, alvo_usuario_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_publicacoes_sociais_usuarios_alvo")
+
+  publicacao_mencoes PublicacaoMencao[]
+  denuncias          DenunciaPublicacao[]
+
+  @@unique([empresa_id, chave_automatica], map: "uq_publicacoes_sociais_empresa_id_chave_automatica")
+  @@unique([empresa_id, id], map: "uq_publicacoes_sociais_empresa_id_id")
+  @@unique([empresa_id, conteudo_id], map: "uq_publicacoes_sociais_empresa_id_conteudo_id")
+  @@index([empresa_id, alvo_usuario_id], map: "idx_publicacoes_sociais_empresa_id_alvo_usuario_id")
+  @@map("publicacoes_sociais")
+}
+
+model PublicacaoMencao {
+  empresa_id    Int
+  publicacao_id Int
+  usuario_id    Int
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa    Empresa          @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_publicacao_mencoes_empresas")
+  publicacao PublicacaoSocial @relation(fields: [empresa_id, publicacao_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_publicacao_mencoes_publicacoes_sociais")
+  usuario    Usuario          @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_publicacao_mencoes_usuarios")
+
+  @@id([empresa_id, publicacao_id, usuario_id], map: "pk_publicacao_mencoes")
+  @@index([empresa_id, usuario_id], map: "idx_publicacao_mencoes_empresa_id_usuario_id")
+  @@map("publicacao_mencoes")
+}
+
+/// Wave 06 — denúncia de publicação (RF-SOC-10, RN-SOC-01): uma por denunciante.
+model DenunciaPublicacao {
+  id             Int       @id(map: "pk_denuncias_publicacao") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  publicacao_id  Int
+  denunciante_id Int
+  motivo         String    @db.VarChar(500)
+  analisada_em   DateTime? @db.Timestamptz(6)
+  criado_em      DateTime  @default(now()) @db.Timestamptz(6)
+
+  empresa     Empresa          @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_denuncias_publicacao_empresas")
+  publicacao  PublicacaoSocial @relation(fields: [empresa_id, publicacao_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_denuncias_publicacao_publicacoes_sociais")
+  denunciante Usuario          @relation("DenunciaPublicacaoDenunciante", fields: [empresa_id, denunciante_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_denuncias_publicacao_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_denuncias_publicacao_empresa_id_id")
+  @@unique([empresa_id, publicacao_id, denunciante_id], map: "uq_denuncias_publicacao_empresa_id_publicacao_id_denunciante_id")
+  @@map("denuncias_publicacao")
+}
+
+model MensagemAniversario {
+  id              Int                     @id(map: "pk_mensagens_aniversario") @default(autoincrement()) @db.Integer
+  empresa_id      Int
+  remetente_id    Int
+  destinatario_id Int
+  tipo            TipoMensagemAniversario
+  ano             Int                     @db.SmallInt
+  texto           String                  @db.VarChar(1000)
+  criado_em       DateTime                @default(now()) @db.Timestamptz(6)
+  excluido_em     DateTime?               @db.Timestamptz(6)
+
+  empresa      Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_mensagens_aniversario_empresas")
+  remetente    Usuario @relation("MensagemAniversarioRemetente", fields: [empresa_id, remetente_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_mensagens_aniversario_usuarios_remetente_id")
+  destinatario Usuario @relation("MensagemAniversarioDestinatario", fields: [empresa_id, destinatario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_mensagens_aniversario_usuarios_destinatario_id")
+
+  @@unique([empresa_id, id], map: "uq_mensagens_aniversario_empresa_id_id")
+  @@index([empresa_id, destinatario_id, ano], map: "idx_mensagens_aniversario_empresa_id_destinatario_id_ano")
+  @@map("mensagens_aniversario")
+}
+
+model Enquete {
+  id                Int         @id(map: "pk_enquetes") @default(autoincrement()) @db.Integer
+  empresa_id        Int
+  conteudo_id       Int
+  tipo              TipoEnquete
+  anonima           Boolean     @default(false)
+  multipla_escolha  Boolean     @default(false)
+  inicio_em         DateTime    @db.Timestamptz(6)
+  fim_em            DateTime?   @db.Timestamptz(6)
+  resultado_visivel Boolean     @default(true)
+  /// Publicação da linha do tempo de origem (RF-ENQ-08); referência lógica (publicação = conteúdo).
+  publicacao_id     Int?
+  criado_em         DateTime    @default(now()) @db.Timestamptz(6)
+  atualizado_em     DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_enquetes_empresas")
+  conteudo Conteudo @relation(fields: [empresa_id, conteudo_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquetes_conteudos")
+
+  enquete_opcoes        EnqueteOpcao[]
+  enquete_participacoes EnqueteParticipacao[]
+  enquete_perguntas     EnquetePergunta[]
+
+  @@unique([empresa_id, id], map: "uq_enquetes_empresa_id_id")
+  @@unique([empresa_id, conteudo_id], map: "uq_enquetes_empresa_id_conteudo_id")
+  @@index([empresa_id, publicacao_id], map: "idx_enquetes_empresa_id_publicacao_id")
+  @@map("enquetes")
+}
+
+/// Perguntas da enquete/quiz (enquete = 1 pergunta; quiz = várias) — Wave 07.
+model EnquetePergunta {
+  id            Int      @id(map: "pk_enquete_perguntas") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  enquete_id    Int
+  texto         String   @db.VarChar(500)
+  ordem         Int      @default(0)
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_enquete_perguntas_empresas")
+  enquete Enquete @relation(fields: [empresa_id, enquete_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_perguntas_enquetes")
+
+  enquete_opcoes EnqueteOpcao[]
+
+  @@unique([empresa_id, id], map: "uq_enquete_perguntas_empresa_id_id")
+  @@index([empresa_id, enquete_id], map: "idx_enquete_perguntas_empresa_id_enquete_id")
+  @@map("enquete_perguntas")
+}
+
+model EnqueteOpcao {
+  id            Int      @id(map: "pk_enquete_opcoes") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  enquete_id    Int
+  pergunta_id   Int?
+  texto         String   @db.VarChar(300)
+  ordem         Int      @default(0)
+  correta       Boolean  @default(false)
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa  Empresa          @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_enquete_opcoes_empresas")
+  enquete  Enquete          @relation(fields: [empresa_id, enquete_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_opcoes_enquetes")
+  pergunta EnquetePergunta? @relation(fields: [empresa_id, pergunta_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_opcoes_enquete_perguntas")
+
+  enquete_votos EnqueteVoto[]
+
+  @@unique([empresa_id, id], map: "uq_enquete_opcoes_empresa_id_id")
+  @@index([empresa_id, enquete_id], map: "idx_enquete_opcoes_empresa_id_enquete_id")
+  @@index([empresa_id, pergunta_id], map: "idx_enquete_opcoes_empresa_id_pergunta_id")
+  @@map("enquete_opcoes")
+}
+
+/// Quem participou (separado do voto — LAC-12).
+model EnqueteParticipacao {
+  id            Int      @id(map: "pk_enquete_participacoes") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  enquete_id    Int
+  usuario_id    Int
+  participou_em DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_enquete_participacoes_empresas")
+  enquete Enquete @relation(fields: [empresa_id, enquete_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_participacoes_enquetes")
+  usuario Usuario @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_participacoes_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_enquete_participacoes_empresa_id_id")
+  @@unique([enquete_id, usuario_id], map: "uq_enquete_participacoes_enquete_id_usuario_id")
+  @@index([empresa_id, usuario_id], map: "idx_enquete_participacoes_empresa_id_usuario_id")
+  @@map("enquete_participacoes")
+}
+
+/// O que foi votado. Exceção LAC-15: PK uuid aleatória e nenhuma coluna de data/hora
+/// ou sequência; `usuario_id` nulo em enquete anônima (CA-05, trigger SQL).
+model EnqueteVoto {
+  id         String @id(map: "pk_enquete_votos") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id Int
+  opcao_id   Int
+  usuario_id Int?
+
+  empresa Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_enquete_votos_empresas")
+  opcao   EnqueteOpcao @relation(fields: [empresa_id, opcao_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_votos_enquete_opcoes")
+  usuario Usuario?     @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_enquete_votos_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_enquete_votos_empresa_id_id")
+  @@index([empresa_id, opcao_id], map: "idx_enquete_votos_empresa_id_opcao_id")
+  @@map("enquete_votos")
+}
+
+/// `chave_duplicidade` normalizada para alertar e mesclar repetidos (RN-CTT-02).
+model ContatoExterno {
+  id                        Int                @id(map: "pk_contatos_externos") @default(autoincrement()) @db.Integer
+  empresa_id                Int
+  nome                      String             @db.VarChar(150)
+  organizacao               String?            @db.VarChar(150)
+  cargo                     String?            @db.VarChar(100)
+  email                     String?            @db.VarChar(254)
+  telefone                  String?            @db.VarChar(20)
+  ramal                     String?            @db.VarChar(20)
+  observacoes               String?
+  chave_duplicidade         String             @db.VarChar(300)
+  tipo                      TipoContatoExterno @default(OUTROS)
+  celular                   String?            @db.VarChar(20)
+  endereco                  String?            @db.VarChar(300)
+  cidade                    String?            @db.VarChar(120)
+  estado                    String?            @db.VarChar(2)
+  /// RN-CTT-03: dados complementares só com finalidade registrada.
+  dados_complementares      Json?
+  finalidade_complementares String?            @db.VarChar(300)
+  criado_em                 DateTime           @default(now()) @db.Timestamptz(6)
+  atualizado_em             DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em               DateTime?          @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_contatos_externos_empresas")
+
+  contato_etiquetas ContatoEtiqueta[]
+
+  @@unique([empresa_id, id], map: "uq_contatos_externos_empresa_id_id")
+  @@index([empresa_id, chave_duplicidade], map: "idx_contatos_externos_empresa_id_chave_duplicidade")
+  @@index([nome(ops: raw("gin_trgm_ops"))], map: "idx_contatos_externos_nome_trgm", type: Gin)
+  @@index([organizacao(ops: raw("gin_trgm_ops"))], map: "idx_contatos_externos_organizacao_trgm", type: Gin)
+  @@map("contatos_externos")
+}
+
+model ContatoEtiqueta {
+  empresa_id Int
+  contato_id Int
+  nome       String   @db.VarChar(60)
+  criado_em  DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa Empresa        @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_contato_etiquetas_empresas")
+  contato ContatoExterno @relation(fields: [empresa_id, contato_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_contato_etiquetas_contatos_externos")
+
+  @@id([empresa_id, contato_id, nome], map: "pk_contato_etiquetas")
+  @@map("contato_etiquetas")
+}
+
+model Software {
+  id                     Int          @id(map: "pk_softwares") @default(autoincrement()) @db.Integer
+  empresa_id             Int
+  categoria_id           Int?
+  tipo                   TipoSoftware @default(SOFTWARE)
+  nome                   String       @db.VarChar(120)
+  url                    String       @db.VarChar(500)
+  descricao              String?      @db.VarChar(500)
+  icone                  String?      @db.VarChar(60)
+  visibilidade           Visibilidade @default(PUBLICO)
+  acessos                Int          @default(0)
+  /// Critérios RN-GER-02 ([{criterio, ids}]) avaliados pelo ServicoVisibilidade.
+  criterios_visibilidade Json         @default("[]")
+  link_ok                Boolean?
+  link_status            Int?
+  link_verificado_em     DateTime?    @db.Timestamptz(6)
+  criado_em              DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em          DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+  excluido_em            DateTime?    @db.Timestamptz(6)
+
+  empresa   Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_softwares_empresas")
+  categoria Categoria? @relation(fields: [empresa_id, categoria_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_softwares_categorias")
+
+  software_favoritos SoftwareFavorito[]
+
+  @@unique([empresa_id, id], map: "uq_softwares_empresa_id_id")
+  @@index([empresa_id, categoria_id], map: "idx_softwares_empresa_id_categoria_id")
+  @@index([nome(ops: raw("gin_trgm_ops"))], map: "idx_softwares_nome_trgm", type: Gin)
+  @@map("softwares")
+}
+
+model SoftwareFavorito {
+  empresa_id  Int
+  software_id Int
+  usuario_id  Int
+  criado_em   DateTime @default(now()) @db.Timestamptz(6)
+
+  empresa  Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_software_favoritos_empresas")
+  software Software @relation(fields: [empresa_id, software_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_software_favoritos_softwares")
+  usuario  Usuario  @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_software_favoritos_usuarios")
+
+  @@id([empresa_id, software_id, usuario_id], map: "pk_software_favoritos")
+  @@index([empresa_id, usuario_id], map: "idx_software_favoritos_empresa_id_usuario_id")
+  @@map("software_favoritos")
+}
+
+// =============================================================================
+// 8. LGPD e administração (LGP, ADM)
+// =============================================================================
+
+/// Tratamento × base legal por empresa (RNF-PRI-01), copiado de bases_legais_padrao.
+model BaseLegal {
+  id             Int           @id(map: "pk_bases_legais") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  tratamento     String        @db.VarChar(150)
+  finalidade     String        @db.VarChar(500)
+  base_legal     BaseLegalLgpd
+  dados_tratados String        @db.VarChar(500)
+  retencao       String        @db.VarChar(150)
+  modulo         CodigoModulo?
+  ativo          Boolean       @default(true)
+  criado_em      DateTime      @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_bases_legais_empresas")
+
+  consentimentos Consentimento[]
+
+  @@unique([empresa_id, id], map: "uq_bases_legais_empresa_id_id")
+  @@unique([empresa_id, tratamento], map: "uq_bases_legais_empresa_id_tratamento")
+  @@map("bases_legais")
+}
+
+model Consentimento {
+  id            Int       @id(map: "pk_consentimentos") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  usuario_id    Int
+  base_legal_id Int
+  versao_texto  String?   @db.VarChar(20)
+  concedido_em  DateTime  @default(now()) @db.Timestamptz(6)
+  revogado_em   DateTime? @db.Timestamptz(6)
+  criado_em     DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa    Empresa   @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_consentimentos_empresas")
+  usuario    Usuario   @relation(fields: [empresa_id, usuario_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: Restrict, map: "fk_consentimentos_usuarios")
+  base_legal BaseLegal @relation(fields: [empresa_id, base_legal_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_consentimentos_bases_legais")
+
+  @@unique([empresa_id, id], map: "uq_consentimentos_empresa_id_id")
+  @@index([empresa_id, usuario_id], map: "idx_consentimentos_empresa_id_usuario_id")
+  @@map("consentimentos")
+}
+
+model SolicitacaoLgpd {
+  id             Int                   @id(map: "pk_solicitacoes_lgpd") @default(autoincrement()) @db.Integer
+  empresa_id     Int
+  protocolo      String                @unique(map: "uq_solicitacoes_lgpd_protocolo") @db.VarChar(32)
+  titular_id     Int
+  tipo           TipoSolicitacaoLgpd
+  status         StatusSolicitacaoLgpd @default(ABERTA)
+  descricao      String?
+  prazo_em       DateTime              @db.Timestamptz(6)
+  respondida_em  DateTime?             @db.Timestamptz(6)
+  resposta       String?
+  responsavel_id Int?
+  criado_em      DateTime              @default(now()) @db.Timestamptz(6)
+  atualizado_em  DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa     Empresa  @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_solicitacoes_lgpd_empresas")
+  titular     Usuario  @relation("SolicitacaoLgpdTitular", fields: [empresa_id, titular_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_solicitacoes_lgpd_usuarios_titular_id")
+  responsavel Usuario? @relation("SolicitacaoLgpdResponsavel", fields: [empresa_id, responsavel_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_solicitacoes_lgpd_usuarios_responsavel_id")
+
+  @@unique([empresa_id, id], map: "uq_solicitacoes_lgpd_empresa_id_id")
+  @@index([empresa_id, status, prazo_em], map: "idx_solicitacoes_lgpd_empresa_id_status_prazo_em")
+  @@index([empresa_id, titular_id], map: "idx_solicitacoes_lgpd_empresa_id_titular_id")
+  @@map("solicitacoes_lgpd")
+}
+
+model IncidenteLgpd {
+  id                 Int                 @id(map: "pk_incidentes_lgpd") @default(autoincrement()) @db.Integer
+  empresa_id         Int
+  titulo             String              @db.VarChar(200)
+  descricao          String
+  gravidade          GravidadeIncidente
+  status             StatusIncidenteLgpd @default(ABERTO)
+  detectado_em       DateTime            @db.Timestamptz(6)
+  comunicado_anpd_em DateTime?           @db.Timestamptz(6)
+  encerrado_em       DateTime?           @db.Timestamptz(6)
+  registrado_por_id  Int
+  criado_em          DateTime            @default(now()) @db.Timestamptz(6)
+  atualizado_em      DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa        Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_incidentes_lgpd_empresas")
+  registrado_por Usuario @relation(fields: [empresa_id, registrado_por_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_incidentes_lgpd_usuarios")
+
+  @@unique([empresa_id, id], map: "uq_incidentes_lgpd_empresa_id_id")
+  @@index([empresa_id, status], map: "idx_incidentes_lgpd_empresa_id_status")
+  @@map("incidentes_lgpd")
+}
+
+/// Identidade visual por empresa (RNF-USA-06).
+model ConfiguracaoSistema {
+  id            Int      @id(map: "pk_configuracoes_sistema") @default(autoincrement()) @db.Integer
+  empresa_id    Int      @unique(map: "uq_configuracoes_sistema_empresa_id")
+  nome_exibicao String   @db.VarChar(100)
+  logo_chave    String?  @db.VarChar(255)
+  cor_primaria  String   @db.Char(7)
+  cor_destaque  String   @db.Char(7)
+  criado_em     DateTime @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_configuracoes_sistema_empresas")
+
+  @@unique([empresa_id, id], map: "uq_configuracoes_sistema_empresa_id_id")
+  @@map("configuracoes_sistema")
+}
+
+/// Ativação por módulo e empresa (RNF-MAN-01).
+model ModuloConfiguracao {
+  id            Int          @id(map: "pk_modulos_configuracao") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  codigo        CodigoModulo
+  ativo         Boolean      @default(false)
+  cor           String       @db.Char(7)
+  icone         String       @db.VarChar(60)
+  ordem         Int          @default(0)
+  rotulo        String       @db.VarChar(60)
+  grupo         String?      @db.VarChar(60)
+  criado_em     DateTime     @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_modulos_configuracao_empresas")
+  modulo  Modulo  @relation(fields: [codigo], references: [codigo], onDelete: Restrict, onUpdate: Restrict, map: "fk_modulos_configuracao_modulos")
+
+  @@unique([empresa_id, id], map: "uq_modulos_configuracao_empresa_id_id")
+  @@unique([empresa_id, codigo], map: "uq_modulos_configuracao_empresa_id_codigo")
+  @@map("modulos_configuracao")
+}
+
+/// Wave 04 — Parâmetros administrativos por empresa (segurança, e-mail, modelos, feriados...).
+model ParametroEmpresa {
+  id            Int            @id(map: "pk_parametros_empresa") @default(autoincrement()) @db.Integer
+  empresa_id    Int
+  chave         ChaveParametro
+  valor         Json           @db.JsonB
+  criado_em     DateTime       @default(now()) @db.Timestamptz(6)
+  atualizado_em DateTime       @default(now()) @updatedAt @db.Timestamptz(6)
+
+  empresa Empresa @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_parametros_empresa_empresas")
+
+  @@unique([empresa_id, id], map: "uq_parametros_empresa_empresa_id_id")
+  @@unique([empresa_id, chave], map: "uq_parametros_empresa_empresa_id_chave")
+  @@map("parametros_empresa")
+}

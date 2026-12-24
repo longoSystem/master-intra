@@ -1,0 +1,70 @@
+# Wave 04 — Backend: Serviços Comuns (Visibilidade, Anexos, Comentários, Busca, Auditoria), Notificações e LGPD
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod/JSON Schema do Fastify, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+8. **Documento de requisitos extenso (≈155 KB):** **não** leia `planejamento/plano-master-intra/MasterIntra-Requisitos.md` inteiro. Localize cada seção citada pelo título com `Grep` e leia apenas o trecho correspondente. Os identificadores `RF-`, `RN-`, `RNF-` e `CA-` citados abaixo são a fonte de verdade do comportamento.
+9. **Identidade própria:** o VivaIntra e as capturas de tela são apenas referência funcional. **Proibido** copiar marca, nomes, textos, ícones, fotos ou dados de pessoas que aparecem nas imagens (seções 1.3 e 11.1 do documento de requisitos).
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md` (leia apenas a seção da camada alterada)
+- `planejamento/plano-master-intra/MasterIntra-Requisitos.md`
+- Seções 4 (arquitetura e serviços compartilhados), 5.1.1 (GER), NOT, LGP, ADM e 6.4/6.5 do documento de requisitos
+- IDs: RF-GER-01..19, RN-GER-01..04, RF-NOT-01..09, RN-NOT-01..03, RF-LGP-01..11, RN-LGP-01..04, RF-ADM-06/07/09/11/12, RNF-SEG-04/05/07, RNF-PRI-01..05, RNF-ESC-03, CA-04, CA-08
+- `automacao_wave/01_mvp_inicial/LACUNAS_PLANEJAMENTO.md` (decisões adotadas `LAC-01`..`LAC-15`)
+
+## Pré-requisitos
+- Waves `01_` a `03_` concluídas (contratos, schema Prisma e Unidade de Trabalho com contexto RLS disponíveis).
+- Use os enums e schemas de `@master-intra/contratos`; novos contratos HTTP desta wave devem ser adicionados lá (snake_case, sem `z.any()`).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Serviços compartilhados (`modulos/comum` e `compartilhado/`)
+- **Visibilidade** (RF-GER-01/02, RN-GER-01/02): `ServicoVisibilidade` que grava regras e gera filtro Prisma/SQL reutilizável para "o que este usuário pode ver"; mesma função usada por listagens, busca, contadores, feed e destinatários de notificação. Testes de tabela-verdade para E/OU.
+- **Editor rico** (RF-GER-03, RNF-SEG-04): o TipTap fica só no frontend (`LAC-09`, **não** instale no backend); a API valida o JSON ProseMirror com Zod (allowlist de nós/marcas e de esquemas de URL) **ou** sanitiza o HTML server-side com `sanitize-html` e allowlist explícita (sem `script`, `style` inline perigoso ou `on*`) contra XSS armazenado.
+- **Anexos** (RF-GER-04, RNF-SEG-07, decisão 13.3 — API stateless): upload multipart com limite `UPLOAD_MAX_MB`, MIME real por magic bytes (`file-type`), extensão permitida, SHA-256, armazenamento via port `ArmazenamentoArquivos` (driver `local_private` fora da pasta pública), status antivírus via port `Antivirus` (`none` → `PENDENTE_VERIFICACAO`/`LIMPO`; ClamAV opcional). Download só após checar visibilidade do recurso-pai (404 caso contrário), com `Content-Disposition` seguro.
+- **Comentários e reações** (RF-GER-13/14), **visualizações** ("quem viu"), **categorias com ícone** (RF-GER-11), **arquivamento** (RF-GER-15), **rascunho com salvamento automático** (RF-GER-19), **exclusão com confirmação e auditoria** (RF-GER-18), **breadcrumb** é responsabilidade do frontend.
+- **Busca global** (RF-GER-05, RF-INI-05): PostgreSQL FTS (`tsvector` portuguese + unaccent) com escopo por módulo, sempre filtrada pela visibilidade.
+- **Exportação** XLSX/CSV (RF-GER-09) via `exceljs`, respeitando filtros e permissões e mitigando *formula injection*: células de texto iniciadas por `=`, `+`, `-`, `@`, tab ou CR recebem prefixo `'` (utilitário único testado). PDFs futuros preferem `pdfkit`/`pdfmake` (JS puro) a Chromium.
+- **Fila de tarefas** em PostgreSQL (`tarefas_fila` com `empresa_id`, `FOR UPDATE SKIP LOCKED`, retentativas com backoff) e worker iniciado junto ao servidor (desligável por env): percorre as empresas ativas e reivindica/processa cada job dentro de `executarNoContextoEmpresa` (`set_config` de empresa e, quando houver, de usuário por job), **sem `BYPASSRLS`**; agendadores (lembretes, expurgos) seguem a mesma regra — base para envio em massa (RNF-ESC-03) e e-mails.
+- **Auditoria** (RF-ADM-09, RN-ADM-04, RNF-PRI-03): serviço append-only com `empresa_id`, **apenas metadados** para dados sensíveis (ator, entidade, id, ação, timestamp — nunca valores médicos ou de holerite em `logs_auditoria` ou logs) + `GET /admin/auditoria` com filtros (ator, ação, entidade, período) restrito a perfis autorizados.
+
+### 2. Notificações (`modulos/notificacoes`)
+- Port `Notificador` usado por todos os módulos: grava in-app, enfileira e-mail (RF-NOT-04) e push (RF-NOT-05 como adaptador nulo documentado); nunca notifica o autor da ação (RN-NOT-01); falha de um canal não bloqueia os demais, até 5 tentativas com intervalo crescente (RN-NOT-02); agrupamento de repetidas e resumo diário (RF-NOT-09); expurgo após 12 meses (RN-NOT-03).
+- `GET /notificacoes` (filtro por módulo, não lidas), `POST /notificacoes/:id/lida`, `POST /notificacoes/marcar-todas` (RF-NOT-01..03), `GET/PUT /notificacoes/preferencias` (RF-NOT-06) com avisos obrigatórios não desativáveis (RF-NOT-07); agendador de lembretes de prazo (RF-NOT-08) reutilizável pelas fases seguintes.
+- `GET /inicio/contadores` (avisos, agenda, notificações) contando apenas itens que o usuário pode abrir e que exigem ação (RN-INI-02).
+
+### 3. LGPD (`modulos/lgpd`)
+- Titular: `GET /lgpd/politica`, `POST /lgpd/solicitacoes` (remoção, confirmação, acesso, correção, portabilidade, revogação — RF-LGP-03/04) retornando **protocolo e prazo** (CA-08, RN-LGP-01: 15 dias), `GET /lgpd/minhas-solicitacoes`, `GET /lgpd/meus-dados/exportar` (JSON estruturado — RF-LGP-08), consentimentos (RF-LGP-06).
+- DPO: gestão de solicitações com responsável e resposta (RF-LGP-05), anonimização/exclusão definitiva respeitando guarda legal (RF-LGP-07, RN-LGP-02/03: publicações como "Usuário removido"), registro de operações de tratamento por módulo (RF-LGP-09), prazos de guarda com descarte agendado (RF-LGP-10), incidentes (RF-LGP-11). Leitura de dado sensível gera auditoria (RN-LGP-04).
+
+### 4. Administração geral (`modulos/admin`)
+- Módulos ativos e personalização do menu: ordem, nome, ícone, grupo, cor (RF-ADM-06); identidade visual: logotipo, cores e imagens (RF-ADM-07, RNF-USA-06); configuração de segurança (RF-ADM-08); servidor de e-mail, modelos de mensagem e feriados (RF-ADM-11); espaço usado por módulo (RF-ADM-12).
+
+### Regras transversais desta wave (backend)
+- Cada módulo em `master-intra-api/src/modulos/<modulo>/` com `rotas.ts` (schemas Zod de entrada/saída, sem regra de negócio), `casosDeUso/` ou `servico.ts`, `ports.ts` (interfaces de repositório) e `repositorioPrisma.ts` (implementação), registrados por injeção explícita em `aplicacao.ts`.
+- Toda rota autenticada usa o guard de sessão e o **verificador de permissão** (`modulo × acao × escopo`) da wave 03; acesso a recurso privado sem permissão responde **404** (CA-04 / RN-GER-01).
+- Todo dado listado passa pelo **serviço de visibilidade** (RN-GER-02: E entre tipos, OU dentro do mesmo tipo) — inclusive busca, contadores, feed e notificações.
+- Mutações relevantes gravam `logs_auditoria` (antes/depois sem dados sensíveis) na mesma transação.
+- Listagens com paginação, ordenação e filtros do contrato comum (RF-GER-05..07). Erros de domínio desacoplados do Fastify.
+- Testes Vitest de casos de uso com repositórios em memória (sem banco) + testes de rota via `app.inject` com dependências falsas, cobrindo caminho feliz, permissão negada (404/403) e validação (400).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Testes provam que conteúdo privado não aparece em listagem, busca, contador nem notificação de quem não tem acesso, e que o acesso direto responde 404 (CA-04).
+2. Teste de solicitação LGPD retorna protocolo único e prazo de 15 dias (CA-08); upload com extensão permitida mas MIME real divergente é rejeitado.
+3. Gates objetivos executados pela automação após exit 0 (todos devem passar com zero erros TypeScript e zero ocorrências de `any`):
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+4. Nenhum arquivo fora do escopo foi alterado (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.alethe/` exceto `elephant-state.md`/`waves/`, `.claude/` e `automacao_wave/` permanecem intactos).
+5. Ao finalizar, liste arquivos criados/alterados, dependências instaladas, endpoints/telas entregues, requisitos atendidos (IDs) e pendentes com justificativa, e o resultado exato de cada validação executada.

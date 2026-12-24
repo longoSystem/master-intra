@@ -1,0 +1,55 @@
+provider: "antigravity"
+
+session:
+  auto_compact_tokens: 400000
+  flush_context_after_wave: true
+  preserve_system_prefix: true
+
+models:
+  planner:
+    model: "gemini-4-hydrogen"
+    thinking_level: "medium"
+    fallback_thinking_level: "high"
+    prompt_file: ".alethe/prompts/planner-agy.md"
+  executor:
+    model: "gemini-4-hydrogen"
+    thinking_level: "none"
+    prompt_file: ".alethe/prompts/executor-agy.md"
+
+orchestrator:
+  mode: "sequential_waves"
+  parallelism: false
+  max_wave_retries: 1
+  handoff_dir: ".alethe/waves"
+  plan_file: ".alethe/waves/current-plan.md"
+  context_file: ".alethe/waves/wave-context.md"
+  log_file: ".alethe/last-run.log"
+  validation_script: ".alethe/validate.py"
+  validation_commands: ["npx tsc --noEmit"]
+
+swarm:
+  enabled: false
+  max_workers: 0
+
+memory:
+  plugin: "elephant-goldfish-model"
+  elephant_file: ".alethe/elephant-state.md"
+  max_elephant_tokens: 800
+  goldfish_clean_slate: true
+  auto_distill_on_commit: false
+  purge_waves_on_success: true
+
+discovery:
+  graphify_cache: "graphify-out/graph.json"
+  query_helper: '"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py'
+  update_command: '"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .'
+  init_command: '"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify extract . --code-only'
+  exclude_dirs:
+    - "node_modules"
+    - "dist"
+    - "logs"
+    - ".git"
+    - ".quasar"
+  mcp_classifier: "JEV"
+  protected_mcps:
+    - "JEV"

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+logs/
+.git/
+.quasar/
+graphify-out/
+.alethe/
+.gemini/
+.agents/
+.claude/
+coverage/

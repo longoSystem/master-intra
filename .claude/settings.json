@@ -1,0 +1,93 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/Scripts/graphify.EXE hook-guard search",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/Scripts/graphify.EXE hook-guard read",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .claude/hooks/route_thinking.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .claude/hooks/route_thinking.py"
+          }
+        ]
+      }
+    ]
+  },
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "claude-opus-5-5",
+  "effortLevel": "medium",
+  "autoCompactEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 200000
+    }
+  },
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000",
+    "BASH_MAX_OUTPUT_LENGTH": "15000",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .alethe/validate.py)",
+      "Bash(\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .alethe/query_graph.py *)",
+      "Bash(\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" .alethe/wave.py *)",
+      "Bash(\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" -m graphify update*)",
+      "Bash(\"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe\" -m graphify extract*)",
+      "Edit(./.alethe/waves/**)"
+    ],
+    "deny": [
+      "Read(graphify-out/**)",
+      "Bash(npm run build:dev*)",
+      "Bash(npm run build:homolog*)",
+      "Read(./node_modules/**)",
+      "Read(./**/node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./**/dist/**)",
+      "Read(./logs/**)",
+      "Read(./**/logs/**)",
+      "Read(./.quasar/**)",
+      "Read(./**/.quasar/**)",
+      "Read(./graphify-out/**)",
+      "Read(./**/graphify-out/**)",
+      "Read(./coverage/**)",
+      "Read(./**/coverage/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)"
+    ]
+  }
+}

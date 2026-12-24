@@ -1,0 +1,28 @@
+# Serviços opcionais de desenvolvimento local.
+# - Mailpit:   docker compose --profile dev-mail up -d   (UI http://localhost:8025, SMTP 1025)
+# - Postgres:  docker compose --profile db up -d         (porta 5433, para não colidir com o PostgreSQL 12 local em 5432)
+# Somente placeholders: defina POSTGRES_USER/POSTGRES_PASSWORD no seu shell ou em um .env local (nunca commitado).
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["dev-mail"]
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["db"]
+    environment:
+      POSTGRES_DB: master-intra-saas
+      POSTGRES_USER: ${POSTGRES_USER:-SUBSTITUA_USUARIO}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente}
+    ports:
+      - "5433:5432"
+    volumes:
+      - master-intra-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  master-intra-pgdata:

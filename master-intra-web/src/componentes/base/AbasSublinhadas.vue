@@ -31,7 +31,7 @@ defineExpose({ idPainel });
 </script>
 
 <template>
-  <div role="tablist" :aria-label="rotulo" class="flex gap-1 overflow-x-auto border-b border-borda">
+  <div role="tablist" :aria-label="rotulo" class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-borda">
     <button
       v-for="(aba, indice) in abas"
       :id="`${id}-aba-${aba.valor}`"

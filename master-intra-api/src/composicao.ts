@@ -95,10 +95,13 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
   const verificador = new VerificadorPermissao(new RelacoesUsuariosPrisma(uowPrisma));
   const resolvedor = new ResolvedorEmpresaPrisma(prisma);
 
+  const parametros = new RepositorioParametrosPrisma();
+
   const auth = new ServicoAuth({
     uow,
     repositorio: new RepositorioAuthPrisma(),
     acessos: repoAcessos,
+    parametros,
     hasher: new HasherArgon2(),
     totp: new TotpOtplib(),
     cifra,
@@ -144,7 +147,7 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
     fila,
     isolador: fila,
     perfis: new FontePerfilVisibilidadePrisma(relogioSistema),
-    parametros: new RepositorioParametrosPrisma(),
+    parametros,
     repos: {
       comum: new RepositorioComumPrisma(),
       notificacoes: new RepositorioNotificacoesPrisma(),

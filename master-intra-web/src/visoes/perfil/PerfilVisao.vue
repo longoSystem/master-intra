@@ -112,7 +112,7 @@ watch(idRota, carregar, { immediate: true });
 
     <EstadoCarregando v-if="carregando" :linhas="6" />
     <EstadoErro v-else-if="erro" @tentar="carregar" />
-    <div v-else-if="perfil" class="grid gap-5">
+    <div v-else-if="perfil" class="grid grid-cols-1 gap-5">
       <CabecalhoPerfil :perfil="perfil" :completude="proprio?.completude ?? null" />
       <div>
         <AbasSublinhadas ref="abasRef" v-model="aba" :abas="abas" :rotulo="t.perfil.rotuloAbas" />

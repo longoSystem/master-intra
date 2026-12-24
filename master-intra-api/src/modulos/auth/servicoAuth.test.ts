@@ -1,4 +1,4 @@
-import { EtapaLogin, PerfilAcessoCodigo, SituacaoUsuario, TipoTermo, type Id } from '@master-intra/contratos';
+import { ChaveParametro, EtapaLogin, PerfilAcessoCodigo, SituacaoUsuario, TipoTermo, type Id } from '@master-intra/contratos';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   CLIENTE_TESTE,
@@ -185,6 +185,69 @@ describe('ServicoAuth', () => {
       await expect(auth.trocarSenha(ator, { senha_atual: SENHA_VALIDA, nova_senha: '123456789012' }, CLIENTE_TESTE)).rejects.toBeInstanceOf(ErroValidacao);
       await auth.trocarSenha(ator, { senha_atual: SENHA_VALIDA, nova_senha: NOVA_SENHA }, CLIENTE_TESTE);
       await expect(entrar('ana@alfa.test', 'alfa', NOVA_SENHA)).resolves.toBeTruthy();
+    });
+  });
+
+  describe('parâmetros de segurança da empresa (RF-ADM-08)', () => {
+    const configurar = (valores: Partial<Record<string, number | null>>): void => {
+      amb.w04.parametros.valores.set(`${empresaA}:${ChaveParametro.SEGURANCA}`, {
+        sessao_inatividade_minutos: 720,
+        senha_tamanho_minimo: 12,
+        senha_expira_dias: null,
+        tentativas_bloqueio: 5,
+        mfa_obrigatorio_administradores: false,
+        ...valores,
+      });
+    };
+    const minutosDeSessao = (r: ResultadoSessao): number => (r.refreshExpiraEm.getTime() - amb.relogio.agora().getTime()) / 60_000;
+
+    it('encurta a inatividade no login e no uso da sessão, sem passar do teto do servidor', async () => {
+      configurar({});
+      expect(minutosDeSessao(await entrar())).toBe(480);
+      configurar({ sessao_inatividade_minutos: 20 });
+      const r = await entrar();
+      expect(minutosDeSessao(r)).toBe(20);
+      expect(minutosDeSessao(await entrar('bruno@beta.test', 'beta'))).toBe(480);
+      const sessao = amb.banco.sessoes.find((s) => s.empresaId === empresaA && s.expiraEm.getTime() === r.refreshExpiraEm.getTime());
+      if (!sessao) throw new Error('sessão ausente');
+      sessao.ultimoUsoEm = amb.relogio.agora();
+      amb.relogio.avancarMinutos(10);
+      await auth.autenticar(r.resposta.access_token);
+      expect(sessao.expiraEm.getTime() - amb.relogio.agora().getTime()).toBe(20 * 60_000);
+    });
+
+    it('usa o número de tentativas configurado para bloquear', async () => {
+      configurar({ tentativas_bloqueio: 4 });
+      const errar = (): Promise<void> => falhaGenerica(auth.login({ empresa: 'alfa', email: 'ana@alfa.test', senha: 'errada' }, CLIENTE_TESTE));
+      for (let i = 0; i < 3; i++) await errar();
+      expect(amb.banco.credencial(ana)?.bloqueadoAte).toBeNull();
+      await errar();
+      expect(amb.banco.credencial(ana)?.bloqueadoAte).toBeInstanceOf(Date);
+    });
+
+    it('exige o tamanho mínimo configurado, nunca abaixo de 12', async () => {
+      const ator = await auth.autenticar((await entrar()).resposta.access_token);
+      const trocar = (nova_senha: string): Promise<void> => auth.trocarSenha(ator, { senha_atual: SENHA_VALIDA, nova_senha }, CLIENTE_TESTE);
+      configurar({ senha_tamanho_minimo: 30 });
+      await expect(trocar(NOVA_SENHA)).rejects.toBeInstanceOf(ErroValidacao);
+      configurar({ senha_tamanho_minimo: 8 });
+      await expect(trocar('Serena-7')).rejects.toBeInstanceOf(ErroValidacao);
+      await expect(trocar(NOVA_SENHA)).resolves.toBeUndefined();
+    });
+
+    it('senha vencida exige troca no login; a troca reinicia o prazo', async () => {
+      configurar({ senha_expira_dias: 30 });
+      const credencial = amb.banco.credencial(ana);
+      if (!credencial) throw new Error('credencial ausente');
+      credencial.senhaAlteradaEm = new Date(amb.relogio.agora().getTime() - 29 * 86_400_000);
+      expect((await entrar()).resposta.exige_troca_senha).toBe(false);
+      credencial.senhaAlteradaEm = new Date(amb.relogio.agora().getTime() - 31 * 86_400_000);
+      const r = await entrar();
+      expect(r.resposta.exige_troca_senha).toBe(true);
+      const ator = await auth.autenticar(r.resposta.access_token);
+      expect(ator.exigeTrocaSenha).toBe(true);
+      await auth.trocarSenha(ator, { senha_atual: SENHA_VALIDA, nova_senha: NOVA_SENHA }, CLIENTE_TESTE);
+      expect((await entrar('ana@alfa.test', 'alfa', NOVA_SENHA)).resposta.exige_troca_senha).toBe(false);
     });
   });
 

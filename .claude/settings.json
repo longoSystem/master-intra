@@ -83,11 +83,7 @@
       "Read(./graphify-out/**)",
       "Read(./**/graphify-out/**)",
       "Read(./coverage/**)",
-      "Read(./**/coverage/**)",
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./**/.env)",
-      "Read(./**/.env.*)"
+      "Read(./**/coverage/**)"
     ]
   }
 }

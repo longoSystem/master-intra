@@ -3,7 +3,7 @@
 
 Modelo e esforço verificados localmente em `~/.claude/settings.json` e `claude --help` (v2.1.351):
 - CLI: `claude`
-- Modelo padrão: `claude-opus-5-5`
+- Modelo padrão: `claude-opus-5-6`
 - Effort padrão: `medium` (`--effort medium`)
 - Modo headless: `-p --dangerously-skip-permissions --output-format text`
 """
@@ -42,7 +42,7 @@ def build_claude_command(
 CONFIG = RunnerConfig(
     script_name="auto_code_claude.py",
     cli_name="claude",
-    default_model="claude-opus-5-5",
+    default_model="claude-opus-5-6",
     default_effort="medium",
     build_command=build_claude_command,
 )

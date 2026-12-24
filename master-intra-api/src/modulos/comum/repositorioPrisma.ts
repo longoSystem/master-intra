@@ -20,7 +20,7 @@ import {
 } from '@master-intra/contratos';
 import { obterClienteTransacao } from '../../compartilhado/bancoDados/unidadeTrabalhoPrisma.js';
 import type { ContextoTransacao } from '../../compartilhado/ports/index.js';
-import { dataIso, deslocamento, type PaginaRegistros } from '../../compartilhado/utilitarios/listagem.js';
+import { deslocamento, type PaginaRegistros } from '../../compartilhado/utilitarios/listagem.js';
 import { filtroSqlVisibilidadeConteudo } from '../../compartilhado/visibilidade/filtroSqlVisibilidade.js';
 import type { PerfilVisibilidade } from '../../compartilhado/visibilidade/servicoVisibilidade.js';
 import type {
@@ -154,7 +154,7 @@ export class RepositorioComumPrisma implements RepositorioComum {
         modulo: MODULO_DO_CONTEUDO[l.tipo],
         titulo: l.titulo,
         resumo: l.resumo,
-        publicado_em: dataIso(l.publicado_em),
+        publicado_em: l.publicado_em?.toISOString() ?? null,
         relevancia: l.relevancia,
       })),
     };

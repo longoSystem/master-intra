@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { SituacaoUsuario, type Id, type ModuloCodigo, type NotificacaoDto } from '@master-intra/contratos';
 import { executarComoUsuario, obterClienteTransacao } from '../../compartilhado/bancoDados/unidadeTrabalhoPrisma.js';
 import type { ContextoTransacao } from '../../compartilhado/ports/index.js';
-import { dataIso, deslocamento, type PaginaRegistros } from '../../compartilhado/utilitarios/listagem.js';
+import { deslocamento, type PaginaRegistros } from '../../compartilhado/utilitarios/listagem.js';
 import type { ContatoEmail, FiltroNotificacoes, NovaNotificacao, PreferenciaGravada, RepositorioNotificacoes } from './ports.js';
 
 const tx = obterClienteTransacao;
@@ -18,7 +18,7 @@ function notificacao(n: NotificacaoRow): NotificacaoDto {
     link: n.link,
     quantidade: n.quantidade,
     lida: n.lida_em !== null,
-    lida_em: dataIso(n.lida_em),
+    lida_em: n.lida_em?.toISOString() ?? null,
     criado_em: n.criado_em.toISOString(),
     atualizado_em: n.atualizado_em.toISOString(),
   };

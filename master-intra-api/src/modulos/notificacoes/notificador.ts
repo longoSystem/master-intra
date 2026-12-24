@@ -56,7 +56,7 @@ export class NotificadorMulticanal implements Notificador {
       await this.isolador.isolar(ctx, fn);
       return true;
     } catch (erro) {
-      this.logger.error({ canal, usuarioId, erro: erro instanceof Error ? erro.message : 'erro' }, 'notificador: falha no canal');
+      this.logger.error({ canal, usuarioId, err: erro }, 'notificador: falha no canal');
       return false;
     }
   }

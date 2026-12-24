@@ -22,7 +22,7 @@ export function agendamentoDescarteGuarda(
       await repo.descartarRascunhosAntesDe(ctx, await limite(CategoriaGuarda.RASCUNHOS));
       for (const chave of await repo.descartarAnexosExcluidosAntesDe(ctx, await limite(CategoriaGuarda.ANEXOS_EXCLUIDOS))) {
         // Registro já removido; falha ao apagar o binário não deve desfazer o descarte.
-        await armazenamento.remover(chave).catch((erro: unknown) => logger.error({ erro, chave }, 'falha ao remover arquivo descartado'));
+        await armazenamento.remover(chave).catch((erro: unknown) => logger.error({ err: erro, chave }, 'falha ao remover arquivo descartado'));
       }
     },
   };

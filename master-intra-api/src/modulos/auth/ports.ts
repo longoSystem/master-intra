@@ -32,6 +32,8 @@ export interface CredencialAuth {
   usuarioId: Id;
   senhaHash: string | null;
   exigeTrocaSenha: boolean;
+  /** `null`: a senha inicial nunca foi trocada pelo usuário. */
+  senhaAlteradaEm: Date | null;
   mfaSegredoCifrado: string | null;
   mfaAtivo: boolean;
   tentativasFalhas: number;

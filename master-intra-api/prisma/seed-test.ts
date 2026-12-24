@@ -7,6 +7,7 @@ import { definirContextoRls, type ClienteTransacao } from '../src/compartilhado/
 import { CifraCamposAesGcm } from '../src/compartilhado/utilitarios/cifraCampos.js';
 import { ProvisionarEmpresa } from '../src/modulos/admin/provisionamento/provisionarEmpresa.js';
 import { RepositorioProvisionamentoEmpresaPrisma } from '../src/modulos/admin/provisionamento/repositorioProvisionamentoPrisma.js';
+import { semearCenarios, type EmpresaCenario } from './cenariosTeste.js';
 import { semearCatalogos } from './semearCatalogos.js';
 
 /**
@@ -222,6 +223,8 @@ async function popularEmpresa(
       })),
     });
 
+    // RLS: a credencial só pode ser gravada no contexto do próprio usuário.
+    await definirContextoRls(tx, empresaId, { usuarioId: criado.id });
     await tx.credencialUsuario.create({
       data: {
         empresa_id: empresaId,
@@ -246,9 +249,14 @@ async function popularEmpresa(
   // Ficha médica e concessões só podem ser gravadas pelo próprio titular (RLS).
   const titularId = obter(usuarios, empresa.titularFicha, 'Titular');
   await definirContextoRls(tx, empresaId, { usuarioId: titularId });
-  const dadosFicha = JSON.stringify({ tipo_sanguineo: 'O+', alergias: ['Dado fictício de teste'], observacoes: 'Registro fictício.' });
+  // Mesmo formato do repositório da ficha: JSON com cada campo cifrado separadamente.
+  const cifrarCampos = (campos: Record<string, string>) =>
+    Buffer.from(JSON.stringify(Object.fromEntries(Object.entries(campos).map(([chave, valor]) => [chave, cifra.cifrar(valor)]))), 'utf8');
   await tx.fichaMedica.createMany({
-    data: [{ empresa_id: empresaId, usuario_id: titularId, dados_cifrados: Buffer.from(cifra.cifrar(dadosFicha), 'utf8') }],
+    data: [{ empresa_id: empresaId, usuario_id: titularId, dados_cifrados: cifrarCampos({ peso_kg: '70', altura_cm: '170', grupo_sanguineo: 'O+' }) }],
+  });
+  await tx.contatoEmergencia.createMany({
+    data: [{ empresa_id: empresaId, usuario_id: titularId, ordem: 0, dados_cifrados: cifrarCampos({ nome: 'Contato Fictício', telefone: '11900000000' }) }],
   });
   const agora = Date.now();
   await tx.autorizacaoFichaMedica.createMany({
@@ -271,7 +279,7 @@ async function semearEmpresa(
   empresa: EmpresaTeste,
   hashes: ReadonlyMap<string, string>,
   cifra: CifraCamposAesGcm,
-): Promise<void> {
+): Promise<EmpresaCenario> {
   const repositorio = new RepositorioProvisionamentoEmpresaPrisma(prisma);
   if (!(await repositorio.slugEmUso(empresa.slug))) {
     await new ProvisionarEmpresa(repositorio).executar({
@@ -289,6 +297,7 @@ async function semearEmpresa(
     { timeout: 60_000 },
   );
   console.log(criados > 0 ? `${empresa.slug}: ${criados} usuários criados.` : `${empresa.slug}: já populada; ignorada.`);
+  return { empresaId: identificador.empresa_id, slug: empresa.slug, dominio: empresa.dominio };
 }
 
 async function principal(): Promise<void> {
@@ -304,13 +313,15 @@ async function principal(): Promise<void> {
     }
   }
 
+  const semeadas: EmpresaCenario[] = [];
   const prisma = criarClientePrisma(url);
   try {
     await semearCatalogos(prisma);
-    for (const empresa of EMPRESAS) await semearEmpresa(prisma, empresa, hashes, cifra);
+    for (const empresa of EMPRESAS) semeadas.push(await semearEmpresa(prisma, empresa, hashes, cifra));
   } finally {
     await prisma.$disconnect();
   }
+  await semearCenarios(semeadas, senha);
 }
 
 principal().catch((erro: unknown) => {

@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { Home, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next';
+import { onMounted } from 'vue';
+import { ExternalLink, Home, PanelLeftClose, PanelLeftOpen, Star } from 'lucide-vue-next';
 import type { GrupoMenuInicioDto } from '@master-intra/contratos';
 import EstadoCarregando from '@/componentes/base/EstadoCarregando.vue';
 import EstadoErro from '@/componentes/base/EstadoErro.vue';
 import { useMensagens } from '@/composables/useMensagens';
+import { useAuthStore } from '@/stores/auth';
+import { useSoftwaresFavoritosStore } from '@/stores/softwaresFavoritos';
 import { iconeModulo, ROTA_MODULO } from '@/utils/modulos';
 
 /**
@@ -22,6 +25,13 @@ withDefaults(
 );
 const emit = defineEmits<{ alternar: []; navegar: []; tentar: [] }>();
 const t = useMensagens();
+const auth = useAuthStore();
+const favoritos = useSoftwaresFavoritosStore();
+
+/** RF-SOF-04: favoritos de softwares refletidos no menu. */
+onMounted(() => {
+  if (auth.pode('SOF') && !favoritos.carregado) void favoritos.carregar();
+});
 </script>
 
 <template>
@@ -68,6 +78,35 @@ const t = useMensagens();
                 </span>
                 <span class="truncate" :class="compacto ? 'sr-only' : ''">{{ modulo.rotulo }}</span>
               </RouterLink>
+            </li>
+          </ul>
+        </section>
+        <section v-if="auth.pode('SOF') && favoritos.itens.length" class="mt-4" aria-labelledby="grupo-favoritos">
+          <h2
+            id="grupo-favoritos"
+            class="mb-1 px-3 text-[0.6875rem] font-bold uppercase tracking-wider text-texto-apagado"
+            :class="compacto ? 'sr-only' : ''"
+          >
+            {{ t.menuFavoritos.titulo }}
+          </h2>
+          <div v-if="compacto" class="mx-3 mb-1 border-t border-borda" aria-hidden="true" />
+          <ul class="space-y-0.5">
+            <li v-for="s in favoritos.itens" :key="s.id">
+              <a
+                :href="s.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-texto-secundario hover:bg-canvas hover:text-texto"
+                :title="compacto ? s.nome : undefined"
+                :aria-label="t.menuFavoritos.abrir(s.nome)"
+                @click="emit('navegar')"
+              >
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-alerta/10 text-alerta" aria-hidden="true">
+                  <Star class="h-4 w-4" />
+                </span>
+                <span class="truncate" :class="compacto ? 'sr-only' : ''">{{ s.nome }}</span>
+                <ExternalLink v-if="!compacto" class="ml-auto h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
             </li>
           </ul>
         </section>

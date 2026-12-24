@@ -298,7 +298,7 @@ export class BancoMemoria {
         empresaId,
         usuarioId: id,
         senhaHash: `hash:${SENHA_VALIDA}`,
-        exigeTrocaSenha: false,
+        exigeTrocaSenha: false, senhaAlteradaEm: null,
         mfaSegredoCifrado: null,
         mfaAtivo: false,
         tentativasFalhas: 0,
@@ -397,7 +397,7 @@ export class RepositorioAuthMemoria implements RepositorioAuth {
         empresaId: ctx.empresaId,
         usuarioId,
         senhaHash: null,
-        exigeTrocaSenha: false,
+        exigeTrocaSenha: false, senhaAlteradaEm: null,
         mfaSegredoCifrado: null,
         mfaAtivo: false,
         tentativasFalhas: 0,
@@ -406,7 +406,7 @@ export class RepositorioAuthMemoria implements RepositorioAuth {
       this.b.credenciais.push(c);
     }
     if (c) {
-      const { senhaAlteradaEm: _s, ultimoLoginEm: _u, ...campos } = dados;
+      const { ultimoLoginEm: _u, ...campos } = dados;
       Object.assign(c, campos);
     }
     return Promise.resolve();
@@ -817,10 +817,12 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
   const email = new ServicoEmailDescartavel(true);
   const acessos = new RepositorioAcessosMemoria(banco);
   const verificador = new VerificadorPermissao(new RelacoesMemoria(banco));
+  const parametros = new RepositorioParametrosMemoria();
   const auth = new ServicoAuth({
     uow,
     repositorio: new RepositorioAuthMemoria(banco),
     acessos,
+    parametros,
     hasher: hasherTeste,
     totp: totpTeste,
     cifra: cifraTeste,
@@ -838,7 +840,7 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
     dados,
     notificacoes: new RepositorioNotificacoesMemoria(dados),
     lgpd: new RepositorioLgpdMemoria(dados),
-    parametros: new RepositorioParametrosMemoria(),
+    parametros,
     fila: new FilaMemoria(),
     armazenamento: new ArmazenamentoMemoria(),
     antivirus,

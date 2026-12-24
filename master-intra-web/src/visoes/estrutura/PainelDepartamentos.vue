@@ -183,4 +183,14 @@ onMounted(carregarTodos);
       <BotaoBase variante="secundario" @click="aberto = false">{{ t.comum.cancelar }}</BotaoBase>
       <BotaoBase :carregando="salvando" @click="salvar">{{ t.comum.salvar }}</BotaoBase>
     </template>
-  <
+  </ModalBase>
+
+  <ConfirmacaoExclusao
+    :aberto="c.excluindo.value !== null"
+    :titulo="c.excluindo.value ? tc.excluirTitulo(c.excluindo.value.nome) : ''"
+    :texto="tc.excluirTexto"
+    :carregando="c.processando.value"
+    @fechar="c.excluindo.value = null"
+    @confirmar="c.confirmarExclusao"
+  />
+</template>

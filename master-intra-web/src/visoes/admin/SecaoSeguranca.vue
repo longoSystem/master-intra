@@ -105,7 +105,12 @@ onMounted(carregar);
         />
       </template>
     </div>
-    <CaixaSelecao v-model="mfa" :rotulo="ts.campos.mfa_obrigatorio_administradores" />
+    <CaixaSelecao
+      v-model="mfa"
+      :rotulo="ts.campos.mfa_obrigatorio_administradores"
+      :descricao="ts.ajudas.mfa_obrigatorio_administradores"
+      desabilitado
+    />
     <div class="flex justify-end"><BotaoBase tipo="submit" :carregando="salvando">{{ t.comum.salvar }}</BotaoBase></div>
   </form>
 </template>

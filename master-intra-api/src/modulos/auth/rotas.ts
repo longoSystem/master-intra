@@ -32,6 +32,8 @@ const COOKIE_OIDC = 'mi_oidc';
 const CAMINHO_COOKIE = '/api/v1/auth';
 /** Limite próprio das rotas de autenticação (além do global de 300/min). */
 const LIMITE_AUTH = { rateLimit: { max: 10, timeWindow: '1 minute' } };
+/** Renovação: ocorre a cada recarga da página e o IP costuma ser o do escritório; o token opaco não é adivinhável. */
+const LIMITE_REFRESH = { rateLimit: { max: 120, timeWindow: '1 minute' } };
 
 export interface DependenciasRotasAuth {
   servico: ServicoAuth;
@@ -90,7 +92,7 @@ export function criarRotasAuth(deps: DependenciasRotasAuth): FastifyPluginAsyncZ
       },
     );
 
-    app.post('/refresh', { config: LIMITE_AUTH, schema: { tags, response: { 200: tokenAcessoSchema } } }, async (req, res) => {
+    app.post('/refresh', { config: LIMITE_REFRESH, schema: { tags, response: { 200: tokenAcessoSchema } } }, async (req, res) => {
       try {
         const sessao = await servico.renovar(req.cookies[COOKIE_REFRESH], clienteDa(req, pepper));
         gravarRefresh(res, sessao);

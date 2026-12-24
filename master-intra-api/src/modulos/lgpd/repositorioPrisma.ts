@@ -15,7 +15,7 @@ import {
 } from '@master-intra/contratos';
 import { executarComoUsuario, obterClienteTransacao } from '../../compartilhado/bancoDados/unidadeTrabalhoPrisma.js';
 import type { ContextoTransacao } from '../../compartilhado/ports/index.js';
-import { dataIso, deslocamento, type PaginaRegistros } from '../../compartilhado/utilitarios/listagem.js';
+import { deslocamento, type PaginaRegistros } from '../../compartilhado/utilitarios/listagem.js';
 import type {
   AlteracaoIncidente,
   AlteracaoSolicitacao,
@@ -69,8 +69,8 @@ function incidente(l: LinhaIncidente): IncidenteLgpdDto {
     gravidade: l.gravidade,
     status: l.status,
     detectado_em: l.detectado_em.toISOString(),
-    comunicado_anpd_em: dataIso(l.comunicado_anpd_em),
-    encerrado_em: dataIso(l.encerrado_em),
+    comunicado_anpd_em: l.comunicado_anpd_em?.toISOString() ?? null,
+    encerrado_em: l.encerrado_em?.toISOString() ?? null,
     registrado_por_id: l.registrado_por_id,
     criado_em: l.criado_em.toISOString(),
   };
@@ -218,7 +218,7 @@ export class RepositorioLgpdPrisma implements RepositorioLgpd {
         concedido: c !== undefined && c.revogado_em === null,
         versao_texto: c?.versao_texto ?? null,
         concedido_em: c ? c.concedido_em.toISOString() : null,
-        revogado_em: c ? dataIso(c.revogado_em) : null,
+        revogado_em: c?.revogado_em?.toISOString() ?? null,
       };
     });
   }

@@ -114,9 +114,10 @@ export const useAuthStore = defineStore('auth', () => {
     termosPendentes.value = false;
   }
 
-  /** Botões e menus aparecem conforme as permissões de GET /auth/eu. */
+  /** Botões e menus aparecem conforme as permissões de GET /auth/eu; GERENCIAR e ADMIN_MODULO cobrem o módulo todo, como na API. */
   function pode(modulo: ModuloCodigo, acao?: AcaoPermissao): boolean {
-    return permissoes.value.some((p) => p.modulo === modulo && (acao === undefined || p.acao === acao));
+    const administraModulo = (eu.value?.perfis ?? []).some((p) => p.codigo === 'ADMIN_MODULO' && p.modulo === modulo);
+    return administraModulo || permissoes.value.some((p) => p.modulo === modulo && (acao === undefined || p.acao === acao || p.acao === 'GERENCIAR'));
   }
 
   return {

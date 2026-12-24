@@ -81,6 +81,7 @@ export class RepositorioAuthPrisma implements RepositorioAuth {
       usuarioId: c.usuario_id,
       senhaHash: c.senha_hash,
       exigeTrocaSenha: c.exige_troca_senha,
+      senhaAlteradaEm: c.senha_alterada_em,
       mfaSegredoCifrado: c.mfa_segredo_cifrado ? Buffer.from(c.mfa_segredo_cifrado).toString('utf8') : null,
       mfaAtivo: c.mfa_ativo,
       tentativasFalhas: c.tentativas_falhas,

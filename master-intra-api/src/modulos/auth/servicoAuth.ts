@@ -1,8 +1,11 @@
 import { randomUUID, randomBytes } from 'node:crypto';
 import {
+  ChaveParametro,
+  configuracaoSegurancaSchema,
   EtapaLogin,
   SituacaoUsuario,
   type AceitarTermosEntrada,
+  type ConfiguracaoSegurancaDto,
   type EsqueciSenhaEntrada,
   type EuResposta,
   type Id,
@@ -20,6 +23,7 @@ import {
 import { ehAdministrador, type MetadadosRequisicao, type UsuarioAutenticado } from '../../compartilhado/autorizacao/tipos.js';
 import { ErroConflito, ErroNaoAutenticado, ErroNaoEncontrado, ErroValidacao } from '../../compartilhado/erros/index.js';
 import type { AutenticadorRequisicao } from '../../compartilhado/http/guardas.js';
+import { lerParametro, type RepositorioParametros } from '../../compartilhado/parametros/index.js';
 import type {
   CifraCampos,
   ContextoTransacao,
@@ -43,6 +47,17 @@ const VALIDADE_DESAFIO_MFA_SEGUNDOS = 300;
 const INTERVALO_TOQUE_SESSAO_MS = 60_000;
 const ESCOPO_AUTH = ['credenciais_usuario', 'sessoes'] as const;
 
+/** Conta com senha local vence no prazo da empresa; senha inicial nunca trocada conta como vencida. */
+function senhaVencida(
+  credencial: Pick<CredencialAuth, 'senhaHash' | 'senhaAlteradaEm'>,
+  seguranca: ConfiguracaoSegurancaDto | null,
+  agora: Date,
+): boolean {
+  const dias = seguranca?.senha_expira_dias ?? null;
+  if (dias === null || credencial.senhaHash === null) return false;
+  return credencial.senhaAlteradaEm === null || agora.getTime() - credencial.senhaAlteradaEm.getTime() > dias * 86_400_000;
+}
+
 export interface ConfiguracaoAuth {
   segredoAcesso: string;
   segredoRefresh: string;
@@ -62,6 +77,7 @@ export interface DependenciasServicoAuth {
   uow: UnidadeTrabalho;
   repositorio: RepositorioAuth;
   acessos: Pick<RepositorioAcessos, 'carregarAutorizacao'>;
+  parametros: RepositorioParametros;
   hasher: HasherSenha;
   totp: ServicoTotp;
   cifra: CifraCampos;
@@ -214,7 +230,7 @@ export class ServicoAuth implements AutenticadorRequisicao {
         const credencial = usuario ? await this.d.repositorio.buscarCredencial(ctx, usuario.id) : null;
         if (!usuario || !credencial || !usuarioAtivo(usuario)) return { ok: false };
         if (credencial.bloqueadoAte && credencial.bloqueadoAte > agora) return { ok: false };
-        const sessao = await this.iniciarSessao(ctx, usuario, { exigeTrocaSenha: false }, cliente, randomUUID(), agora);
+        const sessao = await this.iniciarSessao(ctx, usuario, { exigeTrocaSenha: false, senhaHash: null, senhaAlteradaEm: null }, cliente, randomUUID(), agora);
         await this.auditar(ctx, cliente, usuario.id, 'LOGIN_SUCESSO_OIDC');
         return { ok: true, valor: sessao };
       },
@@ -238,7 +254,8 @@ export class ServicoAuth implements AutenticadorRequisicao {
     cliente: ClienteRequisicao,
   ): Promise<{ ok: false; notificarBloqueio?: UsuarioAuth }> {
     const tentativas = credencial.tentativasFalhas + 1;
-    if (tentativas >= this.d.config.maxTentativas) {
+    const limite = (await this.seguranca(ctx))?.tentativas_bloqueio ?? this.d.config.maxTentativas;
+    if (tentativas >= limite) {
       await this.d.repositorio.atualizarCredencial(ctx, usuario.id, {
         tentativasFalhas: 0,
         bloqueadoAte: adicionarMinutos(agora, this.d.config.bloqueioMinutos),
@@ -273,13 +290,15 @@ export class ServicoAuth implements AutenticadorRequisicao {
   private async iniciarSessao(
     ctx: ContextoTransacao,
     usuario: UsuarioAuth,
-    credencial: Pick<CredencialAuth, 'exigeTrocaSenha'>,
+    credencial: Pick<CredencialAuth, 'exigeTrocaSenha' | 'senhaHash' | 'senhaAlteradaEm'>,
     cliente: ClienteRequisicao,
     familiaId: string,
     agora: Date,
   ): Promise<ResultadoSessao> {
     const autorizacao = await this.d.acessos.carregarAutorizacao(ctx, usuario.id);
-    const expiraEm = adicionarMinutos(agora, this.minutosOciosidade(ehAdministrador(autorizacao.perfis)));
+    const seguranca = await this.seguranca(ctx);
+    const expiraEm = adicionarMinutos(agora, this.minutosOciosidade(ehAdministrador(autorizacao.perfis), seguranca));
+    const exigeTroca = credencial.exigeTrocaSenha || senhaVencida(credencial, seguranca, agora);
     const refreshToken = gerarTokenOpaco(ctx.empresaId);
     const sessao = await this.d.repositorio.criarSessao(ctx, {
       usuarioId: usuario.id,
@@ -289,7 +308,11 @@ export class ServicoAuth implements AutenticadorRequisicao {
       ipHash: cliente.ipHash,
       expiraEm,
     });
-    await this.d.repositorio.atualizarCredencial(ctx, usuario.id, { ultimoLoginEm: agora });
+    await this.d.repositorio.atualizarCredencial(ctx, usuario.id, {
+      ultimoLoginEm: agora,
+      // Gravado na credencial para que o guard exija a troca em toda a API, não só na resposta do login.
+      ...(exigeTroca && { exigeTrocaSenha: true }),
+    });
     const validade = this.d.config.validadeAcessoSegundos;
     const accessToken = assinarJwt(
       { tipo: 'acesso', sub: usuario.id, empresa_id: ctx.empresaId, sid: sessao.id },
@@ -303,7 +326,7 @@ export class ServicoAuth implements AutenticadorRequisicao {
         access_token: accessToken,
         tipo_token: 'Bearer',
         expira_em: new Date(agora.getTime() + validade * 1000).toISOString(),
-        exige_troca_senha: credencial.exigeTrocaSenha || usuario.situacao === SituacaoUsuario.PRIMEIRO_ACESSO,
+        exige_troca_senha: exigeTroca || usuario.situacao === SituacaoUsuario.PRIMEIRO_ACESSO,
         termos_pendentes: termos.length > 0,
       },
       refreshToken,
@@ -311,8 +334,15 @@ export class ServicoAuth implements AutenticadorRequisicao {
     };
   }
 
-  private minutosOciosidade(administrador: boolean): number {
-    return administrador ? this.d.config.ociosidadeAdminMinutos : this.d.config.ociosidadePadraoMinutos;
+  /** Parâmetros do painel de segurança; `null` quando a empresa não configurou (valem os do ambiente). */
+  private seguranca(ctx: ContextoTransacao): Promise<ConfiguracaoSegurancaDto | null> {
+    return lerParametro(this.d.parametros, ctx, ChaveParametro.SEGURANCA, configuracaoSegurancaSchema.nullable(), null);
+  }
+
+  /** A empresa pode encurtar a sessão, nunca passar do teto do ambiente. */
+  private minutosOciosidade(administrador: boolean, seguranca: ConfiguracaoSegurancaDto | null): number {
+    const teto = administrador ? this.d.config.ociosidadeAdminMinutos : this.d.config.ociosidadePadraoMinutos;
+    return Math.min(teto, seguranca?.sessao_inatividade_minutos ?? teto);
   }
 
   // ---------------------------------------------------------------- refresh / logout / sessões
@@ -425,7 +455,7 @@ export class ServicoAuth implements AutenticadorRequisicao {
         if (!token || token.usadoEm || token.expiraEm <= agora || !usuario || !usuarioAtivo(usuario)) {
           throw new ErroValidacao(MENSAGEM_TOKEN_INVALIDO);
         }
-        validarPoliticaSenha(entrada.nova_senha, usuario);
+        validarPoliticaSenha(entrada.nova_senha, usuario, (await this.seguranca(ctx))?.senha_tamanho_minimo);
         await this.d.repositorio.atualizarCredencial(ctx, usuario.id, {
           senhaHash: await this.d.hasher.gerar(entrada.nova_senha),
           senhaAlteradaEm: agora,
@@ -454,7 +484,7 @@ export class ServicoAuth implements AutenticadorRequisicao {
       if (entrada.senha_atual === entrada.nova_senha) {
         throw new ErroValidacao('A nova senha deve ser diferente da atual.', { nova_senha: ['Escolha uma senha diferente da atual.'] });
       }
-      validarPoliticaSenha(entrada.nova_senha, usuario);
+      validarPoliticaSenha(entrada.nova_senha, usuario, (await this.seguranca(ctx))?.senha_tamanho_minimo);
       await this.d.repositorio.atualizarCredencial(ctx, ator.usuarioId, {
         senhaHash: await this.d.hasher.gerar(entrada.nova_senha),
         senhaAlteradaEm: agora,
@@ -594,7 +624,7 @@ export class ServicoAuth implements AutenticadorRequisicao {
         if (!usuario || !credencial || !usuarioAtivo(usuario)) return null;
         const autorizacao = await this.d.acessos.carregarAutorizacao(ctx, usuarioId);
         if (agora.getTime() - sessao.ultimoUsoEm.getTime() > INTERVALO_TOQUE_SESSAO_MS) {
-          const expiraEm = adicionarMinutos(agora, this.minutosOciosidade(ehAdministrador(autorizacao.perfis)));
+          const expiraEm = adicionarMinutos(agora, this.minutosOciosidade(ehAdministrador(autorizacao.perfis), await this.seguranca(ctx)));
           await this.d.repositorio.tocarSessao(ctx, sessaoId, agora, expiraEm);
         }
         const resultado: UsuarioAutenticado = {

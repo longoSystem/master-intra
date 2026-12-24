@@ -32,7 +32,7 @@ onBeforeUnmount(() => window.clearInterval(temporizador));
 </script>
 
 <template>
-  <div class="grid min-h-screen bg-canvas lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+  <div class="grid min-h-screen grid-cols-1 bg-canvas lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
     <section class="relative hidden overflow-hidden bg-primaria lg:flex lg:flex-col lg:justify-between" :aria-label="t.inicio.banners">
       <img
         v-if="atual && empresa.codigo"

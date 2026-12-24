@@ -21,7 +21,9 @@ async function carregarOpcoes(): Promise<void> {
     criterios.map(async (criterio) => {
       if (opcoes.value[criterio]) return;
       try {
-        opcoes.value = { ...opcoes.value, [criterio]: await listarOpcoesCriterio(criterio) };
+        // Espera antes de copiar: as cargas são simultâneas e não podem sobrescrever umas às outras.
+        const lista = await listarOpcoesCriterio(criterio);
+        opcoes.value = { ...opcoes.value, [criterio]: lista };
         erroOpcoes.value = { ...erroOpcoes.value, [criterio]: false };
       } catch {
         erroOpcoes.value = { ...erroOpcoes.value, [criterio]: true };

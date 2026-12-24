@@ -134,9 +134,30 @@ export class RepositorioEnquetesPrisma implements RepositorioEnquetes {
   async registrarVoto(ctx: ContextoTransacao, conteudoId: Id, usuarioId: Id, opcaoIds: readonly Id[], anonima: boolean, quando: Date): Promise<void> {
     const enqueteId = await this.enqueteId(ctx, conteudoId);
     if (enqueteId === null) return;
+    // Anônima: serializa os votos da enquete para o embaralhamento abaixo enxergar todos os anteriores.
+    if (anonima) await tx(ctx).$queryRaw`SELECT id FROM enquetes WHERE id = ${enqueteId} FOR NO KEY UPDATE`;
     // Participação (quem votou) e votos (o quê) em tabelas separadas; anônima não grava usuario_id no voto.
     await tx(ctx).enqueteParticipacao.create({ data: { empresa_id: ctx.empresaId, enquete_id: enqueteId, usuario_id: usuarioId, participou_em: quando } });
     await tx(ctx).enqueteVoto.createMany({ data: opcaoIds.map((opcao_id) => ({ empresa_id: ctx.empresaId, opcao_id, usuario_id: anonima ? null : usuarioId })) });
+    if (anonima) await this.embaralharVotos(ctx, enqueteId);
+  }
+
+  /**
+   * CA-05: participação e voto nascem na mesma transação e teriam o mesmo `xmin` (e a mesma ordem
+   * física), o que ligaria pessoa e voto numa consulta direta ao banco. Redistribuir as opções ao
+   * acaso entre todos os votos da enquete iguala o `xmin` e preserva a contagem por opção.
+   */
+  private async embaralharVotos(ctx: ContextoTransacao, enqueteId: Id): Promise<void> {
+    await tx(ctx).$executeRaw`
+      WITH votos AS (
+        SELECT v.id, v.opcao_id FROM enquete_votos v
+        JOIN enquete_opcoes o ON o.empresa_id = v.empresa_id AND o.id = v.opcao_id
+        WHERE o.enquete_id = ${enqueteId}
+      ),
+      destinos AS (SELECT id, row_number() OVER (ORDER BY id) AS n FROM votos),
+      opcoes AS (SELECT opcao_id, row_number() OVER (ORDER BY gen_random_uuid()) AS n FROM votos)
+      UPDATE enquete_votos v SET opcao_id = opcoes.opcao_id
+      FROM destinos JOIN opcoes USING (n) WHERE v.id = destinos.id`;
   }
 
   async contagemPorOpcao(ctx: ContextoTransacao, conteudoId: Id): Promise<Map<Id, number>> {

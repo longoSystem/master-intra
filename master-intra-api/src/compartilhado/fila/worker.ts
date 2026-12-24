@@ -97,14 +97,14 @@ export class WorkerFila {
     try {
       empresas = await repositorio.listarEmpresasAtivas();
     } catch (erro) {
-      logger.error({ erro: String(erro) }, 'worker: falha ao listar empresas');
+      logger.error({ err: erro }, 'worker: falha ao listar empresas');
       return;
     }
     for (const empresaId of empresas) {
       try {
         await uow.executar(empresaId, (ctx) => this.processarEmpresa(ctx));
       } catch (erro) {
-        logger.error({ empresaId, erro: String(erro) }, 'worker: falha no ciclo da empresa');
+        logger.error({ empresaId, err: erro }, 'worker: falha no ciclo da empresa');
       }
     }
   }
@@ -138,7 +138,7 @@ export class WorkerFila {
         await repositorio.isolar(contexto, () => agendamento.executar(contexto, agora));
         this.ultimaExecucao.set(chave, agora.getTime());
       } catch (erro) {
-        logger.error({ agendamento: agendamento.nome, erro: String(erro) }, 'worker: falha no agendamento');
+        logger.error({ agendamento: agendamento.nome, err: erro }, 'worker: falha no agendamento');
       }
     }
   }

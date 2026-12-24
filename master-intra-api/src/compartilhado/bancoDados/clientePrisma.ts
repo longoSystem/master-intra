@@ -8,6 +8,9 @@ import { PrismaClient } from '@prisma/client';
 export function criarClientePrisma(url: string): PrismaClient {
   return new PrismaClient({
     datasourceUrl: url,
-    log: ['warn', 'error'],
+    // RNF-OBS-01: erros vão ao logger estruturado via exceção; o log nativo e o formato completo
+    // imprimiriam no stdout os argumentos da consulta (nome, e-mail…) sem redação.
+    log: ['warn'],
+    errorFormat: 'minimal',
   });
 }

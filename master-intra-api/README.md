@@ -45,7 +45,9 @@ As migrations são aplicadas em ordem:
 3. `20261223000200_multiempresa_rls`: SQL complementar com sequências `seq_`, funções `fn_`, CHECKs `ck_`, índices parciais, gatilhos `trg_`, `tsvector`, RLS e políticas `pol_`, além dos GRANTs ao papel de runtime.
 4. `20261223000300_estrutura_wave03`: responsabilidades/requisitos de cargos, `departamentos.responsavel_id` e o histórico `usuario_movimentacoes` (vigência), com `seq_usuario_movimentacoes_id`, `ck_usuario_movimentacoes_vigencia`, `trg_usuario_movimentacoes_empresa_imutavel`, RLS ENABLE+FORCE e `pol_usuario_movimentacoes_isolamento_empresa`.
 5. `20261223000400_servicos_comuns_wave04`: colunas de agrupamento em `notificacoes` (`texto`, `chave_agrupamento`, `quantidade`, `atualizado_em`, `ck_notificacoes_quantidade`, índice parcial `uq_notificacoes_agrupamento_pendente`), `canal_notificacao.RESUMO_DIARIO`, `modulos_configuracao.grupo`, `bases_legais.modulo` e a tabela `parametros_empresa` (`seq_parametros_empresa_id`, `ck_parametros_empresa_valor_objeto`, `trg_parametros_empresa_empresa_imutavel`, RLS ENABLE+FORCE e `pol_parametros_empresa_isolamento_empresa`).
-6. `20261223000600_perfil_social_wave06`: JSONB `dados_pessoais`/`contato` em `perfil_dados_pessoais`; moderação, edição, fixação, alvo e cartões automáticos em `publicacoes_sociais` (`uq_publicacoes_sociais_empresa_id_chave_automatica`); tabela `denuncias_publicacao` (`seq_denuncias_publicacao_id`, `trg_denuncias_publicacao_empresa_imutavel`, RLS ENABLE+FORCE e `pol_denuncias_publicacao_isolamento_empresa`).
+6. `20261223000500_comunicacao_wave05`: agendamento, seleção de destinatários, respostas rápidas, lembretes e cancelamento de comunicados; aprovação e versões de notícias; `noticia_avaliacoes` e `empresa_institucional`.
+7. `20261223000600_perfil_social_wave06`: JSONB `dados_pessoais`/`contato` em `perfil_dados_pessoais`; moderação, edição, fixação, alvo e cartões automáticos em `publicacoes_sociais` (`uq_publicacoes_sociais_empresa_id_chave_automatica`); tabela `denuncias_publicacao` (`seq_denuncias_publicacao_id`, `trg_denuncias_publicacao_empresa_imutavel`, RLS ENABLE+FORCE e `pol_denuncias_publicacao_isolamento_empresa`).
+8. `20261223000700_enquetes_contatos_softwares_wave07`: `enquete_perguntas` (quiz), dados complementares de `contatos_externos`, critérios de visibilidade e saúde do link em `softwares`.
 
 **Para alterar o schema:**
 
@@ -91,6 +93,8 @@ npm run seed:test --prefix master-intra-api           # somente local
 
   Também cria ~30 usuários `@a.teste.invalid` / `@b.teste.invalid`, cobrindo todos os perfis, DPO, externo, inativo e troca de senha obrigatória, além de uma ficha médica com concessões válida, revogada e expirada.
 
+  Por fim, cria pela própria API os cenários CA-01, CA-04, CA-05 e CA-08 (`prisma/cenariosTeste.ts`), por isso exige o `.env` completo. Veja `automacao_wave/01_mvp_inicial/MASSA_TESTES_RESUMO.md`.
+
 ## 5. Teste de isolamento RLS
 
 Rode com o papel de **runtime**. O script recusa superusuário e BYPASSRLS, e termina em ROLLBACK:
@@ -116,4 +120,6 @@ Todas as rotas ficam sob `/api/v1`. O contexto RLS (empresa e usuário) vem **so
 - **Inativação:** revoga as sessões na mesma transação (o access token é revalidado a cada requisição). As concessões de ficha médica caem pelo gatilho do banco.
 - **Importação CSV:** inativar mais de 10% dos usuários ativos exige que **outro** administrador reenvie o mesmo arquivo com `aprovacao_id`.
 - **OIDC (opcional):** só é registrado com `OIDC_ENABLED=true` e as variáveis `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` e `OIDC_REDIRECT_URI`. Rotas: `GET /auth/oidc/iniciar?empresa=<slug>` e `GET /auth/oidc/retorno`. O usuário precisa existir e estar ativo na empresa.
+- **Parâmetros de segurança da empresa** (`PUT /admin/seguranca`): valem a partir do próximo login. A inatividade só pode encurtar o limite do ambiente e o tamanho da senha nunca fica abaixo de 12. Com validade ligada, senha inicial nunca trocada conta como vencida.
+- **Testes de integração:** `src/modulos/integracaoBanco.test.ts` usa `DATABASE_URL_TEST` (ver "Testes de integração" no README da raiz).
 - **Testes:** `npm test` roda Vitest com fakes em memória (`src/__testes__/memoria.ts`, isolamento por empresa) e `app.inject`. `npx tsc -p tsconfig.test.json` faz a checagem de tipos dos testes.

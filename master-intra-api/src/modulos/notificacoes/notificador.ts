@@ -65,7 +65,7 @@ export class NotificadorMulticanal implements Notificador {
     const destinatarios = [...new Set(evento.destinatarios)].filter((id) => id !== evento.autorId);
     if (destinatarios.length === 0) return { destinatarios: 0, emailsEnfileirados: 0 };
 
-    const obrigatorio = (await modulosObrigatorios(this.parametros, ctx)).includes(evento.modulo);
+    const obrigatorio = evento.obrigatorio === true || (await modulosObrigatorios(this.parametros, ctx)).includes(evento.modulo);
     const prefs = await this.repo.listarPreferencias(ctx, destinatarios, evento.modulo);
     const ativo = (u: Id, c: CanalNotificacao) => canalAtivo(prefs, u, evento.modulo, c, obrigatorio);
 

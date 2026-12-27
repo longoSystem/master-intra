@@ -25,7 +25,7 @@
 - **Compatibilidade PowerShell:** Nunca encadeie comandos usando `&&` (use `;` ou comandos separados).
 - **Diffs Cirúrgicos:** Proibida reescrita completa de arquivos existentes; edite apenas blocos mínimos e agrupe todas as edições antes de validar.
 - **Validação Única e Silenciosa:** Execute `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/validate.py` (saída completa gravada em `.alethe/last-run.log`; em caso de falha exibe apenas as **últimas 30 linhas**).
-- **Padrões Fullstack (Backend + Frontend):** TypeScript strict (proibido `any`), rotas sem extensão, validação explícita nos schemas do Fastify no Fastify com retorno de dados limpos sem máscaras; Vue 3 (`<script setup lang="ts">`), Composition API, Tailwind CSS, máscaras visuais exclusivas no frontend e regras de UI/UX da skill `gemini-frontend-design` em telas e componentes.
+- **Padrões Fullstack (Backend + Frontend):** TypeScript strict (proibido `any`), rotas sem extensão, validação explícita com Zod na validação de DTOs no Fastify com retorno de dados limpos sem máscaras; Vue 3 (`<script setup lang="ts">`), Composition API, Tailwind CSS, máscaras visuais exclusivas no frontend e regras de UI/UX da skill `gemini-frontend-design` em telas e componentes.
 
 <!-- AUTO-CONTEXT-ENGINEERING-TRIGGER -->
 ## 5. Gatilho Automático de Engenharia de Contexto (Prompt Natural no `agy`)

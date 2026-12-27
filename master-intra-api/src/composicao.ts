@@ -1,5 +1,25 @@
 import type { Ambiente } from './config/ambiente.js';
 import { comporServicosComunicacao, registrarTarefasComunicacao, type ServicosComunicacao } from './composicaoComunicacao.js';
+import { comporServicosFase2Conhecimento, registrarTarefasFase2Conhecimento, type ServicosFase2Conhecimento } from './composicaoFase2Conhecimento.js';
+import { comporServicosFase2Operacional, registrarTarefasFase2Operacional, type ServicosFase2Operacional } from './composicaoFase2Operacional.js';
+import { comporServicosFase2Pessoas, registrarTarefasFase2Pessoas, type ServicosFase2Pessoas } from './composicaoFase2Pessoas.js';
+import { DiretorioPessoasPrisma } from './compartilhado/pessoas/diretorioPrisma.js';
+import type { PublicadorLinhaDoTempo } from './modulos/aniversariantes/ports.js';
+import { RepositorioCampanhasPrisma } from './modulos/campanhas/repositorioPrisma.js';
+import { RepositorioDocumentosPrisma } from './modulos/documentos/repositorioPrisma.js';
+import { RepositorioIndicadoresPrisma } from './modulos/indicadores/repositorioPrisma.js';
+import {
+  RepositorioAvatarPrisma,
+  RepositorioChamadasPrisma,
+  RepositorioCredenciaisPrisma,
+  RepositorioWebhooksPrisma,
+} from './modulos/integracoes/repositorioPrisma.js';
+import { TransporteWebhookHttps } from './modulos/integracoes/transporteWebhook.js';
+import { RepositorioArquivosPrisma } from './modulos/arquivos/repositorioPrisma.js';
+import { RepositorioReservasPrisma } from './modulos/reservas/repositorioPrisma.js';
+import { RepositorioTarefasPrisma } from './modulos/tarefas/repositorioPrisma.js';
+import { comporServicosFase2Requisicoes, registrarTarefasFase2Requisicoes, type ServicosFase2Requisicoes } from './composicaoFase2Requisicoes.js';
+import { comporServicosFase2Conteudo, registrarTarefasFase2Conteudo, type ServicosFase2Conteudo } from './composicaoFase2Conteudo.js';
 import { comporServicosWave06, registrarTarefasWave06, type ServicosWave06 } from './composicaoWave06.js';
 import { comporServicosWave07, registrarTarefasWave07, type ServicosWave07 } from './composicaoWave07.js';
 import { RepositorioAgendaPrisma, RepositorioDiretorioPrisma } from './modulos/contatos/repositorioPrisma.js';
@@ -7,6 +27,7 @@ import { RepositorioEnquetesPrisma } from './modulos/enquetes/repositorioPrisma.
 import { RepositorioSoftwaresPrisma } from './modulos/softwares/repositorioPrisma.js';
 import { comporServicosComuns, comporWorker, type PortsServicosComuns, type ServicosComuns } from './composicaoServicosComuns.js';
 import { AntivirusClamav, AntivirusNulo } from './compartilhado/arquivos/antivirus.js';
+import { ProcessadorImagemSharp } from './compartilhado/arquivos/processadorImagem.js';
 import { ArmazenamentoLocalPrivado } from './compartilhado/arquivos/armazenamentoLocal.js';
 import { FilaTarefasPrisma } from './compartilhado/fila/filaPrisma.js';
 import type { LoggerWorker } from './compartilhado/fila/worker.js';
@@ -15,6 +36,7 @@ import { FontePerfilVisibilidadePrisma } from './compartilhado/visibilidade/font
 import { RepositorioAdminPrisma } from './modulos/admin/repositorioPrisma.js';
 import { RepositorioAvisosPrisma } from './modulos/avisos/repositorioPrisma.js';
 import { RepositorioBannersPrisma } from './modulos/banners/repositorioPrisma.js';
+import { RepositorioCapacitacaoPrisma } from './modulos/capacitacao/repositorioPrisma.js';
 import { RepositorioConteudosPrisma } from './modulos/comum/conteudosPrisma.js';
 import { RepositorioComumPrisma } from './modulos/comum/repositorioPrisma.js';
 import { RepositorioComunicadosPrisma } from './modulos/comunicados/repositorioPrisma.js';
@@ -53,8 +75,17 @@ import {
 import { ServicoUsuarios } from './modulos/usuarios/servico.js';
 import { ServicoTransferenciaAtividades } from './modulos/usuarios/transferirAtividades.js';
 import { RepositorioAniversariantesPrisma } from './modulos/aniversariantes/repositorioPrisma.js';
+import { RepositorioConhecimentoPrisma } from './modulos/conhecimento/repositorioPrisma.js';
 import { RepositorioFichaMedicaPrisma, RepositorioPerfilPrisma } from './modulos/perfil/repositorioPrisma.js';
+import { RepositorioFluxosPrisma } from './modulos/requisicoes/fluxos/repositorioPrisma.js';
+import { RepositorioRequisicoesPrisma } from './modulos/requisicoes/repositorioPrisma.js';
 import { RepositorioSocialPrisma } from './modulos/social/repositorioPrisma.js';
+import { ContadorConvitesAgenda } from './modulos/agenda/integracoes.js';
+import { RepositorioCompromissosPrisma } from './modulos/agenda/repositorioPrisma.js';
+import { RepositorioFotosAlbumPrisma, RepositorioFotosEventoPrisma } from './modulos/comum/repositorioFotosPrisma.js';
+import { RepositorioEventosPrisma, RepositorioSorteiosPrisma } from './modulos/eventos/repositorioPrisma.js';
+import { RepositorioGaleriasPrisma, RepositorioRemocaoPrisma } from './modulos/galerias/repositorioPrisma.js';
+import { RepositorioIdeiasPrisma } from './modulos/ideias/repositorioPrisma.js';
 
 /** Serviços já compostos que os módulos HTTP recebem (DI explícita; testes injetam fakes). */
 export interface ServicosAplicacao {
@@ -73,6 +104,15 @@ export interface ServicosAplicacao {
   wave06: ServicosWave06;
   /** Wave 07: enquetes/quiz, contatos e softwares. */
   wave07: ServicosWave07;
+  /** Fase 2: eventos/sorteios, galerias, agenda e ideias. */
+  fase2Conteudo: ServicosFase2Conteudo;
+  /** Fase 2: base de conhecimento e capacitação. */
+  fase2Conhecimento: ServicosFase2Conhecimento;
+  fase2Requisicoes: ServicosFase2Requisicoes;
+  /** Fase 2: reservas, tarefas e arquivos. */
+  fase2Operacional: ServicosFase2Operacional;
+  /** Fase 2: documentos, campanhas, indicadores e integrações. */
+  fase2Pessoas: ServicosFase2Pessoas;
   /** Worker da fila (opcional; desligado por WORKER_ENABLED=false e ausente nos testes). */
   worker?: { iniciar(): void; parar(): Promise<void> };
   encerrar?: () => Promise<void>;
@@ -128,6 +168,7 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
   const repoUsuarios = new RepositorioUsuariosPrisma();
 
   const fila = new FilaTarefasPrisma(prisma);
+  const repoCompromissos = new RepositorioCompromissosPrisma();
   const portsComuns: PortsServicosComuns = {
     uow,
     auditoria,
@@ -148,6 +189,7 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
     isolador: fila,
     perfis: new FontePerfilVisibilidadePrisma(relogioSistema),
     parametros,
+    convitesAgenda: new ContadorConvitesAgenda(repoCompromissos),
     repos: {
       comum: new RepositorioComumPrisma(),
       notificacoes: new RepositorioNotificacoesPrisma(),
@@ -193,6 +235,143 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
       softwares: new RepositorioSoftwaresPrisma(),
     },
   });
+  const repoSocial = new RepositorioSocialPrisma();
+  const fase2Operacional = comporServicosFase2Operacional({
+    uow,
+    auditoria,
+    relogio: relogioSistema,
+    verificador,
+    perfis: portsComuns.perfis,
+    notificador: comuns.notificador,
+    armazenamento: portsComuns.armazenamento,
+    fila,
+    feriados: repoCompromissos,
+    envioAnexos: comuns.anexos,
+    pepper,
+    repos: {
+      comum: portsComuns.repos.comum,
+      conteudos: new RepositorioConteudosPrisma(),
+      reservas: new RepositorioReservasPrisma(),
+      tarefas: new RepositorioTarefasPrisma(),
+      arquivos: new RepositorioArquivosPrisma(),
+    },
+  });
+  const fase2Conteudo = comporServicosFase2Conteudo({
+    tarefas: fase2Operacional.tarefas,
+    uow,
+    auditoria,
+    relogio: relogioSistema,
+    verificador,
+    perfis: portsComuns.perfis,
+    notificador: comuns.notificador,
+    armazenamento: portsComuns.armazenamento,
+    fila,
+    imagens: new ProcessadorImagemSharp(),
+    pepper,
+    repos: {
+      comum: portsComuns.repos.comum,
+      conteudos: new RepositorioConteudosPrisma(),
+      lgpd: portsComuns.repos.lgpd,
+      social: repoSocial,
+      eventos: new RepositorioEventosPrisma(),
+      sorteios: new RepositorioSorteiosPrisma(),
+      fotosEvento: new RepositorioFotosEventoPrisma(),
+      galerias: new RepositorioGaleriasPrisma(),
+      fotosAlbum: new RepositorioFotosAlbumPrisma(),
+      remocao: new RepositorioRemocaoPrisma(),
+      compromissos: repoCompromissos,
+      ideias: new RepositorioIdeiasPrisma(),
+    },
+  });
+  const repoPerfil = new RepositorioPerfilPrisma();
+  const repoConhecimento = new RepositorioConhecimentoPrisma();
+  const repoCapacitacao = new RepositorioCapacitacaoPrisma();
+  const fase2Conhecimento = comporServicosFase2Conhecimento({
+    uow,
+    auditoria,
+    relogio: relogioSistema,
+    verificador,
+    perfis: portsComuns.perfis,
+    notificador: comuns.notificador,
+    armazenamento: portsComuns.armazenamento,
+    parametros: portsComuns.parametros,
+    imagens: new ProcessadorImagemSharp(),
+    repos: {
+      comum: portsComuns.repos.comum,
+      conteudos: new RepositorioConteudosPrisma(),
+      areas: repoConhecimento,
+      conhecimento: repoConhecimento,
+      cursos: repoCapacitacao,
+      matriculas: repoCapacitacao,
+      trilhas: repoCapacitacao,
+      curriculo: repoPerfil,
+    },
+  });
+  const estrutura = new ServicoEstrutura(uow, new RepositorioEstruturaPrisma(), auditoria, relogioSistema);
+  const usuarios = new ServicoUsuarios({
+    uow,
+    repo: repoUsuarios,
+    acessos: repoAcessos,
+    perfis,
+    verificador,
+    cifra,
+    auditoria,
+    relogio: relogioSistema,
+    pepper,
+  });
+  let socialRef: Pick<PublicadorLinhaDoTempo, 'publicarAutomatica'> | undefined;
+  const fase2Pessoas = comporServicosFase2Pessoas({
+    uow,
+    auditoria,
+    relogio: relogioSistema,
+    verificador,
+    notificador: comuns.notificador,
+    armazenamento: portsComuns.armazenamento,
+    cifra,
+    fila,
+    imagens: new ProcessadorImagemSharp(),
+    pessoas: new DiretorioPessoasPrisma(),
+    linhaDoTempo: {
+      publicarAutomatica: (ctx, entrada) => {
+        if (!socialRef) throw new Error('ServicoSocial não inicializado.');
+        return socialRef.publicarAutomatica(ctx, entrada);
+      },
+    },
+    usuarios,
+    estrutura,
+    transporteWebhook: new TransporteWebhookHttps(ambiente.SOFTWARE_HOSTS_INTERNOS),
+    email,
+    pepper,
+    repos: {
+      comum: portsComuns.repos.comum,
+      conteudos: new RepositorioConteudosPrisma(),
+      documentos: new RepositorioDocumentosPrisma(),
+      campanhas: new RepositorioCampanhasPrisma(),
+      indicadores: new RepositorioIndicadoresPrisma(),
+      credenciais: new RepositorioCredenciaisPrisma(),
+      chamadas: new RepositorioChamadasPrisma(),
+      avatares: new RepositorioAvatarPrisma(),
+      webhooks: new RepositorioWebhooksPrisma(),
+    },
+  });
+  const fase2Requisicoes = comporServicosFase2Requisicoes({
+    uow,
+    auditoria,
+    relogio: relogioSistema,
+    verificador,
+    perfis: portsComuns.perfis,
+    notificador: comuns.notificador,
+    armazenamento: portsComuns.armazenamento,
+    cifra,
+    feriados: repoCompromissos,
+    eventos: fase2Pessoas.integracoes.eventosRequisicao,
+    repos: {
+      comum: portsComuns.repos.comum,
+      conteudos: new RepositorioConteudosPrisma(),
+      fluxos: new RepositorioFluxosPrisma(),
+      requisicoes: new RepositorioRequisicoesPrisma(),
+    },
+  });
   const wave06 = comporServicosWave06({
     uow,
     auditoria,
@@ -207,13 +386,21 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
     comunicacao,
     enquetes: wave07.criadorEnquetes,
     contatos: wave07.fonteContatos,
+    provedores: [
+      ...fase2Conteudo.provedores,
+      ...fase2Conhecimento.provedores,
+      ...fase2Requisicoes.provedores,
+      ...fase2Operacional.provedores,
+      ...fase2Pessoas.provedores,
+    ],
     repos: {
-      perfil: new RepositorioPerfilPrisma(),
+      perfil: repoPerfil,
       fichaMedica: new RepositorioFichaMedicaPrisma(),
-      social: new RepositorioSocialPrisma(),
+      social: repoSocial,
       aniversariantes: new RepositorioAniversariantesPrisma(),
     },
   });
+  socialRef = wave06.social;
   const worker = ambiente.WORKER_ENABLED
     ? registrarTarefasWave07(
         registrarTarefasWave06(
@@ -231,22 +418,17 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
         wave07,
       )
     : undefined;
+  if (worker) registrarTarefasFase2Conteudo(worker, fase2Conteudo, { armazenamento: portsComuns.armazenamento, notificador: comuns.notificador });
+  if (worker) registrarTarefasFase2Conhecimento(worker, fase2Conhecimento, { notificador: comuns.notificador });
+  if (worker) registrarTarefasFase2Requisicoes(worker, fase2Requisicoes, { notificador: comuns.notificador });
+  if (worker) registrarTarefasFase2Operacional(worker, fase2Operacional, { notificador: comuns.notificador });
+  if (worker) registrarTarefasFase2Pessoas(worker, fase2Pessoas, { notificador: comuns.notificador });
 
   return {
     auth,
     perfis,
-    estrutura: new ServicoEstrutura(uow, new RepositorioEstruturaPrisma(), auditoria, relogioSistema),
-    usuarios: new ServicoUsuarios({
-      uow,
-      repo: repoUsuarios,
-      acessos: repoAcessos,
-      perfis,
-      verificador,
-      cifra,
-      auditoria,
-      relogio: relogioSistema,
-      pepper,
-    }),
+    estrutura,
+    usuarios,
     transferencia: new ServicoTransferenciaAtividades(uow, repoUsuarios, [transferidorSubordinados, transferidorResponsavelDepartamento], auditoria),
     guardas: criarGuardas(auth, verificador),
     pepper,
@@ -270,6 +452,11 @@ export function comporServicosPrisma(ambiente: Ambiente, logger: LoggerWorker): 
     comunicacao,
     wave06,
     wave07,
+    fase2Conteudo,
+    fase2Conhecimento,
+    fase2Requisicoes,
+    fase2Operacional,
+    fase2Pessoas,
     ...(worker ? { worker } : {}),
     encerrar: () => prisma.$disconnect(),
   };

@@ -145,6 +145,9 @@ export const ROTULO_MODULO: Readonly<Partial<Record<ModuloCodigo, string>>> = {
   COM: 'Comunicados',
   CTT: 'Contatos',
   ENQ: 'Enquetes',
+  EVE: 'Eventos e sorteios',
+  GAL: 'Galerias',
+  IDE: 'Caixa de ideias',
   INS: 'Institucional',
   NTC: 'Notícias',
   CAN: 'Banners',
@@ -157,6 +160,15 @@ export const ROTULO_MODULO: Readonly<Partial<Record<ModuloCodigo, string>>> = {
   NOT: 'Notificações',
   ADM: 'Administração',
   LGP: 'Privacidade',
+  CAP: 'Capacitação',
+  REQ: 'Requisições',
+  RES: 'Reserva de recursos',
+  TAR: 'Tarefas',
+  ARQ: 'Arquivos',
+  DOC: 'Documentos',
+  CPA: 'Campanhas automáticas',
+  IND: 'Indicadores',
+  API: 'Integrações',
 };
 
 /** Link interno (começa com "/") é navegado pelo roteador; demais abrem em nova aba. */

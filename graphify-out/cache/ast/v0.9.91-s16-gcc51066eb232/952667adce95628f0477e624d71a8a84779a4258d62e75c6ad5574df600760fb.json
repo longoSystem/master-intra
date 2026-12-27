@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_master_intra_api_prisma_migrations_20261224000100_tipos_conteudo_fase2_migration_sql", "label": "migration.sql", "file_type": "code", "source_file": "master-intra-api/prisma/migrations/20261224000100_tipos_conteudo_fase2/migration.sql", "source_location": null}], "edges": []}

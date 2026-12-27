@@ -1,14 +1,14 @@
 {
   "setup_alethe_economy.py": {
-    "mtime": 1797998608.8307278,
-    "seen": 1797998992.6410742,
-    "ast_hash": "2b13508f92583e8d66d11f78f1d752cf",
+    "mtime": 1798337156.6737611,
+    "seen": 1798337283.5430174,
+    "ast_hash": "0004201365d6b07f8a1dc1dbe806eb6d",
     "semantic_hash": ""
   },
   "setup_alethe_economy_claude.py": {
-    "mtime": 1797998607.6734915,
-    "seen": 1797998992.6410775,
-    "ast_hash": "d9e5371ab537f756106ccb9dac4dd359",
+    "mtime": 1798337162.196249,
+    "seen": 1798337283.5430212,
+    "ast_hash": "abd62a3ac42ca464e34b8560c7fbe2fa",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -18,15 +18,15 @@
     "semantic_hash": ""
   },
   "GEMINI.md": {
-    "mtime": 1797994412.8080509,
-    "seen": 1797994416.7374706,
-    "ast_hash": "39451aaa2172d47acfedd079220451c6",
+    "mtime": 1798337234.892732,
+    "seen": 1798337283.543028,
+    "ast_hash": "4ceb2c33991a96dde361bab56cafc75a",
     "semantic_hash": ""
   },
   "SKILL-BACKEND.md": {
-    "mtime": 1797998605.648808,
-    "seen": 1797998992.6410878,
-    "ast_hash": "c22154586dd304e1a673b2e8698233fe",
+    "mtime": 1798337165.6885011,
+    "seen": 1798337283.543033,
+    "ast_hash": "1a11172aed8a6dd1577ab86d39ad2794",
     "semantic_hash": ""
   },
   "SKILL-FRONTEND.md": {
@@ -888,15 +888,15 @@
     "semantic_hash": ""
   },
   "master-intra-api/package.json": {
-    "mtime": 1798129842.7702875,
-    "seen": 1798131185.583423,
-    "ast_hash": "0f01ff3a027b2aac8bfa33c835c638f5",
+    "mtime": 1798135542.484069,
+    "seen": 1798159188.4468114,
+    "ast_hash": "d0ff6f532283c8b852ac7b5791029aca",
     "semantic_hash": ""
   },
   "master-intra-api/src/aplicacao.ts": {
-    "mtime": 1798027165.8627622,
-    "seen": 1798028381.4070108,
-    "ast_hash": "56378c504dcddf80e5fdf996d08d8ebf",
+    "mtime": 1798337703.1820722,
+    "seen": 1798339054.8990731,
+    "ast_hash": "cc1688c84ba9bf242c25bf4600cfd072",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/erros/index.ts": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/ports/index.ts": {
-    "mtime": 1798029524.328106,
-    "seen": 1798055683.5065632,
-    "ast_hash": "4ee475e0ff11b7d088af9d103ab5d4fe",
+    "mtime": 1798181753.5011895,
+    "seen": 1798206089.3867614,
+    "ast_hash": "a25a698c4280aafc7d63efc6f51187ac",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/utilitarios/cifraCampos.ts": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/index.ts": {
-    "mtime": 1798060513.0337186,
-    "seen": 1798061170.9491658,
-    "ast_hash": "14ca7298589e143732818baca4a3fefb",
+    "mtime": 1798337697.3279152,
+    "seen": 1798339054.901105,
+    "ast_hash": "3a637a7f84119c5c8fd21ea8d1f745fa",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/inicio/index.ts": {
@@ -1098,8 +1098,8 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/servidor.ts": {
-    "mtime": 1797999435.5573542,
-    "seen": 1798000009.0627139,
+    "mtime": 1798132229.6618602,
+    "seen": 1798133436.8108406,
     "ast_hash": "359b0a711cac266076d601367a3a7cc3",
     "semantic_hash": ""
   },
@@ -1152,9 +1152,9 @@
     "semantic_hash": ""
   },
   "master-intra-web/src/i18n/pt-BR.ts": {
-    "mtime": 1798119231.2458224,
-    "seen": 1798120067.2436655,
-    "ast_hash": "b06ac4f5f23db332eff66399376de477",
+    "mtime": 1798344159.1066654,
+    "seen": 1798344785.5578856,
+    "ast_hash": "ae85af5a9304eb517057c7c9130698ff",
     "semantic_hash": ""
   },
   "master-intra-web/src/main.ts": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "master-intra-web/src/roteador/index.ts": {
-    "mtime": 1798118227.1566784,
-    "seen": 1798120067.2436697,
-    "ast_hash": "a85bac5d383be1e78d51992ce299f8f1",
+    "mtime": 1798343932.6568584,
+    "seen": 1798344785.5579004,
+    "ast_hash": "ed80609b67ed73c0b3770d41cb56f3bf",
     "semantic_hash": ""
   },
   "master-intra-web/src/servicos/clienteHttp.ts": {
@@ -1254,15 +1254,15 @@
     "semantic_hash": ""
   },
   "packages/contratos/src/enums.ts": {
-    "mtime": 1798056512.8555384,
-    "seen": 1798058803.7987328,
-    "ast_hash": "f58844e4f06ce2da2c661070eee476b3",
+    "mtime": 1798181319.459869,
+    "seen": 1798206089.3881278,
+    "ast_hash": "57874017950a9023219c4b70ce3a6fed",
     "semantic_hash": ""
   },
   "packages/contratos/src/index.ts": {
-    "mtime": 1798059661.8557544,
-    "seen": 1798061170.949388,
-    "ast_hash": "cfa34bf1fa54edef1d04d0ffd7ccdb25",
+    "mtime": 1798181319.460871,
+    "seen": 1798206089.388141,
+    "ast_hash": "997bcd9fef034ba41acece7548f51f72",
     "semantic_hash": ""
   },
   "packages/contratos/tsconfig.json": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798119784.5968473,
-    "seen": 1798120067.2441618,
-    "ast_hash": "32f0156dd5375b220b5c49ea5a620dba",
+    "mtime": 1798344959.1992004,
+    "seen": 1798346571.4263542,
+    "ast_hash": "87a69a31ae8e6b77a41b907422ca5cc7",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -1320,15 +1320,15 @@
     "semantic_hash": ""
   },
   "master-intra-api/prisma/seed-test.ts": {
-    "mtime": 1798117834.6093125,
-    "seen": 1798120067.2430468,
-    "ast_hash": "6c78d32739b8a8b353db77b022b6ea23",
+    "mtime": 1798134395.516204,
+    "seen": 1798135079.0727422,
+    "ast_hash": "72e7d6c8afe006a42929c0db2f1e9b50",
     "semantic_hash": ""
   },
   "master-intra-api/prisma/seed.ts": {
-    "mtime": 1798001691.8445163,
-    "seen": 1798001941.005394,
-    "ast_hash": "95f914d45480015e9e289e649cd166f4",
+    "mtime": 1798134395.473786,
+    "seen": 1798135079.0727444,
+    "ast_hash": "6cb161524093136359e16f2159be6736",
     "semantic_hash": ""
   },
   "master-intra-api/prisma/semearCatalogos.ts": {
@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/bancoDados/clientePrisma.ts": {
-    "mtime": 1798117171.2899535,
-    "seen": 1798120067.2430892,
-    "ast_hash": "203e06f9ebdb315141c8b1a66fcddc98",
+    "mtime": 1798181529.2333663,
+    "seen": 1798206089.3866863,
+    "ast_hash": "efc7f15a52c2bc7df61ad1df61a43dc8",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/bancoDados/unidadeTrabalhoPrisma.ts": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/admin/provisionamento/catalogos.ts": {
-    "mtime": 1798001464.6394784,
-    "seen": 1798001941.0054755,
-    "ast_hash": "8ccd0eb21adcd2945ebab1f5adc42288",
+    "mtime": 1798134345.898088,
+    "seen": 1798135079.0728967,
+    "ast_hash": "2c350fe9bb1bab7806260afdc2cbef07",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/admin/provisionamento/provisionarEmpresa.ts": {
@@ -1380,9 +1380,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/admin/provisionamento/repositorioProvisionamentoPrisma.ts": {
-    "mtime": 1798001500.6193013,
-    "seen": 1798001941.0054934,
-    "ast_hash": "2fe2451788e04b2f7c186c5b062fb1e8",
+    "mtime": 1798134345.9247136,
+    "seen": 1798135079.0729039,
+    "ast_hash": "68c75a1e964f800189f8616e135bf48b",
     "semantic_hash": ""
   },
   "prisma.config.ts": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/README.md": {
-    "mtime": 1798119763.0392196,
-    "seen": 1798120067.2442544,
-    "ast_hash": "9a7f66e8c8d48767b96f2fd477ba607f",
+    "mtime": 1798180293.061584,
+    "seen": 1798180372.603648,
+    "ast_hash": "4b928894e6cbd0c1fce72e3799e365b7",
     "semantic_hash": ""
   },
   "master-intra-api/prisma/migrations/20261223000300_estrutura_wave03/migration.sql": {
@@ -1404,27 +1404,27 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/__testes__/memoria.ts": {
-    "mtime": 1798119181.5566866,
-    "seen": 1798120067.2430649,
-    "ast_hash": "89ebd70c2e4d03fc10433121c9b09c8b",
+    "mtime": 1798346679.7868834,
+    "seen": 1798346941.6293297,
+    "ast_hash": "f5e37345a6d252aeae3176d8c0f17a29",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/autorizacao/tipos.ts": {
-    "mtime": 1798002721.342574,
-    "seen": 1798004983.9286761,
-    "ast_hash": "8127691144f1ca213d0cda575c87afa6",
+    "mtime": 1798181480.66785,
+    "seen": 1798206089.3866816,
+    "ast_hash": "5b84e2e8855b39dcb2ba460c1632256b",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/bancoDados/errosBanco.ts": {
-    "mtime": 1798002721.1614895,
-    "seen": 1798004983.9286807,
-    "ast_hash": "5aeab99367a868ed3c4932bc60e64500",
+    "mtime": 1798177733.33584,
+    "seen": 1798180372.6018422,
+    "ast_hash": "e7f905ff14148e504e7adf56fb7f6b53",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/bancoDados/registradorAuditoriaPrisma.ts": {
-    "mtime": 1798003014.2094176,
-    "seen": 1798004983.9286828,
-    "ast_hash": "c96dee48523959ff370ab4f38c49f3dd",
+    "mtime": 1798181529.2323833,
+    "seen": 1798206089.386698,
+    "ast_hash": "f0dc1dabb673aa2499f7113bdb2f9872",
     "semantic_hash": ""
   },
   "master-intra-api/src/compartilhado/email/servicosEmail.ts": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/composicao.ts": {
-    "mtime": 1798119181.5466752,
-    "seen": 1798120067.243162,
-    "ast_hash": "08edc899141a039b965e6b9e00e8bb69",
+    "mtime": 1798337692.1751883,
+    "seen": 1798339054.8994222,
+    "ast_hash": "f481095002fa7bfd04def55fcf53ddff",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/acessos/ports.ts": {
@@ -1788,9 +1788,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/composicaoServicosComuns.ts": {
-    "mtime": 1798026925.1324458,
-    "seen": 1798028381.4072423,
-    "ast_hash": "fecc70f8fb6cd49b1792f078a9b48aec",
+    "mtime": 1798159709.305951,
+    "seen": 1798161055.1574342,
+    "ast_hash": "61c8289d1da53bfbae62c0c996083727",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/admin/ports.ts": {
@@ -1848,9 +1848,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/comum/servicoAnexos.ts": {
-    "mtime": 1798025715.9756734,
-    "seen": 1798028381.4075,
-    "ast_hash": "94b0dc8eaf5d70ce9c912744ba1077b5",
+    "mtime": 1798181449.524182,
+    "seen": 1798206089.3870947,
+    "ast_hash": "da6c67c0c98232b710e61b7e3d644785",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/inicio/ports.ts": {
@@ -1872,9 +1872,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/inicio/servico.ts": {
-    "mtime": 1798026142.9463189,
-    "seen": 1798028381.4076037,
-    "ast_hash": "03bad0f1ad23e2f39f7eac4758413e99",
+    "mtime": 1798159709.3089547,
+    "seen": 1798161055.1577442,
+    "ast_hash": "47d70e52dd8a0d17bd3a8990f3fa71a9",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/lgpd/ports.ts": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/lgpd/repositorioPrisma.ts": {
-    "mtime": 1798117362.0076966,
-    "seen": 1798120067.2433963,
-    "ast_hash": "9bdf24c1b839724b8b3888512b643935",
+    "mtime": 1798177832.7795715,
+    "seen": 1798180372.6024415,
+    "ast_hash": "1cd9c92aef49f92ae5480c8f72ad1167",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/lgpd/rotas.ts": {
@@ -1908,9 +1908,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/notificacoes/notificador.ts": {
-    "mtime": 1798117442.0443769,
-    "seen": 1798120067.2434187,
-    "ast_hash": "d1100669c31d39adf8aff68eaaa4503d",
+    "mtime": 1798181480.6668503,
+    "seen": 1798206089.3873372,
+    "ast_hash": "31201ed0ad7b9fa2e383b9fcdb52765a",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/notificacoes/ports.ts": {
@@ -1938,9 +1938,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/notificacoes/tarefas.ts": {
-    "mtime": 1798026045.7270827,
-    "seen": 1798028381.4076889,
-    "ast_hash": "f04c6e98a5b79c36b61dd9f3225b6628",
+    "mtime": 1798181816.6672082,
+    "seen": 1798206089.387348,
+    "ast_hash": "6b4667e6b0212c7df3acdd27100b2f05",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/rotasWave04.test.ts": {
@@ -1968,9 +1968,9 @@
     "semantic_hash": ""
   },
   "packages/contratos/src/servicosComuns.ts": {
-    "mtime": 1798130097.148465,
-    "seen": 1798131185.5869708,
-    "ast_hash": "bfee422ee76ffa29edf45947897b2736",
+    "mtime": 1798134345.7850137,
+    "seen": 1798135079.0738623,
+    "ast_hash": "8e3db26b109908b550d581c268946df0",
     "semantic_hash": ""
   },
   "master-intra-api/prisma/migrations/20261223000500_comunicacao_wave05/migration.sql": {
@@ -2172,9 +2172,9 @@
     "semantic_hash": ""
   },
   "master-intra-api/src/composicaoWave06.ts": {
-    "mtime": 1798057986.4304786,
-    "seen": 1798058803.7981212,
-    "ast_hash": "5418474db502aa101f136354afc5a802",
+    "mtime": 1798159709.3049557,
+    "seen": 1798161055.1574361,
+    "ast_hash": "0c4dd9b0160d802d3386ec98f7b5ac3b",
     "semantic_hash": ""
   },
   "master-intra-api/src/modulos/aniversariantes/ports.ts": {
@@ -2766,9 +2766,9 @@
     "semantic_hash": ""
   },
   "master-intra-web/src/utils/modulos.ts": {
-    "mtime": 1798076072.73576,
-    "seen": 1798077333.9461393,
-    "ast_hash": "87ee021dbea93efee63fd06deedb4d32",
+    "mtime": 1798343555.1256526,
+    "seen": 1798344785.5583894,
+    "ast_hash": "10206ef76a21bf2a0d55d36b77f7b296",
     "semantic_hash": ""
   },
   "master-intra-web/src/utils/tema.ts": {
@@ -2886,9 +2886,9 @@
     "semantic_hash": ""
   },
   "master-intra-web/src/visoes/inicio/PainelPendencias.vue": {
-    "mtime": 1798062436.006699,
-    "seen": 1798062983.5429087,
-    "ast_hash": "05cfa280e2b40da4ddde1d40ca0058aa",
+    "mtime": 1798343909.4418435,
+    "seen": 1798344785.5596137,
+    "ast_hash": "02386750587ca0876de3929efaea3552",
     "semantic_hash": ""
   },
   "master-intra-web/src/visoes/inicio/SlideBanner.vue": {
@@ -3834,9 +3834,1719 @@
     "semantic_hash": ""
   },
   "automacao_wave/01_mvp_inicial/MASSA_TESTES_RESUMO.md": {
-    "mtime": 1798119763.0392196,
-    "seen": 1798120067.2441733,
-    "ast_hash": "4ddefc82038dc1dc323cac685993b8e9",
+    "mtime": 1798344949.4405658,
+    "seen": 1798346571.4263778,
+    "ast_hash": "d42a831d94c6f6b8f3411104e9a0d6bc",
+    "semantic_hash": ""
+  },
+  "master-intra-api/prisma/atualizarEmpresasFase2.ts": {
+    "mtime": 1798134395.282435,
+    "seen": 1798135079.072704,
+    "ast_hash": "4e1f6e1e0c9849ddae1d1503b4ff2d41",
+    "semantic_hash": ""
+  },
+  "master-intra-api/prisma/massaFase2.ts": {
+    "mtime": 1798134652.7258565,
+    "seen": 1798135079.07271,
+    "ast_hash": "6c3f490b5786d86d5cb38a5f6a438966",
+    "semantic_hash": ""
+  },
+  "master-intra-api/prisma/migrations/20261224000100_tipos_conteudo_fase2/migration.sql": {
+    "mtime": 1798134180.255693,
+    "seen": 1798135079.072735,
+    "ast_hash": "f134225469bfbb24f1af0f2b99e0f3b1",
+    "semantic_hash": ""
+  },
+  "master-intra-api/prisma/migrations/20261224000200_tabelas_fase2/migration.sql": {
+    "mtime": 1798134180.4334865,
+    "seen": 1798135079.072737,
+    "ast_hash": "4712abf4c21fc1b23a53f77eee2ef135",
+    "semantic_hash": ""
+  },
+  "master-intra-api/prisma/migrations/20261224000300_regras_rls_fase2/migration.sql": {
+    "mtime": 1798134194.1267922,
+    "seen": 1798135079.0727396,
+    "ast_hash": "97d0fea3186ee0e730eccd5e5d066af6",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/admin/provisionamento/catalogosFase2.ts": {
+    "mtime": 1798134346.3195899,
+    "seen": 1798135079.0728989,
+    "ast_hash": "b5775fab9ebc6eab7fea531648d2c978",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/definicoesFase2.ts": {
+    "mtime": 1798134345.4649265,
+    "seen": 1798135079.0738397,
+    "ast_hash": "99edda74ceb969d8dd2659c0f95227c2",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/enumsFase2.ts": {
+    "mtime": 1798134280.4150772,
+    "seen": 1798135079.0738463,
+    "ast_hash": "9f8dbe2a20e2677af9405a67b575df0c",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/compartilhado/arquivos/processadorImagem.ts": {
+    "mtime": 1798136257.7380857,
+    "seen": 1798159188.4468913,
+    "ast_hash": "7d912ca442a73d8224f0a56bc19a0824",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/compartilhado/utilitarios/fuso.ts": {
+    "mtime": 1798136257.0045578,
+    "seen": 1798159188.4469523,
+    "ast_hash": "fd7819e0f11b6a0c96af6b05ee7b7db3",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/index.ts": {
+    "mtime": 1798136397.9746888,
+    "seen": 1798159188.4470258,
+    "ast_hash": "38f7185fc8b646af8c8e87783c7550bf",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/integracoes.ts": {
+    "mtime": 1798136399.654001,
+    "seen": 1798159188.4470277,
+    "ast_hash": "ced51b9ea70020497f5b137eca5ce3c8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/ports.ts": {
+    "mtime": 1798136399.4489748,
+    "seen": 1798159188.4470298,
+    "ast_hash": "66abfa31511b15bbf37728daa4ed48e2",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/recorrencia.ts": {
+    "mtime": 1798136399.320129,
+    "seen": 1798159188.4470317,
+    "ast_hash": "83e414fde059a074b35269591695ba7f",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/repositorioPrisma.ts": {
+    "mtime": 1798136541.1571283,
+    "seen": 1798159188.4470336,
+    "ast_hash": "ae1f50c7318573064be7f9771c76b248",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/rotas.ts": {
+    "mtime": 1798136400.4212184,
+    "seen": 1798159188.4470353,
+    "ast_hash": "6ba6305b8671812e71593684baa8a0c7",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/servico.ts": {
+    "mtime": 1798136399.947456,
+    "seen": 1798159188.4470372,
+    "ast_hash": "cd3f75f4ef012f4318be331dec9d3f15",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/tarefas.ts": {
+    "mtime": 1798136400.192945,
+    "seen": 1798159188.447039,
+    "ast_hash": "89d4f8027b7cd4562c5301ee0824b9ce",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/comum/enviarArquivo.ts": {
+    "mtime": 1798137139.8235185,
+    "seen": 1798159188.4471133,
+    "ast_hash": "128f54affe6c176b7ea3258b1bd20a87",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/comum/fotos.ts": {
+    "mtime": 1798160524.2941852,
+    "seen": 1798161055.157582,
+    "ast_hash": "436200c62a9ced5d3f658d037835dc63",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/comum/repositorioFotosPrisma.ts": {
+    "mtime": 1798160524.295168,
+    "seen": 1798161055.1575887,
+    "ast_hash": "b7833b66eef8e2eeebb597478a4b4429",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/comum/servicoPublicavel.ts": {
+    "mtime": 1798136939.7409074,
+    "seen": 1798159188.4471376,
+    "ast_hash": "8d5182a38a2312d44a96cdb827d41cb1",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/comum/sqlPublicavel.ts": {
+    "mtime": 1798136258.9657757,
+    "seen": 1798159188.4471395,
+    "ast_hash": "cafb75b8c984458f10ded2f4914589ce",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/index.ts": {
+    "mtime": 1798136398.133544,
+    "seen": 1798159188.4471989,
+    "ast_hash": "8e0f455b4c809af777c7bf056761fc5a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/ports.ts": {
+    "mtime": 1798136938.819235,
+    "seen": 1798159188.4472008,
+    "ast_hash": "10e08d2be53b187d9dfdd5870be998f7",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/repositorioPrisma.ts": {
+    "mtime": 1798137063.6361642,
+    "seen": 1798159188.447203,
+    "ast_hash": "c50405f0f060aa4c8ccac6b4d17ad39a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/rotas.ts": {
+    "mtime": 1798137140.4931476,
+    "seen": 1798159188.447205,
+    "ast_hash": "183766719ef228150e08741fc120a28a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/servico.ts": {
+    "mtime": 1798160599.2415962,
+    "seen": 1798161055.1576831,
+    "ast_hash": "2366b9544dcd198856a25df1af9aa65b",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/servicoSorteios.ts": {
+    "mtime": 1798137062.9673033,
+    "seen": 1798159188.4472086,
+    "ast_hash": "020d7c1f9c0bb39d86db6988287383a8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/sortear.ts": {
+    "mtime": 1798136938.940589,
+    "seen": 1798159188.4472103,
+    "ast_hash": "c3008c5cebcf1e8ce9d0222294e9f7fe",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/tarefas.ts": {
+    "mtime": 1798137138.5503788,
+    "seen": 1798159188.447212,
+    "ast_hash": "28f02d904780e0b4c2e4301881cbbaec",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/index.ts": {
+    "mtime": 1798136398.3513908,
+    "seen": 1798159188.447214,
+    "ast_hash": "b35717beb3cc77ba13967940fc356212",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/ports.ts": {
+    "mtime": 1798160524.2968404,
+    "seen": 1798161055.1576965,
+    "ast_hash": "863517250a4f7c9c964759f7e777a6c8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/repositorioPrisma.ts": {
+    "mtime": 1798160524.2978425,
+    "seen": 1798161055.1576986,
+    "ast_hash": "b8feb00b0aa0c5fe04276a1493dd8ef5",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/rotas.ts": {
+    "mtime": 1798137561.7181652,
+    "seen": 1798159188.4472191,
+    "ast_hash": "2c61c1d9309f92839fd48fb20d8a519d",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/servico.ts": {
+    "mtime": 1798160599.5342736,
+    "seen": 1798161055.1577053,
+    "ast_hash": "149837efb6d124381b15e7c1dea71a33",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/servicoRemocao.ts": {
+    "mtime": 1798160524.2998421,
+    "seen": 1798161055.157707,
+    "ast_hash": "b3cee752dbad95a55d9d541a787bcc11",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/index.ts": {
+    "mtime": 1798136398.6749084,
+    "seen": 1798159188.4472244,
+    "ast_hash": "a875e8d8e93d70308bcf92e7a9d971a3",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/integracoes.ts": {
+    "mtime": 1798137812.769599,
+    "seen": 1798159188.447226,
+    "ast_hash": "4ef255d9ef7876b034e82dc3810414ac",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/ports.ts": {
+    "mtime": 1798137812.5428238,
+    "seen": 1798159188.447228,
+    "ast_hash": "fee77fd50b4210e0f05c91490e58db81",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/repositorioPrisma.ts": {
+    "mtime": 1798137813.1381612,
+    "seen": 1798159188.4472296,
+    "ast_hash": "e9603521ca70e103e5bdee04c5fe01e2",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/rotas.ts": {
+    "mtime": 1798137813.4536102,
+    "seen": 1798159188.4472315,
+    "ast_hash": "88cdc9fc1f4e81b3a884ab3ddd6dee52",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/servico.ts": {
+    "mtime": 1798137812.9458306,
+    "seen": 1798159188.4472332,
+    "ast_hash": "629e61b2a15c89415c2ee40a8e94569a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/tarefas.ts": {
+    "mtime": 1798137813.2938795,
+    "seen": 1798159188.4472609,
+    "ast_hash": "faed20164482c0da83967a440acd3596",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/agenda.ts": {
+    "mtime": 1798135745.2901585,
+    "seen": 1798159188.447996,
+    "ast_hash": "d9fe75c9179f4396a2713e76800ced9d",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/eventos.ts": {
+    "mtime": 1798135744.9833398,
+    "seen": 1798159188.4480202,
+    "ast_hash": "b1ef7575b0021fdf8223dfc16efb2645",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/galerias.ts": {
+    "mtime": 1798137211.640853,
+    "seen": 1798159188.4480221,
+    "ast_hash": "303a91f0cb931e0cd1c9a3c9c01f8536",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/ideias.ts": {
+    "mtime": 1798137561.769056,
+    "seen": 1798159188.4480238,
+    "ast_hash": "c7587f4dc45a909eb3e02ec7bdc67889",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/__testes__/apoioRotas.ts": {
+    "mtime": 1798337766.4367886,
+    "seen": 1798339054.8989744,
+    "ast_hash": "fbecb64ba54182f53602eb0e9808128c",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/__testes__/memoriaFase2.ts": {
+    "mtime": 1798160524.3018405,
+    "seen": 1798161055.1573188,
+    "ast_hash": "3ebeb937a55d064c7cd8db466ce796e6",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/composicaoFase2Conteudo.ts": {
+    "mtime": 1798159708.6460676,
+    "seen": 1798161055.1574318,
+    "ast_hash": "9ee7de48472e3f98009a5528799b8bbf",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/agenda/rotas.test.ts": {
+    "mtime": 1798160294.611,
+    "seen": 1798161055.1574957,
+    "ast_hash": "dce550747ab26509806883e7d2bf8e24",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/divulgadorFeed.ts": {
+    "mtime": 1798159776.0319395,
+    "seen": 1798161055.1576693,
+    "ast_hash": "7bc64ea9d8f7dca66c43cb1c92ff814d",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/rotas.test.ts": {
+    "mtime": 1798160293.8292594,
+    "seen": 1798161055.1576788,
+    "ast_hash": "f1aeae772c775b9c47378df4dced6429",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/eventos/sortear.test.ts": {
+    "mtime": 1798160293.543849,
+    "seen": 1798161055.1576872,
+    "ast_hash": "4049ce12dc477e183fe2152e9d0a087f",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/galerias/rotas.test.ts": {
+    "mtime": 1798160524.3028471,
+    "seen": 1798161055.1577005,
+    "ast_hash": "c02a99982af59aff7fba6149505a7559",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/ideias/rotas.test.ts": {
+    "mtime": 1798179848.7612288,
+    "seen": 1798180372.6023839,
+    "ast_hash": "7225d9450123e18f70385c77e7fd1182",
+    "semantic_hash": ""
+  },
+  "master-intra-api/prisma/migrations/20261224000400_parametro_base_conhecimento/migration.sql": {
+    "mtime": 1798163826.8599257,
+    "seen": 1798166287.314198,
+    "ast_hash": "f9a0cd7875ce2ef9051966e983c70533",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/__testes__/memoriaConhecimento.ts": {
+    "mtime": 1798165618.1842818,
+    "seen": 1798166287.3142812,
+    "ast_hash": "d02ade17e0f73fa514bb1edc17a9bf8a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/composicaoFase2Conhecimento.ts": {
+    "mtime": 1798165355.3094487,
+    "seen": 1798166287.3146348,
+    "ast_hash": "0da3c8839b0eda1391f5dc2d5be3526e",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/acesso.ts": {
+    "mtime": 1798164994.7698467,
+    "seen": 1798166287.315109,
+    "ast_hash": "0afce6395a78d15aad4948ca8e00d9ca",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/certificadoPdf.ts": {
+    "mtime": 1798164828.546396,
+    "seen": 1798166287.315116,
+    "ast_hash": "ec4eb3244218f1dcae40d06e1223a18e",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/index.ts": {
+    "mtime": 1798163936.8875787,
+    "seen": 1798166287.3151236,
+    "ast_hash": "9681a566985120eb850778eeaa00ba3d",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/ports.ts": {
+    "mtime": 1798164827.724574,
+    "seen": 1798166287.3151295,
+    "ast_hash": "79d275f948ca14873d00ff5426d56b03",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/regras.test.ts": {
+    "mtime": 1798165897.9279342,
+    "seen": 1798166287.315136,
+    "ast_hash": "94fec01f6edc7897dabf606118f527b8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/regras.ts": {
+    "mtime": 1798164828.3679895,
+    "seen": 1798166287.315142,
+    "ast_hash": "7dc42b750369a6811c3d8a34516d7993",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/repositorioPrisma.ts": {
+    "mtime": 1798165354.4556248,
+    "seen": 1798166287.3151484,
+    "ast_hash": "584781c05cdfadaf7847f41bd97b4833",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/rotas.test.ts": {
+    "mtime": 1798165969.7038653,
+    "seen": 1798166287.315154,
+    "ast_hash": "a3ad78849c1494db48dc26b2fc0d8de3",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/rotas.ts": {
+    "mtime": 1798165355.132099,
+    "seen": 1798166287.3151603,
+    "ast_hash": "496ddc386d13c0e2f496326605213c42",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/servicoAprendizagem.ts": {
+    "mtime": 1798164995.3424182,
+    "seen": 1798166287.3151662,
+    "ast_hash": "9a1687388e0afbcb9ea6b605c160d876",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/servicoCursos.ts": {
+    "mtime": 1798164995.1404946,
+    "seen": 1798166287.3151722,
+    "ast_hash": "312b60ad14fcb79950e69726f7b65b96",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/servicoTrilhas.ts": {
+    "mtime": 1798164995.976671,
+    "seen": 1798166287.3151784,
+    "ast_hash": "76cf34225618e875e4497fe08f3d5e30",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/capacitacao/tarefas.ts": {
+    "mtime": 1798164996.663786,
+    "seen": 1798166287.3151848,
+    "ast_hash": "f4042c505f4a13a2b68b6e6c82bf77f8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/comum/anexosConteudo.ts": {
+    "mtime": 1798163977.1846335,
+    "seen": 1798166287.3151999,
+    "ast_hash": "ab36784bc85bf94b05f2bdbf40240285",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/index.ts": {
+    "mtime": 1798163936.6274085,
+    "seen": 1798166287.315407,
+    "ast_hash": "8d29e02b293d3b2f03d7696f85204585",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/ports.ts": {
+    "mtime": 1798164446.706512,
+    "seen": 1798166287.315413,
+    "ast_hash": "b3ea88375eed9a85ad4d0d7acc7d6e09",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/regras.test.ts": {
+    "mtime": 1798165897.043695,
+    "seen": 1798166287.3154185,
+    "ast_hash": "b31ac74db9669e5c8915d33cc2923c66",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/regras.ts": {
+    "mtime": 1798164137.925954,
+    "seen": 1798166287.3154237,
+    "ast_hash": "8d53c3df002103fa2d273254c12cdd4c",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/repositorioPrisma.ts": {
+    "mtime": 1798164447.401006,
+    "seen": 1798166287.3154292,
+    "ast_hash": "57221bc0d4809c82c7e69c0261c941f4",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/rotas.test.ts": {
+    "mtime": 1798165897.234326,
+    "seen": 1798166287.3154347,
+    "ast_hash": "5cc09a558e508ec7cf45cc455f9b0bd7",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/rotas.ts": {
+    "mtime": 1798164447.5465877,
+    "seen": 1798166287.3154402,
+    "ast_hash": "b63c6fa641151fbdc354ab3fdf53527b",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/servico.ts": {
+    "mtime": 1798164138.5042691,
+    "seen": 1798166287.3154454,
+    "ast_hash": "35583deaa6fca34d842e2af90d371036",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/servicoAreas.ts": {
+    "mtime": 1798164446.0530157,
+    "seen": 1798166287.315451,
+    "ast_hash": "7243156f3e83cbd5af8a2eaaa40f1c94",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/conhecimento/tarefas.ts": {
+    "mtime": 1798164138.6603777,
+    "seen": 1798166287.3154576,
+    "ast_hash": "fdd9556894d4ea549896dc7d2ca3cfdc",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/capacitacao.ts": {
+    "mtime": 1798163826.5564327,
+    "seen": 1798166287.3184118,
+    "ast_hash": "d9e22ff5cb6fe3cde22edf5b6a1e9b9d",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/conhecimento.ts": {
+    "mtime": 1798164445.3683307,
+    "seen": 1798166287.3184257,
+    "ast_hash": "ba7d4662a20c2831a3844ac218a94ba8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/apoio.ts": {
+    "mtime": 1798167774.8973634,
+    "seen": 1798175731.1585302,
+    "ast_hash": "06fc0541fbda5563aa7a36cf3142280f",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/calendario.ts": {
+    "mtime": 1798167234.3714917,
+    "seen": 1798175731.1585329,
+    "ast_hash": "4cb2d03b1c768dd82524ec1009afbca3",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/consultas.ts": {
+    "mtime": 1798167774.894363,
+    "seen": 1798175731.158535,
+    "ast_hash": "1f2f7913b909cb1706841ed44844b04d",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/fluxos/repositorioPrisma.ts": {
+    "mtime": 1798167927.2482285,
+    "seen": 1798175731.1585371,
+    "ast_hash": "11c556d5c17de85d6b7ebc71dad29b62",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/fluxos/servico.ts": {
+    "mtime": 1798167380.177221,
+    "seen": 1798175731.158539,
+    "ast_hash": "d36fc489b1f504f7ef69220a0f1ec669",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/formulario.ts": {
+    "mtime": 1798167234.5146985,
+    "seen": 1798175731.158541,
+    "ast_hash": "c770accfa97bb88e8d37fcdd8659a1a2",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/index.ts": {
+    "mtime": 1798167234.011377,
+    "seen": 1798175731.1585429,
+    "ast_hash": "9b8344409de828b209875e711cc7afba",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/ports.ts": {
+    "mtime": 1798167298.7300286,
+    "seen": 1798175731.1585445,
+    "ast_hash": "af143ef8e91674709baaa233a528b1d3",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/prazos.ts": {
+    "mtime": 1798167774.8983645,
+    "seen": 1798175731.1585464,
+    "ast_hash": "0ce0bb1874673d16f8a4dc6d925f2b31",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/regras.ts": {
+    "mtime": 1798167379.8287125,
+    "seen": 1798175731.158548,
+    "ast_hash": "18972dce4a0b498ba960a1c455fbefb2",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/relatorios.ts": {
+    "mtime": 1798167774.8953648,
+    "seen": 1798175731.1585503,
+    "ast_hash": "e69a3eed119f34daef09e394cde2db53",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/repositorioPrisma.ts": {
+    "mtime": 1798167927.4615972,
+    "seen": 1798175731.1585524,
+    "ast_hash": "07fe53e18afa1618b08012bbaf356103",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/rotas.ts": {
+    "mtime": 1798167820.1397328,
+    "seen": 1798175731.158554,
+    "ast_hash": "dfe67fd1c2326a203c50a80080a1abd5",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/servico.ts": {
+    "mtime": 1798167684.4086027,
+    "seen": 1798175731.158556,
+    "ast_hash": "8c3271dea8c2a35e4957a1e0ce568cb5",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/tramitador.ts": {
+    "mtime": 1798167683.7506282,
+    "seen": 1798175731.1585577,
+    "ast_hash": "da2f7f2fc530023f5f9a14dddf751ef7",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/requisicoes.ts": {
+    "mtime": 1798167225.8616998,
+    "seen": 1798175731.1592715,
+    "ast_hash": "e9ddd30f3bd1f2bccdb50b5e82d8c70a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/__testes__/memoriaRequisicoes.ts": {
+    "mtime": 1798176167.8764417,
+    "seen": 1798176915.5943494,
+    "ast_hash": "293e3434872514a6e43617b9c2af4a8b",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/composicaoFase2Requisicoes.ts": {
+    "mtime": 1798176019.5223508,
+    "seen": 1798176915.5948355,
+    "ast_hash": "37aa5f7435334ae2a51ea5cf29a6a0d4",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/regras.test.ts": {
+    "mtime": 1798176958.7288725,
+    "seen": 1798177195.9640772,
+    "ast_hash": "fc6d922a676282c0b6f9e440727b388c",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/requisicoes/rotas.test.ts": {
+    "mtime": 1798176530.3023171,
+    "seen": 1798176915.5968008,
+    "ast_hash": "a8f09e53b0d4fcc3eb998c0d41b6a22f",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/__testes__/memoriaOperacional.ts": {
+    "mtime": 1798179551.4607084,
+    "seen": 1798180372.6017935,
+    "ast_hash": "ec97f79d0b81b0790cb37411dde04a18",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/compartilhado/bancoDados/errosBanco.test.ts": {
+    "mtime": 1798179647.03758,
+    "seen": 1798180372.6018395,
+    "ast_hash": "3318deed1b9198d8fff61c89ab43f56f",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/composicaoFase2Operacional.ts": {
+    "mtime": 1798179245.841212,
+    "seen": 1798180372.601943,
+    "ast_hash": "5584323691c6a553042ec43993986219",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/index.ts": {
+    "mtime": 1798179178.535535,
+    "seen": 1798180372.6020515,
+    "ast_hash": "d59c12595fce70250040d83b174fba71",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/ports.ts": {
+    "mtime": 1798179179.2090576,
+    "seen": 1798180372.6020544,
+    "ast_hash": "bebeaf9dc4744906d03f9d3e006217be",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/regras.ts": {
+    "mtime": 1798179179.4524784,
+    "seen": 1798180372.6020567,
+    "ast_hash": "aa068bef44f37bcbfe4144e1da6d3618",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/repositorioPrisma.ts": {
+    "mtime": 1798179180.307536,
+    "seen": 1798180372.6020596,
+    "ast_hash": "2deb22ed1945cf835a6f50c9f695d006",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/rotas.test.ts": {
+    "mtime": 1798179848.7592216,
+    "seen": 1798180372.6020617,
+    "ast_hash": "39a97dd9bc48b656acd060a0afb76ba3",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/rotas.ts": {
+    "mtime": 1798179180.48761,
+    "seen": 1798180372.6020641,
+    "ast_hash": "5b75fc4ca6096cb2ffa3a17041c0ba5c",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/servico.ts": {
+    "mtime": 1798179179.6956837,
+    "seen": 1798180372.6020665,
+    "ast_hash": "6d026400c9469db5590519ebd8d7785d",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/arquivos/tarefas.ts": {
+    "mtime": 1798179180.1210775,
+    "seen": 1798180372.6020687,
+    "ast_hash": "1568f0a4a04488fc1a13dc9b98f6b720",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracaoOperacional.test.ts": {
+    "mtime": 1798180391.8331041,
+    "seen": 1798180726.335773,
+    "ast_hash": "0577130249fc450114e1b1fe7c4e3e8e",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/index.ts": {
+    "mtime": 1798178025.3689399,
+    "seen": 1798180372.6025505,
+    "ast_hash": "825264ed490dc666b6de9e7598d2eb29",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/ports.ts": {
+    "mtime": 1798177917.5518634,
+    "seen": 1798180372.6025531,
+    "ast_hash": "e32ee5bfcc840632284f6e929d981504",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/regras.ts": {
+    "mtime": 1798177917.7283318,
+    "seen": 1798180372.6025553,
+    "ast_hash": "34deaf950c3c54cc17df758e8195bffc",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/repositorioPrisma.ts": {
+    "mtime": 1798178254.79214,
+    "seen": 1798180372.6025577,
+    "ast_hash": "0174de2ffa8bea7858fec5c466f2ba56",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/rotas.test.ts": {
+    "mtime": 1798180391.8321064,
+    "seen": 1798180726.336082,
+    "ast_hash": "c1267744063005820e7d7505a7ca6be6",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/rotas.ts": {
+    "mtime": 1798178347.248957,
+    "seen": 1798180372.6025622,
+    "ast_hash": "3ee1b89b16c85fe9374223f9b5b28b18",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/servico.ts": {
+    "mtime": 1798178137.6518986,
+    "seen": 1798180372.6025646,
+    "ast_hash": "9341d743f86511bb66446cb6c6f70f71",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/reservas/tarefas.ts": {
+    "mtime": 1798178256.0428443,
+    "seen": 1798180372.602567,
+    "ast_hash": "100d43d5a03d5f3dd1f02c93d6163550",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/index.ts": {
+    "mtime": 1798178586.9074998,
+    "seen": 1798180372.6026247,
+    "ast_hash": "f8b8ccd69b2c3b545f13459e807fe05c",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/ports.ts": {
+    "mtime": 1798178587.3143537,
+    "seen": 1798180372.602627,
+    "ast_hash": "edd1e4a79aa279be16abf1117074b0ea",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/regras.ts": {
+    "mtime": 1798178587.527932,
+    "seen": 1798180372.6026294,
+    "ast_hash": "5b4bfaaf0817ff55a1bfa26e406d0c87",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/repositorioPrisma.ts": {
+    "mtime": 1798178750.2941136,
+    "seen": 1798180372.6026316,
+    "ast_hash": "02312baefeac4228b4037c3900465657",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/rotas.test.ts": {
+    "mtime": 1798180037.4235432,
+    "seen": 1798180372.6026337,
+    "ast_hash": "b99327b20627e78322373dfe3ae42b67",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/rotas.ts": {
+    "mtime": 1798178750.9490428,
+    "seen": 1798180372.6026359,
+    "ast_hash": "d263ec0be97f4cc349beb497058721ef",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/servico.ts": {
+    "mtime": 1798178750.0651643,
+    "seen": 1798180372.602638,
+    "ast_hash": "983f400ba22be229bc7025ca5a91bd46",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/tarefas/tarefas.ts": {
+    "mtime": 1798178587.9883342,
+    "seen": 1798180372.6026402,
+    "ast_hash": "4739e5e68169706f1c4919bab8d37ee5",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/arquivos.ts": {
+    "mtime": 1798177835.2371023,
+    "seen": 1798180372.60343,
+    "ast_hash": "ca9c47cd0b2909ae663b4838eac05126",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/reservas.ts": {
+    "mtime": 1798178586.4615147,
+    "seen": 1798180372.6034915,
+    "ast_hash": "ae4934c7f11760526224e03551e47616",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/tarefas.ts": {
+    "mtime": 1798178344.953452,
+    "seen": 1798180372.6035035,
+    "ast_hash": "b35a5c78905a4180da6132abf3b6ea97",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/compartilhado/pessoas/diretorio.ts": {
+    "mtime": 1798181450.7231352,
+    "seen": 1798206089.3867538,
+    "ast_hash": "08a613626ee84ef3fc2003cd1aad9645",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/compartilhado/pessoas/diretorioPrisma.ts": {
+    "mtime": 1798181450.8803487,
+    "seen": 1798206089.3867579,
+    "ast_hash": "ea2967c37b884d2921d5f44d1aa1b566",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/anexadorFoto.ts": {
+    "mtime": 1798182666.6195314,
+    "seen": 1798206089.3870156,
+    "ast_hash": "e368ffa212f0d742162f1755e97fed32",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/catalogo.ts": {
+    "mtime": 1798182666.3600578,
+    "seen": 1798206089.3870177,
+    "ast_hash": "af898095170e1841b1bf68517bd09535",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/index.ts": {
+    "mtime": 1798181451.3658366,
+    "seen": 1798206089.3870199,
+    "ast_hash": "fc447d779e88ca047e4ff6eea1529852",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/ports.ts": {
+    "mtime": 1798182666.0396006,
+    "seen": 1798206089.3870218,
+    "ast_hash": "ecc528982a972a26d4ad200d7a374640",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/regras.ts": {
+    "mtime": 1798182666.1684062,
+    "seen": 1798206089.3870234,
+    "ast_hash": "b844b02638447cac7c4cdcc8959e5bdb",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/repositorioPrisma.ts": {
+    "mtime": 1798182666.994846,
+    "seen": 1798206089.3870254,
+    "ast_hash": "704b338945fa37e2e9eaddb3d8d8ba02",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/rotas.ts": {
+    "mtime": 1798182667.2639053,
+    "seen": 1798206089.3870273,
+    "ast_hash": "7a30020377ddc0a390a89e1326894207",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/servico.ts": {
+    "mtime": 1798182666.7917573,
+    "seen": 1798206089.387029,
+    "ast_hash": "a913c3a84fc7f8eff514fa371089364a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/comprovantePdf.ts": {
+    "mtime": 1798181530.275574,
+    "seen": 1798206089.3871565,
+    "ast_hash": "8d6da75f63b30d65267f2967e19340d8",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/index.ts": {
+    "mtime": 1798181451.0563312,
+    "seen": 1798206089.3871586,
+    "ast_hash": "7f666c5d4e4108ef65cafe75d3d1073f",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/ports.ts": {
+    "mtime": 1798181620.7237625,
+    "seen": 1798206089.3871605,
+    "ast_hash": "0ccd97cb7c682d671e4d222d9c6d10da",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/regras.ts": {
+    "mtime": 1798181529.3697,
+    "seen": 1798206089.3871624,
+    "ast_hash": "15afda03e76924af8bbf007b1f4e7369",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/repositorioPrisma.ts": {
+    "mtime": 1798181620.7237625,
+    "seen": 1798206089.387164,
+    "ast_hash": "ab74a25e5cf67fc3fbcaa72d9b0e10ef",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/rotas.ts": {
+    "mtime": 1798181817.3260782,
+    "seen": 1798206089.387166,
+    "ast_hash": "cfcabdfbd31de7d460a21d327f8328c7",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/servico.ts": {
+    "mtime": 1798181816.6692066,
+    "seen": 1798206089.3871677,
+    "ast_hash": "f594fd903b7ab42f8ab7539029bf00d4",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/index.ts": {
+    "mtime": 1798181451.566926,
+    "seen": 1798206089.3872602,
+    "ast_hash": "6be2b1d3af357d00d1fbc18228a795dd",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/index.ts": {
+    "mtime": 1798181451.747543,
+    "seen": 1798206089.3872936,
+    "ast_hash": "44f5834afbc84907c4fffded8820d320",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/limitador.ts": {
+    "mtime": 1798182091.1921372,
+    "seen": 1798206089.387296,
+    "ast_hash": "2f45b8950a28a506b076b7e25219fbbb",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/ports.ts": {
+    "mtime": 1798182235.4237936,
+    "seen": 1798206089.3872979,
+    "ast_hash": "16fe3a3025cd1ead9c06e329979a972a",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/repositorioPrisma.ts": {
+    "mtime": 1798182235.5870576,
+    "seen": 1798206089.3872998,
+    "ast_hash": "84d7d704d068318a41f2dadd2c8d2be9",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/rotas.ts": {
+    "mtime": 1798182236.247297,
+    "seen": 1798206089.3873014,
+    "ast_hash": "b689f9829a92db73f9dd14307c2f2cb2",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/servicoCredenciais.ts": {
+    "mtime": 1798182091.4235363,
+    "seen": 1798206089.3873034,
+    "ast_hash": "826f2e08e4d8ba5f3de5cc04f5188392",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/servicoRecursos.ts": {
+    "mtime": 1798182235.4237936,
+    "seen": 1798206089.387305,
+    "ast_hash": "e4bd56b25ab8d98def1eafd01d17fbba",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/servicoWebhooks.ts": {
+    "mtime": 1798182091.8332443,
+    "seen": 1798206089.3873067,
+    "ast_hash": "225bc898ba682cdd6ee073d3bacdc190",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/transporteWebhook.ts": {
+    "mtime": 1798182092.0649924,
+    "seen": 1798206089.3873084,
+    "ast_hash": "985f6a1616d52424575f3ff9c3807352",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/campanhas.ts": {
+    "mtime": 1798181404.1603048,
+    "seen": 1798206089.3881078,
+    "ast_hash": "911015f28b1da2461f9f9932bf3113c1",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/documentos.ts": {
+    "mtime": 1798181816.6682067,
+    "seen": 1798206089.3881233,
+    "ast_hash": "bceec31fdb05ca887d496de647a607ca",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/indicadores.ts": {
+    "mtime": 1798181378.8587518,
+    "seen": 1798206089.3881428,
+    "ast_hash": "36e50b2f7efb14c6956da723c2b448c8",
+    "semantic_hash": ""
+  },
+  "packages/contratos/src/integracoes.ts": {
+    "mtime": 1798182090.6396408,
+    "seen": 1798206089.388147,
+    "ast_hash": "edb712cde3f20413e93547efa7fb4db9",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/__testes__/memoriaPessoas.ts": {
+    "mtime": 1798346680.6623752,
+    "seen": 1798346941.629348,
+    "ast_hash": "0911a5a844370b6149ba97ec1f6eedca",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/composicaoFase2Pessoas.ts": {
+    "mtime": 1798337673.0375547,
+    "seen": 1798339054.8994641,
+    "ast_hash": "0373e70bd2fa643e34886f60ae15d7ef",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/campanhas/rotas.test.ts": {
+    "mtime": 1798338474.8908424,
+    "seen": 1798339054.90008,
+    "ast_hash": "6af1f34f0cb8374b2828ff73d68f8091",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/documentos/rotas.test.ts": {
+    "mtime": 1798338419.9828897,
+    "seen": 1798339054.9007466,
+    "ast_hash": "325ca8dc6532a112ec1e188fe557a307",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/exportador.ts": {
+    "mtime": 1798337572.0835783,
+    "seen": 1798339054.9011118,
+    "ast_hash": "bdb1b17d5703ba8b7e497788ca6f4587",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/ports.ts": {
+    "mtime": 1798337564.5531237,
+    "seen": 1798339054.9011276,
+    "ast_hash": "7d9c98027842ac2dc6fe02fae352f110",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/regras.ts": {
+    "mtime": 1798337566.9047036,
+    "seen": 1798339054.9011352,
+    "ast_hash": "7b7ce7e7a998ff2258f94b1c81b20109",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/repositorioPrisma.ts": {
+    "mtime": 1798337928.5932002,
+    "seen": 1798339054.9011414,
+    "ast_hash": "90f69bfb98147c892dad46000c836bb7",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/rotas.test.ts": {
+    "mtime": 1798338279.213238,
+    "seen": 1798339054.9011483,
+    "ast_hash": "1563de31c6cad08978e824a5de437297",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/rotas.ts": {
+    "mtime": 1798337621.8480804,
+    "seen": 1798339054.9011552,
+    "ast_hash": "39d33629745f73ed64d9dbb635c76d93",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/servico.ts": {
+    "mtime": 1798337923.3248134,
+    "seen": 1798339054.9011614,
+    "ast_hash": "6186baac06fe5bf9846f61cfa3f20534",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/indicadores/tarefas.ts": {
+    "mtime": 1798337623.5246217,
+    "seen": 1798339054.9011686,
+    "ast_hash": "46f2646285152810828289e0783ccc6b",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracoes/rotas.test.ts": {
+    "mtime": 1798338354.149296,
+    "seen": 1798339054.9013493,
+    "ast_hash": "57ef4c887bfc6449ec794c55bc0a95e8",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useCalendarioAgenda.ts": {
+    "mtime": 1798339970.9133644,
+    "seen": 1798341514.2835662,
+    "ast_hash": "c3ef9f85fa3c273e3b1d028aab1e367c",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useUploadMultiplo.ts": {
+    "mtime": 1798339970.1189375,
+    "seen": 1798341514.28363,
+    "ast_hash": "fd1a718c8dea81035c92176bbd76ed49",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/agenda.ts": {
+    "mtime": 1798339951.9637322,
+    "seen": 1798341514.2836626,
+    "ast_hash": "3893e883aac017d3dbf86a98bea53c87",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/eventos.ts": {
+    "mtime": 1798339949.6340034,
+    "seen": 1798341514.283719,
+    "ast_hash": "67555742b682d1694933bb0a24eacafa",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/galerias.ts": {
+    "mtime": 1798339950.4526665,
+    "seen": 1798341514.2837224,
+    "ast_hash": "f6814eccf3cfa4efd56e40b65070706e",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/ideias.ts": {
+    "mtime": 1798339953.830669,
+    "seen": 1798341514.283726,
+    "ast_hash": "d237bd15646d89a5908d6571c022158e",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/agenda/AgendaVisao.vue": {
+    "mtime": 1798340403.8084235,
+    "seen": 1798341514.2839453,
+    "ast_hash": "fb8acf51883bfcf07a142c70b173ee99",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/agenda/ConfiguracoesAgendaVisao.vue": {
+    "mtime": 1798340404.79929,
+    "seen": 1798341514.2839491,
+    "ast_hash": "594bae110ea2c8ad1b95805e661bffc0",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/agenda/ModalAnotacaoAgenda.vue": {
+    "mtime": 1798340130.9543357,
+    "seen": 1798341514.2839525,
+    "ast_hash": "257431a8e2a99ceb7e685d3a82b9d49a",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/agenda/ModalDetalheEventoAgenda.vue": {
+    "mtime": 1798340489.3586304,
+    "seen": 1798341514.2839558,
+    "ast_hash": "484eda51127874319126a7985cfe6bf4",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/agenda/ModalEventoAgenda.vue": {
+    "mtime": 1798340406.119775,
+    "seen": 1798341514.2839592,
+    "ast_hash": "e1dc597481b842d3875e7473374fe94a",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/DetalheEventoVisao.vue": {
+    "mtime": 1798340398.762947,
+    "seen": 1798341514.284197,
+    "ast_hash": "af446f7740d16ab99804347f47614f46",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/DetalheSorteioVisao.vue": {
+    "mtime": 1798340490.5395353,
+    "seen": 1798341514.2842004,
+    "ast_hash": "68cda6068f678e86966daba04ebc8ba4",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/EventosVisao.vue": {
+    "mtime": 1798340025.0521739,
+    "seen": 1798341514.2842038,
+    "ast_hash": "e54c054eae668d3846eaa5a8fdef9701",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/FormularioEventoVisao.vue": {
+    "mtime": 1798340300.4749744,
+    "seen": 1798341514.284207,
+    "ast_hash": "7348b1c20251aa76b7cc2185cd362304",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/MinhasParticipacoesVisao.vue": {
+    "mtime": 1798340031.4052951,
+    "seen": 1798341514.2842104,
+    "ast_hash": "8fec051400f89aeaf462e2c0f3f3d792",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/ModalSorteio.vue": {
+    "mtime": 1798340030.7561991,
+    "seen": 1798341514.284214,
+    "ast_hash": "6d7155168a3e563767ba654adb77c646",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/eventos/SorteiosVisao.vue": {
+    "mtime": 1798340029.3863957,
+    "seen": 1798341514.2842174,
+    "ast_hash": "20ab6434f9616b1aee1ba576d01c883f",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/galerias/ConfiguracoesGaleriasVisao.vue": {
+    "mtime": 1798340491.7075803,
+    "seen": 1798341514.2842205,
+    "ast_hash": "87326ea0ad8e01fbb743b73a349d92e1",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/galerias/DetalheAlbumVisao.vue": {
+    "mtime": 1798340401.9146047,
+    "seen": 1798341514.284224,
+    "ast_hash": "a4836dc352f26b0fd7cd82f1b2cbe3e1",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/galerias/GaleriasVisao.vue": {
+    "mtime": 1798340078.3641174,
+    "seen": 1798341514.2842271,
+    "ast_hash": "5fa01ad9e8c80b934c97853f1f97c289",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/galerias/ModalAlbum.vue": {
+    "mtime": 1798340076.3332326,
+    "seen": 1798341514.2842305,
+    "ast_hash": "19983619fdcd7c4b9c09b52b175afacd",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/galerias/ModalVideo.vue": {
+    "mtime": 1798340077.8526583,
+    "seen": 1798341514.2842338,
+    "ast_hash": "0efbf651ad12e79380ebd345af06373e",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/galerias/VisualizadorFotosModal.vue": {
+    "mtime": 1798340402.8871965,
+    "seen": 1798341514.2842371,
+    "ast_hash": "01e982143e30c830d0bf2b22f8484a12",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/ideias/DetalheCampanhaVisao.vue": {
+    "mtime": 1798340492.351829,
+    "seen": 1798341514.2842405,
+    "ast_hash": "6cd30b9d9a3833d43ba0c889f681e719",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/ideias/DetalheIdeiaVisao.vue": {
+    "mtime": 1798340407.921972,
+    "seen": 1798341514.2842433,
+    "ast_hash": "cd349c8b057a75ff2820c6b876117129",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/ideias/IdeiasVisao.vue": {
+    "mtime": 1798340180.187338,
+    "seen": 1798341514.284247,
+    "ast_hash": "bcfbb02d6bc5cd6e34b5790d6fb9c04b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/ideias/ModalCampanha.vue": {
+    "mtime": 1798340406.7624333,
+    "seen": 1798341514.2842503,
+    "ast_hash": "1456504a9bcc807161b2e11fbceda170",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/ideias/ModalEnviarIdeia.vue": {
+    "mtime": 1798340306.9682643,
+    "seen": 1798341514.2842536,
+    "ast_hash": "9661a8aea0cfdd4a41a38691112703dc",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/wave07.test.ts": {
+    "mtime": 1798340408.5526886,
+    "seen": 1798341514.2845204,
+    "ast_hash": "40e3252ff58ad2460c12f7ffc06a6af4",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useCapacitacao.ts": {
+    "mtime": 1798341578.6615882,
+    "seen": 1798342589.4172702,
+    "ast_hash": "eec9e6c5d0874a90ca6bc9034646d273",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/usePerguntaConhecimento.ts": {
+    "mtime": 1798341577.2767909,
+    "seen": 1798342589.4173017,
+    "ast_hash": "66a02822fa6b916e681d44c29ef49aa2",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/capacitacao.ts": {
+    "mtime": 1798341550.6158264,
+    "seen": 1798342589.417342,
+    "ast_hash": "1d0a0b0744df3c22909c4ed90c554add",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/conhecimento.ts": {
+    "mtime": 1798341550.1880567,
+    "seen": 1798342589.417353,
+    "ast_hash": "c9351cba247b1681c4c5b17ffdd73f6b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/CapacitacaoVisao.vue": {
+    "mtime": 1798341709.7752137,
+    "seen": 1798342589.4175315,
+    "ast_hash": "0ad958d811da51d6a832850946187def",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/CertificadosVisao.vue": {
+    "mtime": 1798341741.6324098,
+    "seen": 1798342589.4175334,
+    "ast_hash": "6274b3a20bf1b67a071b71185d19f570",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/ConfiguracoesCapacitacaoVisao.vue": {
+    "mtime": 1798341768.6180851,
+    "seen": 1798342589.4175353,
+    "ast_hash": "aa92e7f5b21c6886f2cd961f3ccf4257",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/DetalheCursoVisao.vue": {
+    "mtime": 1798341866.5157883,
+    "seen": 1798342589.4175372,
+    "ast_hash": "ee23a305cf87f010da66a77335511494",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/EquipeCapacitacaoVisao.vue": {
+    "mtime": 1798341867.4340358,
+    "seen": 1798342589.4175391,
+    "ast_hash": "68a05914832bcff7124b98838f0df56c",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/FormularioCursoVisao.vue": {
+    "mtime": 1798341710.5281732,
+    "seen": 1798342589.4175413,
+    "ast_hash": "e89b65a30f16df80b2b16196a56a6482",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/ModalCursoRapido.vue": {
+    "mtime": 1798341868.3262558,
+    "seen": 1798342589.4175434,
+    "ast_hash": "6b1bdb6c303e2c4024b868af415a2463",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/TrilhasVisao.vue": {
+    "mtime": 1798341740.724151,
+    "seen": 1798342589.4175453,
+    "ast_hash": "6cba31c55aa4b181166e9a1a7383893b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/capacitacao/VerificarCertificadoVisao.vue": {
+    "mtime": 1798341766.3410175,
+    "seen": 1798342589.4175467,
+    "ast_hash": "379fbcdba50fe308e6ac22ba529130b3",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/conhecimento/ConfiguracoesConhecimentoVisao.vue": {
+    "mtime": 1798341665.8224125,
+    "seen": 1798342589.4175675,
+    "ast_hash": "34fec2dd37f1d9b95fecd3981d96aa5a",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/conhecimento/ConhecimentoVisao.vue": {
+    "mtime": 1798341869.2662282,
+    "seen": 1798342589.4175694,
+    "ast_hash": "328ed1f6e876667aa3316d02265c3cb7",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/conhecimento/DetalheConhecimentoVisao.vue": {
+    "mtime": 1798341664.651575,
+    "seen": 1798342589.417571,
+    "ast_hash": "61ac71d6df275ac895e6ea9f5ed33484",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/conhecimento/FormularioConhecimentoVisao.vue": {
+    "mtime": 1798341630.0130231,
+    "seen": 1798342589.417573,
+    "ast_hash": "fd28482f0684a39c89a185bd92ea2d9b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/conhecimento/ModalPerguntar.vue": {
+    "mtime": 1798341628.4565394,
+    "seen": 1798342589.4175744,
+    "ast_hash": "8147dfa0b4556e3a09ddd6057d30530d",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/wave08.test.ts": {
+    "mtime": 1798342006.096024,
+    "seen": 1798342589.4178214,
+    "ast_hash": "b03e555b171f5aa115d7c913e89e6311",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useConstrutorFluxo.ts": {
+    "mtime": 1798342624.2153852,
+    "seen": 1798343520.596791,
+    "ast_hash": "40131bb12dff66456baf72cd876f290e",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useFormularioRequisicao.ts": {
+    "mtime": 1798342623.5921857,
+    "seen": 1798343520.5968266,
+    "ast_hash": "524b2a354f8fdc419df9c4187c5a89f6",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useReservas.ts": {
+    "mtime": 1798342624.702766,
+    "seen": 1798343520.5969186,
+    "ast_hash": "6b11e3bf63b376d10fc58524babd6e66",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/wave09Fase2.test.ts": {
+    "mtime": 1798342823.8894725,
+    "seen": 1798343520.5969515,
+    "ast_hash": "49a113cc806889f43c38e1413edd91fe",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/requisicoes.ts": {
+    "mtime": 1798342622.5006843,
+    "seen": 1798343520.5972133,
+    "ast_hash": "edb5b0923e610867e66e0c1fdd015f03",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/reservas.ts": {
+    "mtime": 1798342622.9645936,
+    "seen": 1798343520.5972202,
+    "ast_hash": "8184db2ee771f7a52ac5858e47d582a9",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/AbrirRequisicaoVisao.vue": {
+    "mtime": 1798342905.774138,
+    "seen": 1798343520.5987678,
+    "ast_hash": "2e2443ad41dd8dd900663b151cd8d861",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/CamposDinamicosRequisicao.vue": {
+    "mtime": 1798343018.0135038,
+    "seen": 1798343520.5987744,
+    "ast_hash": "f7e57eefab29e93d3a777649d7609cf4",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/ConfiguracoesRequisicoesVisao.vue": {
+    "mtime": 1798343018.5758395,
+    "seen": 1798343520.5987809,
+    "ast_hash": "2641d9d4b95aae29949fc52ea4885669",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/ConstrutorFluxoVisao.vue": {
+    "mtime": 1798343019.8974655,
+    "seen": 1798343520.598787,
+    "ast_hash": "419569d40736ed594966210d387f6245",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/DelegacoesVisao.vue": {
+    "mtime": 1798343021.123063,
+    "seen": 1798343520.598794,
+    "ast_hash": "fe653b31e82fd6641a9aaa61ac722383",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/DetalheRequisicaoVisao.vue": {
+    "mtime": 1798343021.9752176,
+    "seen": 1798343520.5988014,
+    "ast_hash": "2e2fae021bb8112c83fd1c658204bb96",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/RelatorioFluxoVisao.vue": {
+    "mtime": 1798342922.667541,
+    "seen": 1798343520.598808,
+    "ast_hash": "84d7c1801ed54ea430acf3b08788b1ac",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/requisicoes/RequisicoesVisao.vue": {
+    "mtime": 1798342903.6805873,
+    "seen": 1798343520.598815,
+    "ast_hash": "69c3b9943b4d431274b9ecdc4231964b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/reservas/ConfiguracoesReservasVisao.vue": {
+    "mtime": 1798343022.6897278,
+    "seen": 1798343520.5988214,
+    "ast_hash": "351d31cd24879e280e9ac34f0c866c1f",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/reservas/DetalheRecursoVisao.vue": {
+    "mtime": 1798342938.7796528,
+    "seen": 1798343520.5988276,
+    "ast_hash": "08262dcd034a6924637ddfdda5f6e145",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/reservas/MinhasReservasVisao.vue": {
+    "mtime": 1798342939.6698823,
+    "seen": 1798343520.5988336,
+    "ast_hash": "79d4a18ec371760d272a32c9e127c4c8",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/reservas/PainelReservasVisao.vue": {
+    "mtime": 1798342941.7732754,
+    "seen": 1798343520.59884,
+    "ast_hash": "1f5e5ad32dc082db4924e9a71d305a96",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/reservas/ReservasVisao.vue": {
+    "mtime": 1798342937.7386503,
+    "seen": 1798343520.5988493,
+    "ast_hash": "1fd9e206a544e850f5853553153143f3",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useArquivos.ts": {
+    "mtime": 1798343611.869838,
+    "seen": 1798344785.557598,
+    "ast_hash": "35f6b7642e1bf05cd63f3f206824d39f",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useCampanhas.ts": {
+    "mtime": 1798343613.347376,
+    "seen": 1798344785.5576255,
+    "ast_hash": "8baa7301746bf4dad0bf69366c663c01",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useDocumentos.ts": {
+    "mtime": 1798343612.8443031,
+    "seen": 1798344785.557651,
+    "ast_hash": "174e73943c4b826a7339d3f25a43a99b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useIndicadores.ts": {
+    "mtime": 1798343614.0231638,
+    "seen": 1798344785.5577192,
+    "ast_hash": "748d743f54187575e9b135544454d2e4",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useIntegracoes.ts": {
+    "mtime": 1798343614.6114867,
+    "seen": 1798344785.5577269,
+    "ast_hash": "e3fcc23643c4f2858d6b81aafa67ff7e",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/useTarefas.ts": {
+    "mtime": 1798343611.1615994,
+    "seen": 1798344785.5578125,
+    "ast_hash": "b6995929b21209ce4855be6fa8cd809f",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/composables/wave10.test.ts": {
+    "mtime": 1798343933.7356837,
+    "seen": 1798344785.557875,
+    "ast_hash": "7b0bc4bb13cfa23515e62eccb26cdeaa",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/arquivos.ts": {
+    "mtime": 1798343591.741229,
+    "seen": 1798344785.5579603,
+    "ast_hash": "d81d3bae0b5f86496cb73115581dfd63",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/campanhas.ts": {
+    "mtime": 1798343593.6107705,
+    "seen": 1798344785.5580008,
+    "ast_hash": "46634be1947bc5ffb7e6fdf0d3556b01",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/documentos.ts": {
+    "mtime": 1798343592.9857934,
+    "seen": 1798344785.5580828,
+    "ast_hash": "43438d0fa1b0fe52197903d7f4e00259",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/indicadores.ts": {
+    "mtime": 1798343594.0760355,
+    "seen": 1798344785.5581398,
+    "ast_hash": "8250f49cebab4c8674b69277086fee2d",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/integracoes.ts": {
+    "mtime": 1798343594.8664818,
+    "seen": 1798344785.5581634,
+    "ast_hash": "405e15c3477b9e1c8a1b59d6e3c4aca1",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/servicos/tarefas.ts": {
+    "mtime": 1798343590.3581653,
+    "seen": 1798344785.5582583,
+    "ast_hash": "24d7e778a794259e9bd978379fe630a9",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/admin/integracoes/IntegracoesVisao.vue": {
+    "mtime": 1798344032.4409816,
+    "seen": 1798344785.558614,
+    "ast_hash": "87a8dde7b676a96bbaa4b5b8e87f939f",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/arquivos/ArquivosVisao.vue": {
+    "mtime": 1798343760.1353376,
+    "seen": 1798344785.5586982,
+    "ast_hash": "44617ae7adf9f56558efb66d418e10c5",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/arquivos/ModalLinkArquivo.vue": {
+    "mtime": 1798344033.3637407,
+    "seen": 1798344785.5587068,
+    "ast_hash": "0a0a6271ea1e8694c78b1c7bebca75b0",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/arquivos/ModalPermissoesArquivo.vue": {
+    "mtime": 1798344154.9922338,
+    "seen": 1798344785.5587144,
+    "ast_hash": "75c8218c2425a045268e7553313cc589",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/arquivos/ModalPreVisualizacaoArquivo.vue": {
+    "mtime": 1798343757.5941818,
+    "seen": 1798344785.5587227,
+    "ast_hash": "b6232d53d8237176a628c897ac69179c",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/arquivos/ModalVersoesArquivo.vue": {
+    "mtime": 1798343758.2014678,
+    "seen": 1798344785.5587308,
+    "ast_hash": "a576076c54fe5b0e0ccc7f20440eaf4b",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/campanhas/CampanhasVisao.vue": {
+    "mtime": 1798343845.0158455,
+    "seen": 1798344785.5588894,
+    "ast_hash": "a81b0d75881690e104408de0b8a1b8f2",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/campanhas/ModalAutomacao.vue": {
+    "mtime": 1798344155.878085,
+    "seen": 1798344785.5588994,
+    "ast_hash": "2f3d3c069924d0784e14a470bda297a6",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/campanhas/ModalCampanhaCalendario.vue": {
+    "mtime": 1798344036.5028179,
+    "seen": 1798344785.5589094,
+    "ast_hash": "4bac7e887bbbbe9b057d832f0a416668",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/documentos/DetalheDocumentoVisao.vue": {
+    "mtime": 1798343807.1198456,
+    "seen": 1798344785.559169,
+    "ast_hash": "2bfa2bef337bc9d68045d374e7d96b74",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/documentos/DocumentosVisao.vue": {
+    "mtime": 1798344063.6044426,
+    "seen": 1798344785.559174,
+    "ast_hash": "442e47ed328edf110b22e208a02ecda8",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/documentos/ModalDocumento.vue": {
+    "mtime": 1798344084.5605516,
+    "seen": 1798344785.5591786,
+    "ast_hash": "961175fde45688a0331f71dc19cc8327",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/documentos/RelatorioAssinaturasVisao.vue": {
+    "mtime": 1798344159.6608772,
+    "seen": 1798344785.5591862,
+    "ast_hash": "92f8b4c2c3eefc2cfdc92b9e46e6ec7a",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/indicadores/IndicadoresVisao.vue": {
+    "mtime": 1798343877.5766275,
+    "seen": 1798344785.5595155,
+    "ast_hash": "3f87c1d9902c2bd143c1f84aee2cca86",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/indicadores/ModalRelatorioAgendado.vue": {
+    "mtime": 1798344156.834902,
+    "seen": 1798344785.559521,
+    "ast_hash": "f9f35b5e6c8690fd67cefe459e1c668c",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/tarefas/AreaTarefasVisao.vue": {
+    "mtime": 1798343714.525984,
+    "seen": 1798344785.5601664,
+    "ast_hash": "0afe4a5559ea4b4e11566bdc651b3981",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/tarefas/DetalheTarefaVisao.vue": {
+    "mtime": 1798344061.890313,
+    "seen": 1798344785.560175,
+    "ast_hash": "97fdd8d9250f0517526ac5f415d7cdeb",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/tarefas/ModalAreaTarefa.vue": {
+    "mtime": 1798344157.6912575,
+    "seen": 1798344785.5601823,
+    "ast_hash": "807aed11f60430b504347a24d203e392",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/tarefas/ModalTarefa.vue": {
+    "mtime": 1798344158.0684004,
+    "seen": 1798344785.56019,
+    "ast_hash": "d8f1b959991814ff5d97d7b00bf5269c",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/tarefas/QuadroKanban.vue": {
+    "mtime": 1798343657.5735679,
+    "seen": 1798344785.5601974,
+    "ast_hash": "5ea622816fbdd79872961a11562cffb8",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/tarefas/TarefasVisao.vue": {
+    "mtime": 1798344062.6977296,
+    "seen": 1798344785.5602016,
+    "ast_hash": "21d0108432559ae05363ee7cfdb7f764",
+    "semantic_hash": ""
+  },
+  "master-intra-api/src/modulos/integracaoFase2.test.ts": {
+    "mtime": 1798344935.689539,
+    "seen": 1798346571.4227433,
+    "ast_hash": "4a1d05a8775d643f3bc023ca9edbfaa3",
+    "semantic_hash": ""
+  },
+  "master-intra-web/src/visoes/wave11Fase2.test.ts": {
+    "mtime": 1798345204.7106414,
+    "seen": 1798346571.4261117,
+    "ast_hash": "3dfe712909527440bd4dc9c44c09fc74",
     "semantic_hash": ""
   }
 }

@@ -59,7 +59,28 @@ Criados nas duas empresas pela própria API, com o papel de runtime.
 | CA-05 | `[CA-05] Pesquisa anônima de turno`, com votos de `gestor`, `dpo` e `rh` | O resultado não mostra quem votou; `colaborador` ainda pode votar |
 | CA-08 | `[CA-08] Pedido fictício de acesso aos dados`, aberto por `colaborador` | `dpo` vê o protocolo e o prazo |
 
-CA-02, CA-03, CA-06 e CA-07 são de fases futuras e não têm massa de testes.
+## Cenários e dados da Fase 2
+
+Criados nas duas empresas (`empresa-a-teste` e `empresa-b-teste`) pelo mesmo `npm run seed:test --prefix master-intra-api`, reutilizando as mesmas 15 contas fictícias (todas usam `SEED_TEST_PASSWORD`, sem senhas gravadas).
+
+| Módulo | Registros fictícios | Como conferir |
+|---|---|---|
+| Eventos e sorteios | `Encontro de integração` (2 vagas, lista de espera), `Sorteio de livros` (aberto) e `Sorteio de vale-cultura` (realizado) | `colaborador` e `gestor` confirmados; `rh` em espera |
+| Galerias | Álbum `Semana de integração` e vídeo `Boas-vindas em vídeo` | Pedido de remoção de `colaborador` pendente para `comunicacao` |
+| Requisições (CA-02) | Fluxo `Compra de material (teste)` (superior, diretoria, compras) e requisições em andamento/devolvida | `gestor` aprova/devolve com justificativa |
+| Reservas (CA-03) | `Sala de reunião 1 (teste)` e `Veículo compartilhado (teste)` | Disputa de horário e aprovação pelo responsável |
+| Agenda | `Reunião de equipe`, `Reunião semanal de Operações` e feriado `Confraternização Universal` | Disponibilidade e convites |
+| Ideias | Ideias `Impressão frente e verso por padrão` e `Canecas no lugar de copos descartáveis` | Votos, critérios e avaliação |
+| Base de conhecimento | Artigos/manuais da área inicial e perguntas | Sugestões, versões e aprovação |
+| Capacitação | Curso com módulo `Fundamentos` e avaliação final (nota mínima 70) | Matrícula, tentativas e certificado público |
+| Tarefas | Área `Organização do almoxarifado (teste)` e tarefas (`Inventariar as prateleiras`, `Comprar etiquetas`, etc.) | Quadro Kanban, subtarefas e horas |
+| Arquivos | Pastas hierárquicas, `logotipo-ficticio.png` (2 versões) e pasta `Rascunhos antigos` na lixeira | Herança de permissões, busca e restauração |
+| Documentos (CA-06) | `Política de uso de equipamentos (teste)` | Abertura obrigatória, assinatura e comprovante |
+| Campanhas | Automações `Tempo de casa (teste)` e `Campanhas anuais (teste)` (`Mês da saúde (teste)`) | Pré-visualização e calendário |
+| Indicadores | Painel `Adesão mensal (teste)` | Supressão de grupo `< 5` e visão do gestor |
+| Integrações | Credencial `Folha de pagamento (teste)` e webhook `Aviso de requisição (teste)` | OAuth2 `client_credentials` e entrega assinada |
+
+CA-07 é da Fase 3 (holerite) e não tem massa de testes.
 
 ## Salvaguardas
 

@@ -148,6 +148,23 @@ export const TipoConteudo = {
   PAGINA_INSTITUCIONAL: 'PAGINA_INSTITUCIONAL',
   BANNER: 'BANNER',
   COMENTARIO: 'COMENTARIO',
+  EVENTO: 'EVENTO',
+  SORTEIO: 'SORTEIO',
+  ALBUM: 'ALBUM',
+  VIDEO: 'VIDEO',
+  CAMPANHA_IDEIA: 'CAMPANHA_IDEIA',
+  IDEIA: 'IDEIA',
+  ITEM_CONHECIMENTO: 'ITEM_CONHECIMENTO',
+  RESPOSTA_CONHECIMENTO: 'RESPOSTA_CONHECIMENTO',
+  CURSO: 'CURSO',
+  FLUXO: 'FLUXO',
+  REQUISICAO: 'REQUISICAO',
+  RECURSO: 'RECURSO',
+  RESERVA: 'RESERVA',
+  TAREFA: 'TAREFA',
+  ARQUIVO: 'ARQUIVO',
+  DOCUMENTO: 'DOCUMENTO',
+  AUTOMACAO_PUBLICACAO: 'AUTOMACAO_PUBLICACAO',
 } as const;
 export type TipoConteudo = ValorDe<typeof TipoConteudo>;
 
@@ -190,6 +207,7 @@ export const ChaveParametro = {
   PAINEIS_INICIO: 'PAINEIS_INICIO',
   LINKS_APLICATIVO: 'LINKS_APLICATIVO',
   MODERACAO_SOCIAL: 'MODERACAO_SOCIAL',
+  BASE_CONHECIMENTO: 'BASE_CONHECIMENTO',
 } as const;
 export type ChaveParametro = ValorDe<typeof ChaveParametro>;
 
@@ -409,6 +427,15 @@ export type FiltroAniversariantes = ValorDe<typeof FiltroAniversariantes>;
 export const TipoPendencia = {
   COMUNICADO: 'COMUNICADO',
   AVISO: 'AVISO',
+  EVENTO: 'EVENTO',
+  CONVITE_AGENDA: 'CONVITE_AGENDA',
+  IDEIA: 'IDEIA',
+  CONHECIMENTO: 'CONHECIMENTO',
+  CURSO: 'CURSO',
+  REQUISICAO: 'REQUISICAO',
+  RESERVA: 'RESERVA',
+  TAREFA: 'TAREFA',
+  DOCUMENTO: 'DOCUMENTO',
 } as const;
 export type TipoPendencia = ValorDe<typeof TipoPendencia>;
 

@@ -12,6 +12,7 @@ import {
   provedorPendenciasComunicados,
   ServicoPaginaInicial,
   type FonteMenuInicio,
+  type ProvedorPendencias,
 } from './modulos/inicio/paginaInicial.js';
 import type { RepositorioFichaMedica, RepositorioPerfil, SolicitanteLgpd } from './modulos/perfil/ports.js';
 import { ServicoPerfil } from './modulos/perfil/servico.js';
@@ -34,6 +35,8 @@ export interface PortsWave06 {
   comunicacao: Pick<ServicosComunicacao, 'comunicados' | 'avisos'>;
   enquetes?: CriadorEnquetes;
   contatos?: FonteContatosExternos;
+  /** Pendências dos módulos da Fase 2 (RF-INI-11). */
+  provedores?: readonly ProvedorPendencias[];
   repos: {
     perfil: RepositorioPerfil;
     fichaMedica: RepositorioFichaMedica;
@@ -80,7 +83,7 @@ export function comporServicosWave06(p: PortsWave06): ServicosWave06 {
       verificador: p.verificador,
       parametros: p.parametros,
       atividades: social,
-      provedores: [provedorPendenciasComunicados(p.comunicacao.comunicados), provedorPendenciasAvisos(p.comunicacao.avisos)],
+      provedores: [provedorPendenciasComunicados(p.comunicacao.comunicados), provedorPendenciasAvisos(p.comunicacao.avisos), ...(p.provedores ?? [])],
     }),
   };
 }

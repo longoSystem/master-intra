@@ -19,6 +19,8 @@ import { gerarIdRequisicao, registrarCabecalhoIdRequisicao } from './compartilha
 import { registrarTratadorErros } from './compartilhado/http/tratadorErros.js';
 import { opcoesLogger } from './compartilhado/utilitarios/logger.js';
 import { registrarModulos } from './modulos/index.js';
+import { moduloDaRota } from './modulos/indicadores/regras.js';
+import { SEGURANCA_OPENAPI } from './modulos/integracoes/rotas.js';
 
 export const PREFIXO_API = '/api/v1';
 export const VERSAO_API = '0.1.0';
@@ -59,11 +61,12 @@ export async function construirAplicacao({ ambiente, silenciarLogs = false, serv
     limits: { fileSize: ambiente.UPLOAD_MAX_MB * 1024 * 1024, files: 10 },
   });
 
-  // RNF-MAN-05: documentação OpenAPI.
+  // RNF-MAN-05 / RF-API-10: documentação OpenAPI com esquemas de segurança.
   await app.register(swagger, {
     openapi: {
       info: { title: 'MasterIntra API', version: VERSAO_API },
       servers: ambiente.API_PUBLIC_URL ? [{ url: ambiente.API_PUBLIC_URL }] : [],
+      components: { securitySchemes: SEGURANCA_OPENAPI },
     },
     transform: jsonSchemaTransform,
   });
@@ -80,6 +83,17 @@ export async function construirAplicacao({ ambiente, silenciarLogs = false, serv
       await encerrar?.();
     });
   }
+
+  // RF-IND-01: registro leve de acessos por usuário, dia e módulo.
+  app.addHook('onResponse', async (req, res) => {
+    const ator = req.usuarioAutenticado;
+    if (!ator || res.statusCode >= 500) return;
+    const modulo = moduloDaRota(req.url);
+    if (!modulo) return;
+    void servicosAplicacao.fase2Pessoas.indicadores
+      .registrarAcesso(ator.empresaId, ator.usuarioId, modulo, null, null)
+      .catch(() => {});
+  });
 
   // RNF-INT-02: todas as rotas sob /api/v1, sem extensão.
   await app.register(registrarModulos, { prefix: PREFIXO_API, servicos: servicosAplicacao });

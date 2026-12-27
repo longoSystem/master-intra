@@ -3,6 +3,7 @@ import type { UsuarioAutenticado } from '../../compartilhado/autorizacao/tipos.j
 import type { VerificadorModulo } from '../../compartilhado/http/guardas.js';
 import type { Relogio, UnidadeTrabalho } from '../../compartilhado/ports/index.js';
 import type { FontePerfilVisibilidade } from '../../compartilhado/visibilidade/servicoVisibilidade.js';
+import type { ContadorConvites } from '../agenda/ports.js';
 import type { RepositorioNotificacoes } from '../notificacoes/ports.js';
 import type { FonteContadoresInicio } from './ports.js';
 
@@ -12,6 +13,7 @@ export class ServicoInicio {
     private readonly uow: UnidadeTrabalho,
     private readonly fonte: FonteContadoresInicio,
     private readonly notificacoes: RepositorioNotificacoes,
+    private readonly convitesAgenda: ContadorConvites,
     private readonly perfis: FontePerfilVisibilidade,
     private readonly verificador: VerificadorModulo,
     private readonly relogio: Relogio,
@@ -29,8 +31,10 @@ export class ServicoInicio {
         const notificacoes = this.verificador.podeNoModulo(ator, ModuloCodigo.NOT, AcaoPermissao.PROPRIOS)
           ? await this.notificacoes.contarNaoLidas(ctx, ator.usuarioId)
           : 0;
-        // Agenda (AGE) é módulo da Fase 2: contador fixo em 0 até a sua entrega.
-        return { avisos, agenda: 0, notificacoes };
+        const agenda = this.verificador.podeNoModulo(ator, ModuloCodigo.AGE, AcaoPermissao.PROPRIOS)
+          ? await this.convitesAgenda.contar(ctx, ator.usuarioId, this.relogio.agora())
+          : 0;
+        return { avisos, agenda, notificacoes };
       },
       { usuarioId: ator.usuarioId },
     );

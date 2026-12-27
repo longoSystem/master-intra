@@ -84,7 +84,7 @@ const MATRIZ_3_3: readonly LinhaMatriz[] = [
 ];
 
 /**
- * Linhas COMPLEMENTARES (fora da matriz 3.3) para módulos da Fase 1 que a matriz
+ * Linhas COMPLEMENTARES (fora da matriz 3.3) para módulos das Fases 1 e 2 que a matriz
  * não lista. Decisão de projeto revisável pelo administrador de cada empresa.
  */
 const MATRIZ_COMPLEMENTAR: readonly LinhaMatriz[] = [
@@ -95,6 +95,10 @@ const MATRIZ_COMPLEMENTAR: readonly LinhaMatriz[] = [
   [ModuloCodigo.SOF, 'GERAL', 'V', 'V', 'V', 'V', 'G', '-'],
   [ModuloCodigo.ANI, 'GERAL', 'VC', 'VC', 'VC', 'VC', 'G', '-'],
   [ModuloCodigo.EST, 'GERAL', 'V', 'V', 'V', 'G', 'G', '-'],
+  [ModuloCodigo.IDE, 'GERAL', 'VC', 'VC', 'G', 'VC', 'G', '-'],
+  [ModuloCodigo.ARQ, 'GERAL', 'VC', 'VC', 'VC', 'VC', 'G', '-'],
+  [ModuloCodigo.CPA, 'GERAL', '-', '-', 'G', 'V', 'G', '-'],
+  [ModuloCodigo.API, 'GERAL', '-', '-', '-', '-', 'G', '-'],
 ];
 
 /** Permissões de perfis que não aparecem como coluna na matriz 3.3. */
@@ -254,11 +258,11 @@ export interface ModuloConfiguracaoCatalogo {
   rotulo: string;
 }
 
-/** Fase 1 ativa; Fases 2 e 3 cadastradas e inativas. */
+/** Fases 1 e 2 ativas; Fase 3 cadastrada e inativa. */
 export const MODULOS_CONFIGURACAO_PADRAO: readonly ModuloConfiguracaoCatalogo[] = Object.values(MODULOS).map(
   (modulo, indice) => ({
     codigo: modulo.codigo,
-    ativo: modulo.fase === 1,
+    ativo: modulo.fase <= 2,
     cor: COR_POR_AREA[modulo.area],
     icone: ICONE_POR_MODULO[modulo.codigo],
     ordem: (indice + 1) * 10,

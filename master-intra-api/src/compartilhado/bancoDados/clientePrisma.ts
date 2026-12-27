@@ -12,5 +12,7 @@ export function criarClientePrisma(url: string): PrismaClient {
     // imprimiriam no stdout os argumentos da consulta (nome, e-mail…) sem redação.
     log: ['warn'],
     errorFormat: 'minimal',
+    // Tarefas da fila rodam na transação do worker e incluem webhook, e-mail e importação em lote.
+    transactionOptions: { timeout: 60_000 },
   });
 }

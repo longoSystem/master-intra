@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / ".alethe" / "last-run.log"
-COMMANDS: list[str] = ["npx tsc --noEmit"]
+COMMANDS: list[str] = ["npm run typecheck"]
 TIMEOUT_S = 900
 TAIL = 30
 

@@ -30,6 +30,8 @@ export interface UsuarioAutenticado {
 export interface MetadadosRequisicao {
   idRequisicao: string;
   ipHash: string | null;
+  /** Presente quando a requisição veio da API de integração. */
+  credencialApiId?: Id;
 }
 
 export function ehAdministrador(perfis: readonly Pick<PerfilAtribuido, 'codigo'>[]): boolean {

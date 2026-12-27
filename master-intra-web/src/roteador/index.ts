@@ -6,6 +6,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** Rota acessível sem login (login, recuperação de senha). */
     publica?: boolean;
+    /** Permite acesso à rota pública mesmo quando já autenticado (ex.: verificação de certificado). */
+    permitirAutenticado?: boolean;
     /** Rota de passo obrigatório (troca de senha / termos): exige login, mas não os próprios bloqueios. */
     etapaObrigatoria?: 'senha' | 'termos';
     /** Permissão exigida; sem ela, mostra a mesma tela de não encontrado (CA-04). */
@@ -70,6 +72,61 @@ const rotas: RouteRecordRaw[] = [
       { path: 'contatos', name: 'contatos', component: () => import('@/visoes/contatos/ContatosVisao.vue'), meta: { permissao: { modulo: 'CTT' } } },
       { path: 'softwares/configuracoes', name: 'softwares-configuracoes', component: () => import('@/visoes/softwares/ConfiguracoesSoftwaresVisao.vue'), meta: { permissao: { modulo: 'SOF', acao: 'GERENCIAR' } } },
       { path: 'softwares', name: 'softwares', component: () => import('@/visoes/softwares/SoftwaresVisao.vue'), meta: { permissao: { modulo: 'SOF' } } },
+      // Wave 07 (Fase 2 Conteúdo): Eventos e sorteios, Galerias, Agenda e Caixa de ideias.
+      { path: 'eventos/novo', name: 'evento-novo', component: () => import('@/visoes/eventos/FormularioEventoVisao.vue'), meta: { permissao: { modulo: 'EVE', acao: 'CRIAR' } } },
+      { path: 'eventos/:id(\\d+)/editar', name: 'evento-editar', component: () => import('@/visoes/eventos/FormularioEventoVisao.vue'), meta: { permissao: { modulo: 'EVE' } } },
+      { path: 'eventos/:id(\\d+)', name: 'evento-detalhe', component: () => import('@/visoes/eventos/DetalheEventoVisao.vue'), meta: { permissao: { modulo: 'EVE' } } },
+      { path: 'eventos/sorteios/:id(\\d+)', name: 'sorteio-detalhe', component: () => import('@/visoes/eventos/DetalheSorteioVisao.vue'), meta: { permissao: { modulo: 'EVE' } } },
+      { path: 'eventos/sorteios', name: 'eventos-sorteios', component: () => import('@/visoes/eventos/SorteiosVisao.vue'), meta: { permissao: { modulo: 'EVE' } } },
+      { path: 'eventos/participacoes', name: 'eventos-participacoes', component: () => import('@/visoes/eventos/MinhasParticipacoesVisao.vue'), meta: { permissao: { modulo: 'EVE' } } },
+      { path: 'eventos', name: 'eventos', component: () => import('@/visoes/eventos/EventosVisao.vue'), meta: { permissao: { modulo: 'EVE' } } },
+      { path: 'galerias/configuracoes', name: 'galerias-configuracoes', component: () => import('@/visoes/galerias/ConfiguracoesGaleriasVisao.vue'), meta: { permissao: { modulo: 'GAL', acao: 'GERENCIAR' } } },
+      { path: 'galerias/albuns/:id(\\d+)', name: 'galeria-album', component: () => import('@/visoes/galerias/DetalheAlbumVisao.vue'), meta: { permissao: { modulo: 'GAL' } } },
+      { path: 'galerias/videos', name: 'galerias-videos', component: () => import('@/visoes/galerias/GaleriasVisao.vue'), meta: { permissao: { modulo: 'GAL' } } },
+      { path: 'galerias', name: 'galerias', component: () => import('@/visoes/galerias/GaleriasVisao.vue'), meta: { permissao: { modulo: 'GAL' } } },
+      { path: 'agenda/configuracoes', name: 'agenda-configuracoes', component: () => import('@/visoes/agenda/ConfiguracoesAgendaVisao.vue'), meta: { permissao: { modulo: 'AGE', acao: 'PROPRIOS' } } },
+      { path: 'agenda', name: 'agenda', component: () => import('@/visoes/agenda/AgendaVisao.vue'), meta: { permissao: { modulo: 'AGE', acao: 'PROPRIOS' } } },
+      { path: 'ideias/campanhas/:id(\\d+)', name: 'ideia-campanha', component: () => import('@/visoes/ideias/DetalheCampanhaVisao.vue'), meta: { permissao: { modulo: 'IDE' } } },
+      { path: 'ideias/:id(\\d+)', name: 'ideia-detalhe', component: () => import('@/visoes/ideias/DetalheIdeiaVisao.vue'), meta: { permissao: { modulo: 'IDE' } } },
+      { path: 'ideias/:secao(minhas|acompanhar)?', name: 'ideias', component: () => import('@/visoes/ideias/IdeiasVisao.vue'), meta: { permissao: { modulo: 'IDE' } } },
+      // Wave 08 (Fase 2 Conhecimento): Base de conhecimento e Capacitação.
+      { path: 'base-conhecimento/novo/:tipo(artigo|manual|video|fluxo)', name: 'conhecimento-novo', component: () => import('@/visoes/conhecimento/FormularioConhecimentoVisao.vue'), meta: { permissao: { modulo: 'BAS', acao: 'CRIAR' } } },
+      { path: 'base-conhecimento/configuracoes', name: 'conhecimento-configuracoes', component: () => import('@/visoes/conhecimento/ConfiguracoesConhecimentoVisao.vue'), meta: { permissao: { modulo: 'BAS', acao: 'GERENCIAR' } } },
+      { path: 'base-conhecimento/:id(\\d+)/editar', name: 'conhecimento-editar', component: () => import('@/visoes/conhecimento/FormularioConhecimentoVisao.vue'), meta: { permissao: { modulo: 'BAS', acao: 'CRIAR' } } },
+      { path: 'base-conhecimento/:id(\\d+)', name: 'conhecimento-detalhe', component: () => import('@/visoes/conhecimento/DetalheConhecimentoVisao.vue'), meta: { permissao: { modulo: 'BAS' } } },
+      { path: 'base-conhecimento', name: 'conhecimento', component: () => import('@/visoes/conhecimento/ConhecimentoVisao.vue'), meta: { permissao: { modulo: 'BAS' } } },
+      { path: 'capacitacao/cursos/novo', name: 'capacitacao-curso-novo', component: () => import('@/visoes/capacitacao/FormularioCursoVisao.vue'), meta: { permissao: { modulo: 'CAP', acao: 'GERENCIAR' } } },
+      { path: 'capacitacao/cursos/:id(\\d+)/editar', name: 'capacitacao-curso-editar', component: () => import('@/visoes/capacitacao/FormularioCursoVisao.vue'), meta: { permissao: { modulo: 'CAP', acao: 'GERENCIAR' } } },
+      { path: 'capacitacao/cursos/:id(\\d+)', name: 'capacitacao-curso', component: () => import('@/visoes/capacitacao/DetalheCursoVisao.vue'), meta: { permissao: { modulo: 'CAP' } } },
+      { path: 'capacitacao/trilhas', name: 'capacitacao-trilhas', component: () => import('@/visoes/capacitacao/TrilhasVisao.vue'), meta: { permissao: { modulo: 'CAP' } } },
+      { path: 'capacitacao/certificados', name: 'capacitacao-certificados', component: () => import('@/visoes/capacitacao/CertificadosVisao.vue'), meta: { permissao: { modulo: 'CAP' } } },
+      { path: 'capacitacao/equipe', name: 'capacitacao-equipe', component: () => import('@/visoes/capacitacao/EquipeCapacitacaoVisao.vue'), meta: { permissao: { modulo: 'CAP' } } },
+      { path: 'capacitacao/configuracoes', name: 'capacitacao-configuracoes', component: () => import('@/visoes/capacitacao/ConfiguracoesCapacitacaoVisao.vue'), meta: { permissao: { modulo: 'CAP', acao: 'GERENCIAR' } } },
+      { path: 'capacitacao', name: 'capacitacao', component: () => import('@/visoes/capacitacao/CapacitacaoVisao.vue'), meta: { permissao: { modulo: 'CAP' } } },
+      // Wave 09 (Fase 2 Operacional): Requisições e Reserva de recursos.
+      { path: 'requisicoes/nova', name: 'requisicao-nova', component: () => import('@/visoes/requisicoes/AbrirRequisicaoVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'requisicoes/delegacoes', name: 'requisicoes-delegacoes', component: () => import('@/visoes/requisicoes/DelegacoesVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'requisicoes/configuracoes', name: 'requisicoes-configuracoes', component: () => import('@/visoes/requisicoes/ConfiguracoesRequisicoesVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'requisicoes/construtor/:id(\\d+)', name: 'requisicao-construtor', component: () => import('@/visoes/requisicoes/ConstrutorFluxoVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'requisicoes/fluxos/:id(\\d+)', name: 'requisicao-fluxo-relatorio', component: () => import('@/visoes/requisicoes/RelatorioFluxoVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'requisicoes/:id(\\d+)', name: 'requisicao-detalhe', component: () => import('@/visoes/requisicoes/DetalheRequisicaoVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'requisicoes', name: 'requisicoes', component: () => import('@/visoes/requisicoes/RequisicoesVisao.vue'), meta: { permissao: { modulo: 'REQ', acao: 'CRIAR' } } },
+      { path: 'reservas/recursos/:id(\\d+)', name: 'reserva-recurso', component: () => import('@/visoes/reservas/DetalheRecursoVisao.vue'), meta: { permissao: { modulo: 'RES', acao: 'PROPRIOS' } } },
+      { path: 'reservas/minhas', name: 'reservas-minhas', component: () => import('@/visoes/reservas/MinhasReservasVisao.vue'), meta: { permissao: { modulo: 'RES', acao: 'PROPRIOS' } } },
+      { path: 'reservas/painel', name: 'reservas-painel', component: () => import('@/visoes/reservas/PainelReservasVisao.vue'), meta: { permissao: { modulo: 'RES', acao: 'PROPRIOS' } } },
+      { path: 'reservas/configuracoes', name: 'reservas-configuracoes', component: () => import('@/visoes/reservas/ConfiguracoesReservasVisao.vue'), meta: { permissao: { modulo: 'RES', acao: 'GERENCIAR' } } },
+      { path: 'reservas', name: 'reservas', component: () => import('@/visoes/reservas/ReservasVisao.vue'), meta: { permissao: { modulo: 'RES', acao: 'PROPRIOS' } } },
+      // Wave 10 (Fase 2): Tarefas, Arquivos, Documentos, Campanhas automáticas, Indicadores e Integrações.
+      { path: 'tarefas/areas/:id(\\d+)', name: 'tarefas-area', component: () => import('@/visoes/tarefas/AreaTarefasVisao.vue'), meta: { permissao: { modulo: 'TAR', acao: 'PROPRIOS' } } },
+      { path: 'tarefas/:id(\\d+)', name: 'tarefa-detalhe', component: () => import('@/visoes/tarefas/DetalheTarefaVisao.vue'), meta: { permissao: { modulo: 'TAR', acao: 'PROPRIOS' } } },
+      { path: 'tarefas', name: 'tarefas', component: () => import('@/visoes/tarefas/TarefasVisao.vue'), meta: { permissao: { modulo: 'TAR', acao: 'PROPRIOS' } } },
+      { path: 'arquivos', name: 'arquivos', component: () => import('@/visoes/arquivos/ArquivosVisao.vue'), meta: { permissao: { modulo: 'ARQ', acao: 'VISUALIZAR' } } },
+      { path: 'documentos/:id(\\d+)/assinaturas', name: 'documento-assinaturas', component: () => import('@/visoes/documentos/RelatorioAssinaturasVisao.vue'), meta: { permissao: { modulo: 'DOC', acao: ['VISUALIZAR', 'GERENCIAR'] } } },
+      { path: 'documentos/:id(\\d+)', name: 'documento-detalhe', component: () => import('@/visoes/documentos/DetalheDocumentoVisao.vue'), meta: { permissao: { modulo: 'DOC', acao: 'PROPRIOS' } } },
+      { path: 'documentos', name: 'documentos', component: () => import('@/visoes/documentos/DocumentosVisao.vue'), meta: { permissao: { modulo: 'DOC', acao: 'PROPRIOS' } } },
+      { path: 'cpa', name: 'campanhas', component: () => import('@/visoes/campanhas/CampanhasVisao.vue'), meta: { permissao: { modulo: 'CPA', acao: ['VISUALIZAR', 'GERENCIAR'] } } },
+      { path: 'indicadores', name: 'indicadores', component: () => import('@/visoes/indicadores/IndicadoresVisao.vue'), meta: { permissao: { modulo: 'IND', acao: ['VISUALIZAR', 'GERENCIAR'] } } },
+      { path: 'integracoes', name: 'integracoes', component: () => import('@/visoes/admin/integracoes/IntegracoesVisao.vue'), meta: { permissao: { modulo: 'API', acao: 'GERENCIAR' } } },
       { path: 'nao-encontrado', name: 'sem-acesso', component: NaoEncontrado },
       { path: ':caminho(.*)*', name: 'nao-encontrado', component: NaoEncontrado },
     ],
@@ -83,6 +140,7 @@ const rotas: RouteRecordRaw[] = [
       { path: 'redefinir-senha', name: 'redefinir-senha', component: () => import('@/visoes/auth/RedefinirSenhaVisao.vue'), meta: { publica: true } },
       { path: 'trocar-senha', name: 'trocar-senha', component: () => import('@/visoes/auth/TrocarSenhaVisao.vue'), meta: { etapaObrigatoria: 'senha' } },
       { path: 'termos', name: 'termos', component: () => import('@/visoes/auth/AceiteTermosVisao.vue'), meta: { etapaObrigatoria: 'termos' } },
+      { path: 'verificar-certificado/:codigo?', name: 'verificar-certificado', component: () => import('@/visoes/capacitacao/VerificarCertificadoVisao.vue'), meta: { publica: true, permitirAutenticado: true } },
     ],
   },
 ];
@@ -99,7 +157,7 @@ roteador.beforeEach(async (destino) => {
   await auth.restaurar();
 
   if (destino.meta.publica) {
-    return auth.autenticado ? { name: 'inicio' } : true;
+    return auth.autenticado && !destino.meta.permitirAutenticado ? { name: 'inicio' } : true;
   }
   if (!auth.autenticado) {
     return { name: 'login', query: destino.fullPath !== '/' ? { redirecionar: destino.fullPath } : {} };

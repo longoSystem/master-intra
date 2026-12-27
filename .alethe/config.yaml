@@ -25,7 +25,7 @@ orchestrator:
   context_file: ".alethe/waves/wave-context.md"
   log_file: ".alethe/last-run.log"
   validation_script: ".alethe/validate.py"
-  validation_commands: ["npx tsc --noEmit"]
+  validation_commands: ["npm run typecheck"]
 
 swarm:
   enabled: false

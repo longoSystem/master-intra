@@ -26,6 +26,23 @@ export const MODULO_DO_CONTEUDO: Readonly<Record<TipoConteudo, ModuloCodigo>> = 
   PAGINA_INSTITUCIONAL: 'INS',
   BANNER: 'INI',
   COMENTARIO: 'GER',
+  EVENTO: 'EVE',
+  SORTEIO: 'EVE',
+  ALBUM: 'GAL',
+  VIDEO: 'GAL',
+  CAMPANHA_IDEIA: 'IDE',
+  IDEIA: 'IDE',
+  ITEM_CONHECIMENTO: 'BAS',
+  RESPOSTA_CONHECIMENTO: 'BAS',
+  CURSO: 'CAP',
+  FLUXO: 'REQ',
+  REQUISICAO: 'REQ',
+  RECURSO: 'RES',
+  RESERVA: 'RES',
+  TAREFA: 'TAR',
+  ARQUIVO: 'ARQ',
+  DOCUMENTO: 'DOC',
+  AUTOMACAO_PUBLICACAO: 'CPA',
 };
 
 /** Exclusões exigem confirmação explícita (RF-GER-11). */

@@ -118,7 +118,7 @@ npm test --prefix master-intra-web
 
 ### Testes de integração
 
-Os testes de `master-intra-api/src/modulos/integracaoBanco.test.ts` usam um PostgreSQL real, apontado por `DATABASE_URL_TEST` (variável de ambiente ou `.env` da raiz). Sem ela, são ignorados com aviso e o restante da suíte roda normalmente.
+Os testes de `master-intra-api/src/modulos/integracaoBanco.test.ts`, `integracaoOperacional.test.ts` e `integracaoFase2.test.ts` usam um PostgreSQL real, apontado por `DATABASE_URL_TEST` (variável de ambiente ou `.env` da raiz). Sem ela, são ignorados com aviso e o restante da suíte roda normalmente.
 
 1. Crie um banco **só para testes**, por exemplo `master-intra-teste`, e rode nele os passos 1 e 2 e o `seed` do passo 3.
 2. Defina `DATABASE_URL_TEST` com a conexão do papel `master_intra_app` nesse banco.
@@ -133,7 +133,20 @@ O isolamento também pode ser conferido em SQL, com o papel de runtime: `master-
 - Defina `TRUST_PROXY` quando houver proxy reverso. Sem isso, todos os acessos contam como um único IP nos limites de abuso.
 - Os limites são por IP: 10 tentativas por minuto no login e 300 requisições por minuto no geral. Um escritório inteiro atrás do mesmo IP divide essas cotas.
 - O servidor que publica o frontend precisa enviar os próprios cabeçalhos (CSP, HSTS, `nosniff`). Os da API não cobrem o HTML estático.
-- Ligue o antivírus (`ANTIVIRUS_DRIVER=clamav`). O padrão é sem antivírus.
+- Ligue o antivírus (`ANTIVIRUS_DRIVER=clamav` com `CLAMAV_HOST` e `CLAMAV_PORT`). O padrão é sem antivírus (`none`).
+- Mantenha o worker da fila ligado (`WORKER_ENABLED=true`, `WORKER_INTERVAL_MS=30000`) para processar envio de e-mails, processamento/remoção de fotos (`sharp` remove EXIF), entrega de webhooks e rotinas agendadas.
+
+### 7. Módulos da Fase 2, jobs e integrações
+
+- **Módulos entregues na Fase 2:** Eventos e Sorteios (`eventos`), Galerias de fotos e vídeos (`galerias`), Requisições e Construtor de Fluxos (`requisicoes`), Reservas de recursos (`reservas`), Agenda compartilhada e feriados (`agenda`), Banco de Ideias (`ideias`), Base de Conhecimento (`conhecimento`), Capacitação e Certificados (`capacitacao`), Tarefas e Kanban (`tarefas`), Arquivos com permissões herdadas e lixeira (`arquivos`), Documentos para assinatura (`documentos`), Campanhas e Automações (`campanhas`), Indicadores gerenciais (`indicadores`) e API Pública + Webhooks (`integracoes`).
+- **Jobs agendados e fila (`tarefas_fila`):** processados pelo worker interno quando `WORKER_ENABLED=true`, com `SKIP LOCKED` entre instâncias:
+  - Processamento de fotos (remoção de EXIF e geração de miniaturas) e exclusão assíncrona de arquivos (`arquivo.remover`).
+  - Reconciliação de reservas (`virar` / lembretes), escalonamento por prazo útil de requisições (`escalonar`), expurgo da lixeira de arquivos após 30 dias (`expurgar`), avisos de vencimento de capacitação/base de conhecimento e execução de campanhas automáticas.
+  - Entrega de webhooks (`integracoes.entregar_webhook`) com retentativas exponenciais (`1, 5, 30, 120, 720` min).
+- **Webhooks e API pública (`/api/v1/integracoes`):**
+  - Autenticação OAuth 2.0 `client_credentials` (`POST /oauth/token`, limite de 30 req/min por IP; segredos cifrados com AES-256-GCM e `Idempotency-Key` nas escritas).
+  - Rate limit por credencial configurável via `limite_por_minuto` (`LimitadorPorMinuto` → `429` com `Retry-After`).
+  - Webhooks exigem HTTPS, bloqueiam IPs privados/reservados e DNS rebinding (`TransporteWebhookHttps`), e assinam o payload com `HMAC-SHA256` (`v1=<hex>` de `<timestamp>.<corpo>`). Hosts internos de homologação podem ser liberados explicitamente em `WEBHOOK_HOSTS_INTERNOS`.
 
 ## Verificação manual: 360 px e teclado (RNF-USA-01, RNF-USA-04)
 
@@ -152,7 +165,7 @@ Feita em 24/12/2026 com Chromium sem interface, a 360 × 740, sobre o seed de te
 - Corrigido nesta verificação: o login media 405 px, o perfil media 756 px e a página inicial abria um cartão de login vazio.
 - Falta: a página "não encontrado" não tem `h1`. Não houve teste com leitor de tela nem auditoria WCAG 2.2 AA completa.
 
-## Requisitos da Fase 1
+## Requisitos das Fases 1 e 2
 
 **Entregue** quer dizer implementado e localizado no código, com testes automatizados nas regras principais; não houve homologação pelo usuário. Todo requisito que não aparece em "Parcial ou pendente" está entregue.
 
@@ -176,6 +189,20 @@ Feita em 24/12/2026 com Chromium sem interface, a 360 × 740, sobre o seed de te
 | Social | RF-SOC-01 a 12 | nenhum |
 | Aniversariantes | RF-ANI-01 a 07 | nenhum |
 | Canais | RF-CAN-01 | RF-CAN-02 a 08 são da Fase 3 |
+| Eventos e sorteios (Fase 2) | RF-EVE-01 a 12 | nenhum |
+| Galerias (Fase 2) | RF-GAL-01 a 10 | nenhum |
+| Requisições e fluxos (Fase 2) | RF-REQ-01 a 23 | nenhum |
+| Reservas (Fase 2) | RF-RES-01 a 11 | nenhum |
+| Agenda (Fase 2) | RF-AGE-01 a 07 | nenhum |
+| Ideias (Fase 2) | RF-IDE-01 a 09 | nenhum |
+| Base de conhecimento (Fase 2) | RF-BAS-01 a 18 | nenhum |
+| Capacitação (Fase 2) | RF-CAP-01 a 13 | nenhum |
+| Tarefas (Fase 2) | RF-TAR-01 a 11 | nenhum |
+| Arquivos (Fase 2) | RF-ARQ-01 a 09 | nenhum |
+| Documentos (Fase 2) | RF-DOC-01 a 08 | nenhum |
+| Campanhas (Fase 2) | RF-CPA-01 a 07 | nenhum |
+| Indicadores (Fase 2) | RF-IND-01 a 08 | nenhum |
+| API pública e webhooks (Fase 2) | RF-API-01 a 10 | nenhum |
 
 ### Parcial ou pendente
 
@@ -203,7 +230,7 @@ Feita em 24/12/2026 com Chromium sem interface, a 360 × 740, sobre o seed de te
 | ID | Situação | Evidência |
 |---|---|---|
 | CA-01, CA-04, CA-05, CA-08 | Atendidos | `integracaoBanco.test.ts` e cenários do seed de teste |
-| CA-02, CA-03, CA-06 | Pendentes, Fase 2 | `automacao_wave/02_fase2_produtividade_pessoas` |
+| CA-02, CA-03, CA-06 | Atendidos | `integracaoOperacional.test.ts`, `integracaoFase2.test.ts`, `wave11Fase2.test.ts` e cenários do seed de teste |
 | CA-07 | Pendente, holerite (Fase 3) | `automacao_wave/03_fase3_expansao` |
 
 **Risco residual do voto anônimo (CA-05):** a API e o papel de runtime não conseguem ligar voto e pessoa. Quem tiver acesso de superusuário aos arquivos do PostgreSQL (WAL, linhas mortas) pode tentar inferir a ordem dos votos, e o primeiro voto de uma pesquisa é dedutível por quem acompanha o resultado naquele momento.

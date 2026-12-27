@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { StatusAntivirus, type AnexoDto, type CamposEnvioAnexo, type Id } from '@master-intra/contratos';
+import { StatusAntivirus, TipoConteudo, type AnexoDto, type CamposEnvioAnexo, type Id } from '@master-intra/contratos';
 import { validarArquivo, type RegrasUpload } from '../../compartilhado/arquivos/validarArquivo.js';
 import type { MetadadosRequisicao, UsuarioAutenticado } from '../../compartilhado/autorizacao/tipos.js';
 import { ErroConflito, ErroNaoEncontrado, ErroProibido, ErroValidacao } from '../../compartilhado/erros/index.js';
@@ -17,6 +17,22 @@ import type { ControleAcessoConteudo } from './acessoConteudo.js';
 import type { AnexoInterno, RepositorioComum } from './ports.js';
 
 export const TAREFA_REVERIFICAR_ANEXO = 'anexo.reverificar';
+
+const TIPOS_SO_NO_MODULO: ReadonlySet<TipoConteudo> = new Set([
+  TipoConteudo.ALBUM,
+  TipoConteudo.VIDEO,
+  TipoConteudo.EVENTO,
+  TipoConteudo.SORTEIO,
+  TipoConteudo.IDEIA,
+  TipoConteudo.ITEM_CONHECIMENTO,
+  TipoConteudo.CURSO,
+  TipoConteudo.REQUISICAO,
+  TipoConteudo.DOCUMENTO,
+  TipoConteudo.RECURSO,
+  TipoConteudo.RESERVA,
+  TipoConteudo.TAREFA,
+  TipoConteudo.ARQUIVO,
+]);
 
 export interface ArquivoEnviado {
   nome: string;
@@ -60,6 +76,8 @@ export class ServicoAnexos {
       if (anexo.enviadoPorId !== ator.usuarioId) throw new ErroNaoEncontrado('Anexo não encontrado.');
       return { anexo, gerencia: false };
     }
+    // Servidos só pelas rotas do módulo, que aplicam ocultação e remoção de metadados (RN-GAL-01/02).
+    if (TIPOS_SO_NO_MODULO.has(anexo.recurso_tipo)) throw new ErroNaoEncontrado('Anexo não encontrado.');
     const conteudo = await this.acesso.exigirVisivel(ctx, ator, anexo.recurso_id);
     if (conteudo.tipo !== anexo.recurso_tipo) throw new ErroNaoEncontrado('Anexo não encontrado.');
     return { anexo, gerencia: conteudo.gerencia };

@@ -2,7 +2,7 @@
  * Ports (interfaces) da camada de aplicação — DIP: services dependem destas
  * abstrações, nunca diretamente do Prisma ou de SDKs externos.
  */
-import type { Id, ModuloCodigo, PaginacaoEntrada, PaginacaoMeta, StatusAntivirus } from '@master-intra/contratos';
+import type { EventoWebhook, Id, ModuloCodigo, PaginacaoEntrada, PaginacaoMeta, StatusAntivirus } from '@master-intra/contratos';
 
 export interface ResultadoPaginado<T> {
   itens: T[];
@@ -115,6 +115,8 @@ export interface EventoNotificacao {
   chaveAgrupamento?: string | null;
   /** `false` suprime o canal de e-mail deste evento (ex.: comunicado sem "avisar por e-mail"). */
   canalEmail?: boolean;
+  /** Aviso obrigatório deste evento: ignora as preferências do destinatário (RF-NOT-07). */
+  obrigatorio?: boolean;
 }
 
 export interface ResultadoNotificacao {
@@ -142,6 +144,8 @@ export interface EntradaAuditoria {
   entidadeId?: string | number | null;
   antesDepois?: ValorJson;
   idRequisicao?: string | null;
+  /** Integração que originou a operação (RF-API-01). */
+  credencialApiId?: Id;
   ipHash?: string | null;
   /** Sobrescreve o ator do contexto (ex.: login, quando o GUC de usuário ainda não existe). */
   atorId?: Id | null;
@@ -154,4 +158,10 @@ export interface RegistradorAuditoria {
 /** Executa `fn` em SAVEPOINT: a falha isolada não aborta a transação externa. */
 export interface IsoladorTransacao {
   isolar<T>(contexto: ContextoTransacao, fn: () => Promise<T>): Promise<T>;
+}
+
+/** Evento de domínio oferecido às integrações por webhook (RF-API-06), na transação de quem o gerou. */
+export interface PublicadorEventosIntegracao {
+  /** `dados`: só identificadores e campos não sensíveis. */
+  publicar(contexto: ContextoTransacao, evento: EventoWebhook, dados: Readonly<Record<string, string | number | boolean | null>>): Promise<void>;
 }

@@ -14,6 +14,7 @@ import type {
   UnidadeTrabalho,
 } from './compartilhado/ports/index.js';
 import { ServicoVisibilidade, type FontePerfilVisibilidade } from './compartilhado/visibilidade/servicoVisibilidade.js';
+import type { ContadorConvites } from './modulos/agenda/ports.js';
 import type { RepositorioAdmin } from './modulos/admin/ports.js';
 import { ServicoAdmin } from './modulos/admin/servico.js';
 import { ControleAcessoConteudo } from './modulos/comum/acessoConteudo.js';
@@ -46,6 +47,7 @@ export interface PortsServicosComuns {
   perfis: FontePerfilVisibilidade;
   parametros: RepositorioParametros;
   push?: CanalPush;
+  convitesAgenda: ContadorConvites;
   repos: {
     comum: RepositorioComum;
     notificacoes: RepositorioNotificacoes;
@@ -74,7 +76,7 @@ export function comporServicosComuns(p: PortsServicosComuns): ServicosComuns {
     anexos: new ServicoAnexos(p.uow, p.repos.comum, acesso, p.armazenamento, p.antivirus, p.fila, p.auditoria, p.relogio, p.regrasUpload),
     notificacoes: new ServicoNotificacoes(p.uow, p.repos.notificacoes, p.parametros, p.relogio),
     notificador,
-    inicio: new ServicoInicio(p.uow, p.repos.inicio, p.repos.notificacoes, p.perfis, p.verificador, p.relogio),
+    inicio: new ServicoInicio(p.uow, p.repos.inicio, p.repos.notificacoes, p.convitesAgenda, p.perfis, p.verificador, p.relogio),
     lgpd: new ServicoLgpd(p.uow, p.repos.lgpd, p.parametros, p.auditoria, p.relogio),
     admin: new ServicoAdmin(p.uow, p.repos.admin, p.parametros, p.cifra, p.armazenamento, p.antivirus, p.auditoria, p.regrasUpload),
   };

@@ -16,17 +16,29 @@ import { criarRotasSocial } from './social/rotas.js';
 import { criarRotasContatos } from './contatos/rotas.js';
 import { criarRotasEnquetes } from './enquetes/rotas.js';
 import { criarRotasSoftwares } from './softwares/rotas.js';
+import { criarRotasAgenda } from './agenda/rotas.js';
+import { criarRotasEventos } from './eventos/rotas.js';
+import { criarRotasGalerias } from './galerias/rotas.js';
+import { criarRotasIdeias } from './ideias/rotas.js';
 import { criarRotasLgpd } from './lgpd/rotas.js';
 import { criarRotasNotificacoes } from './notificacoes/rotas.js';
 import { criarRotasAuth, criarRotasPublicas } from './auth/rotas.js';
 import { criarRotasEstrutura } from './estrutura/rotas.js';
 import { criarRotasUsuarios } from './usuarios/rotas.js';
 import { moduloAcessos } from './acessos/index.js';
+import { moduloAgenda } from './agenda/index.js';
+import { moduloEventos } from './eventos/index.js';
+import { moduloGalerias } from './galerias/index.js';
+import { moduloIdeias } from './ideias/index.js';
 import { moduloAdmin } from './admin/index.js';
 import { moduloAniversariantes } from './aniversariantes/index.js';
 import { moduloAuth } from './auth/index.js';
 import { moduloAvisos } from './avisos/index.js';
 import { moduloBanners } from './banners/index.js';
+import { moduloCapacitacao } from './capacitacao/index.js';
+import { criarRotasCapacitacao, criarRotasCertificadosPublicos } from './capacitacao/rotas.js';
+import { moduloConhecimento } from './conhecimento/index.js';
+import { criarRotasConhecimento } from './conhecimento/rotas.js';
 import { moduloComum, rotasSaude } from './comum/index.js';
 import { moduloComunicados } from './comunicados/index.js';
 import { moduloContatos } from './contatos/index.js';
@@ -38,6 +50,22 @@ import { moduloLgpd } from './lgpd/index.js';
 import { moduloNoticias } from './noticias/index.js';
 import { moduloNotificacoes } from './notificacoes/index.js';
 import { moduloPerfil } from './perfil/index.js';
+import { moduloRequisicoes } from './requisicoes/index.js';
+import { criarRotasRequisicoes } from './requisicoes/rotas.js';
+import { moduloReservas } from './reservas/index.js';
+import { criarRotasReservas } from './reservas/rotas.js';
+import { moduloTarefas } from './tarefas/index.js';
+import { criarRotasTarefas } from './tarefas/rotas.js';
+import { moduloArquivos } from './arquivos/index.js';
+import { criarRotasArquivos } from './arquivos/rotas.js';
+import { moduloCampanhas } from './campanhas/index.js';
+import { criarRotasCampanhas } from './campanhas/rotas.js';
+import { moduloDocumentos } from './documentos/index.js';
+import { criarRotasDocumentos } from './documentos/rotas.js';
+import { moduloIndicadores } from './indicadores/index.js';
+import { criarRotasIndicadores } from './indicadores/rotas.js';
+import { moduloIntegracoes } from './integracoes/index.js';
+import { criarRotasIntegracoes } from './integracoes/rotas.js';
 import { moduloSocial } from './social/index.js';
 import { moduloSoftwares } from './softwares/index.js';
 import { moduloUsuarios } from './usuarios/index.js';
@@ -65,6 +93,24 @@ export const MODULOS_FASE_1: readonly DescritorModulo[] = [
   moduloAniversariantes,
   moduloAdmin,
   moduloLgpd,
+];
+
+/** Módulos da Fase 2 já entregues. */
+export const MODULOS_FASE_2: readonly DescritorModulo[] = [
+  moduloEventos,
+  moduloGalerias,
+  moduloAgenda,
+  moduloIdeias,
+  moduloConhecimento,
+  moduloCapacitacao,
+  moduloRequisicoes,
+  moduloReservas,
+  moduloTarefas,
+  moduloArquivos,
+  moduloDocumentos,
+  moduloCampanhas,
+  moduloIndicadores,
+  moduloIntegracoes,
 ];
 
 export interface OpcoesModulos {
@@ -106,4 +152,39 @@ export const registrarModulos: FastifyPluginAsync<OpcoesModulos> = async (app, {
   await app.register(criarRotasEnquetes({ servico: wave07.enquetes, guardas, pepper }), { prefix: moduloEnquetes.prefixo });
   await app.register(criarRotasContatos({ servico: wave07.contatos, guardas, pepper }), { prefix: moduloContatos.prefixo });
   await app.register(criarRotasSoftwares({ servico: wave07.softwares, guardas, pepper }), { prefix: moduloSoftwares.prefixo });
+  const { fase2Conteudo: f2 } = servicos;
+  await app.register(criarRotasEventos({ eventos: f2.eventos, sorteios: f2.sorteios, guardas, pepper }), { prefix: moduloEventos.prefixo });
+  await app.register(criarRotasGalerias({ galerias: f2.galerias, remocao: f2.remocaoImagem, guardas, pepper }), { prefix: moduloGalerias.prefixo });
+  await app.register(criarRotasAgenda({ servico: f2.agenda, guardas, pepper }), { prefix: moduloAgenda.prefixo });
+  await app.register(criarRotasIdeias({ ideias: f2.ideias, guardas, pepper }), { prefix: moduloIdeias.prefixo });
+  const { fase2Conhecimento: fc } = servicos;
+  await app.register(criarRotasConhecimento({ conhecimento: fc.conhecimento, areas: fc.areasConhecimento, guardas, pepper }), { prefix: moduloConhecimento.prefixo });
+  await app.register(criarRotasCapacitacao({ cursos: fc.cursos, aprendizagem: fc.aprendizagem, trilhas: fc.trilhas, areas: fc.areasCapacitacao, guardas, pepper }), {
+    prefix: moduloCapacitacao.prefixo,
+  });
+  await app.register(criarRotasCertificadosPublicos({ aprendizagem: fc.aprendizagem }), { prefix: '/publico/certificados' });
+  const { fase2Requisicoes: fr } = servicos;
+  await app.register(criarRotasRequisicoes({ requisicoes: fr.requisicoes, consultas: fr.consultas, fluxos: fr.fluxos, relatorios: fr.relatorios, guardas, pepper }), {
+    prefix: moduloRequisicoes.prefixo,
+  });
+  const { fase2Operacional: fo } = servicos;
+  await app.register(criarRotasReservas({ servico: fo.reservas, guardas, pepper }), { prefix: moduloReservas.prefixo });
+  await app.register(criarRotasTarefas({ servico: fo.tarefas, guardas, pepper }), { prefix: moduloTarefas.prefixo });
+  await app.register(criarRotasArquivos({ servico: fo.arquivos, guardas, pepper }), { prefix: moduloArquivos.prefixo });
+  const { fase2Pessoas: fp } = servicos;
+  await app.register(criarRotasDocumentos({ servico: fp.documentos, guardas, pepper }), { prefix: moduloDocumentos.prefixo });
+  await app.register(criarRotasCampanhas({ servico: fp.campanhas, guardas, pepper }), { prefix: moduloCampanhas.prefixo });
+  await app.register(criarRotasIndicadores({ servico: fp.indicadores, guardas, pepper }), { prefix: moduloIndicadores.prefixo });
+  await app.register(
+    criarRotasIntegracoes({
+      credenciais: fp.integracoes.credenciais,
+      recursos: fp.integracoes.recursos,
+      webhooks: fp.integracoes.webhooks,
+      usuarios: servicos.usuarios,
+      estrutura: servicos.estrutura,
+      guardas,
+      pepper,
+    }),
+    { prefix: moduloIntegracoes.prefixo },
+  );
 };

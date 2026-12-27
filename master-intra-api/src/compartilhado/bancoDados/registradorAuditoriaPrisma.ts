@@ -14,6 +14,7 @@ export class RegistradorAuditoriaPrisma implements RegistradorAuditoria {
         ...(entrada.antesDepois === undefined || entrada.antesDepois === null ? {} : { antes_depois: entrada.antesDepois }),
         ip_hash: entrada.ipHash ?? null,
         id_requisicao: entrada.idRequisicao ?? null,
+        credencial_api_id: entrada.credencialApiId ?? null,
       },
     });
   }

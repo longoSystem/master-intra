@@ -7,6 +7,7 @@ import {
   MODULOS_CONFIGURACAO_PADRAO,
   TERMOS_PADRAO,
 } from './catalogos.js';
+import { semearCatalogosFase2 } from './catalogosFase2.js';
 import type {
   DadosProvisionamentoEmpresa,
   EmpresaProvisionada,
@@ -104,6 +105,8 @@ export class RepositorioProvisionamentoEmpresaPrisma implements RepositorioProvi
           retencao: b.retencao,
         })),
       });
+
+      await semearCatalogosFase2(tx, empresaId);
 
       return { empresaId, matrizId: matriz.id, slug: dados.slug };
     });

@@ -82,6 +82,8 @@ export interface LembretePrazo {
   destinatarios: readonly Id[];
   /** Agrupa lembretes repetidos do mesmo item (não duplica enquanto não lido). */
   chave: string;
+  /** Aviso obrigatório: ignora a preferência de silenciar (RF-NOT-07). */
+  obrigatorio?: boolean;
 }
 
 export interface OpcoesLembretePrazo {
@@ -109,6 +111,7 @@ export function criarAgendamentoLembretePrazo(notificador: Notificador, opcoes: 
           autorId: null,
           destinatarios: p.destinatarios,
           chaveAgrupamento: `lembrete:${p.chave}`,
+          ...(p.obrigatorio ? { obrigatorio: true } : {}),
         });
       }
     },

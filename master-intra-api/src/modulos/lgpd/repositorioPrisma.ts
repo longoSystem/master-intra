@@ -369,7 +369,9 @@ export class RepositorioLgpdPrisma implements RepositorioLgpd {
 
   async descartarAnexosExcluidosAntesDe(ctx: ContextoTransacao, antesDe: Date): Promise<string[]> {
     const tx = obterClienteTransacao(ctx);
-    const linhas = await tx.anexo.findMany({ where: { excluido_em: { lt: antesDe } }, select: { id: true, chave_armazenamento: true }, take: 500 });
+    // Mídias mantêm a referência ao anexo (FK Restrict) e já tiveram o arquivo apagado na exclusão.
+    const semReferencia = { evento_fotos: { is: null }, album_fotos: { is: null }, videos: { none: {} }, ideias: { none: {} }, reservas: { none: {} }, versoes_arquivo: { none: {} } };
+    const linhas = await tx.anexo.findMany({ where: { excluido_em: { lt: antesDe }, ...semReferencia }, select: { id: true, chave_armazenamento: true }, take: 500 });
     if (linhas.length === 0) return [];
     await tx.anexo.deleteMany({ where: { id: { in: linhas.map((l) => l.id) } } });
     return linhas.map((l) => l.chave_armazenamento);

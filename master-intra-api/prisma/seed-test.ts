@@ -7,7 +7,9 @@ import { definirContextoRls, type ClienteTransacao } from '../src/compartilhado/
 import { CifraCamposAesGcm } from '../src/compartilhado/utilitarios/cifraCampos.js';
 import { ProvisionarEmpresa } from '../src/modulos/admin/provisionamento/provisionarEmpresa.js';
 import { RepositorioProvisionamentoEmpresaPrisma } from '../src/modulos/admin/provisionamento/repositorioProvisionamentoPrisma.js';
+import { atualizarEmpresasFase2 } from './atualizarEmpresasFase2.js';
 import { semearCenarios, type EmpresaCenario } from './cenariosTeste.js';
+import { popularFase2, verificarIsolamentoFase2 } from './massaFase2.js';
 import { semearCatalogos } from './semearCatalogos.js';
 
 /**
@@ -317,7 +319,13 @@ async function principal(): Promise<void> {
   const prisma = criarClientePrisma(url);
   try {
     await semearCatalogos(prisma);
+    await atualizarEmpresasFase2(prisma);
     for (const empresa of EMPRESAS) semeadas.push(await semearEmpresa(prisma, empresa, hashes, cifra));
+    for (const empresa of semeadas) {
+      const criada = await prisma.$transaction((tx) => popularFase2(tx, empresa, cifra), { timeout: 60_000 });
+      console.log(`${empresa.slug}: massa da Fase 2 ${criada ? 'criada' : 'já existente; ignorada'}.`);
+    }
+    await verificarIsolamentoFase2(prisma, semeadas);
   } finally {
     await prisma.$disconnect();
   }

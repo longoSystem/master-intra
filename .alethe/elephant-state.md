@@ -23,4 +23,5 @@
 4. **Integridade:** Preservar blocos comentados; nunca executar `npm run build:dev` ou `npm run build:homolog`.
 
 ## Últimos Commits (Auto-atualizado via Git Hook)
+- e9f2d9a: Fase 2: implementacao completa de produtividade e pessoas, migrations e grafo atualizado
 - [Setup] Claude Code (Opus 5.6 · effort medium) + Alethe + Elephant-Goldfish + Graphify 0.9.91 + JEV + Hook Thinking.

@@ -30,5 +30,5 @@
 4. **Integridade:** Preservar blocos comentados; nunca executar `npm run build:dev` ou `npm run build:homolog`.
 
 ## Últimos Commits (Auto-atualizado via Git Hook)
+- 1627be5: Fase 3: implementacao completa de expansao, correcoes de tipagem e grafo atualizado
 - 6098c2c: feat: Informação Fase 2: implementacao completa
-- e9f2d9a: Fase 2: implementacao completa de produtividade e pessoas, migrations e grafo atualizado

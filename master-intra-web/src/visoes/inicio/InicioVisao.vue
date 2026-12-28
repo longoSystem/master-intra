@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, type Component } from 'vue';
-import { LayoutGrid, Sparkles } from 'lucide-vue-next';
+import { ExternalLink, LayoutGrid, ShieldAlert, Sparkles } from 'lucide-vue-next';
 import type { PaineisInicioDto, PainelInicioDto, TipoPainelInicio } from '@master-intra/contratos';
 import BotaoBase from '@/componentes/base/BotaoBase.vue';
 import EstadoErro from '@/componentes/base/EstadoErro.vue';
@@ -17,12 +17,16 @@ import { useMensagens } from '@/composables/useMensagens';
 import { extrairErro } from '@/servicos/erros';
 import { buscarPaineis, salvarPaineis } from '@/servicos/inicio';
 import { useAuthStore } from '@/stores/auth';
+import { useEmpresaStore } from '@/stores/empresa';
 import { useToastStore } from '@/stores/toast';
 
 /** RF-INI-06..12: página inicial com painéis configuráveis em colunas. */
 const t = useMensagens();
 const auth = useAuthStore();
+const empresa = useEmpresaStore();
 const toast = useToastStore();
+
+const linkCanalDenuncias = computed(() => (empresa.codigo ? `/denuncias/${empresa.codigo}` : '/denuncias'));
 
 const COMPONENTES: Readonly<Partial<Record<TipoPainelInicio, Component>>> = {
   CONTADORES: PainelContadores,
@@ -111,6 +115,30 @@ onMounted(carregar);
         <PainelAplicativos v-if="i === colunas.length - 1" />
       </div>
     </div>
+
+    <aside
+      aria-label="Canal de Denúncias"
+      class="flex flex-col justify-between gap-4 rounded-xl border border-borda bg-superficie p-5 sm:flex-row sm:items-center"
+    >
+      <div class="flex items-start gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primaria-suave text-primaria">
+          <ShieldAlert class="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 class="font-titulo text-base font-semibold text-texto">{{ t.canalDenuncias.bannerTitulo }}</h2>
+          <p class="text-sm text-texto-secundario">{{ t.canalDenuncias.bannerDescricao }}</p>
+        </div>
+      </div>
+      <a
+        :href="linkCanalDenuncias"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border border-borda bg-canvas px-4 text-sm font-semibold text-texto hover:border-primaria hover:text-primaria"
+      >
+        {{ t.canalDenuncias.bannerBotao }}
+        <ExternalLink class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </aside>
 
     <OrganizarPaineis
       v-if="configuracao"

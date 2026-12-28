@@ -257,7 +257,7 @@ export class RepositorioAuthPrisma implements RepositorioAuth {
 
   async listarModulosAtivos(contexto: ContextoTransacao): Promise<ModuloAtivo[]> {
     return obterClienteTransacao(contexto).moduloConfiguracao.findMany({
-      where: { ativo: true },
+      where: { ativo: true, unidade_id: null },
       select: { codigo: true, rotulo: true, icone: true, cor: true, ordem: true },
       orderBy: [{ ordem: 'asc' }, { rotulo: 'asc' }],
     });

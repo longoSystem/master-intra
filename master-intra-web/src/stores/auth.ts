@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import {
   ModuloCodigo,
+  PerfilAcessoCodigo,
   type AcaoPermissao,
   type EuResposta,
   type LoginEntrada,
@@ -27,6 +28,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   const usuario = computed(() => eu.value?.usuario ?? null);
   const permissoes = computed(() => eu.value?.permissoes ?? []);
+  /** RN-EXT-01: usuário com perfil EXTERNO acessa somente o portal da extranet. */
+  const ehExterno = computed(() => (eu.value?.perfis ?? []).some((p) => p.codigo === PerfilAcessoCodigo.EXTERNO));
   /** RNF-SEG-06: administradores expiram com 30 min sem uso. */
   const ehAdministrador = computed(
     () =>
@@ -116,6 +119,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** Botões e menus aparecem conforme as permissões de GET /auth/eu; GERENCIAR e ADMIN_MODULO cobrem o módulo todo, como na API. */
   function pode(modulo: ModuloCodigo, acao?: AcaoPermissao): boolean {
+    if (ehExterno.value && modulo !== ModuloCodigo.EXT) return false;
     const administraModulo = (eu.value?.perfis ?? []).some((p) => p.codigo === 'ADMIN_MODULO' && p.modulo === modulo);
     return administraModulo || permissoes.value.some((p) => p.modulo === modulo && (acao === undefined || p.acao === acao || p.acao === 'GERENCIAR'));
   }
@@ -128,6 +132,7 @@ export const useAuthStore = defineStore('auth', () => {
     eu,
     usuario,
     permissoes,
+    ehExterno,
     ehAdministrador,
     desafioMfa,
     restaurado,

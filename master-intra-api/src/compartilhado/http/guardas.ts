@@ -1,7 +1,8 @@
-import type { AcaoPermissao, ModuloCodigo } from '@master-intra/contratos';
+import { ModuloCodigo, type AcaoPermissao } from '@master-intra/contratos';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { ErroNaoAutenticado, ErroProibido } from '../erros/index.js';
+import { ErroNaoAutenticado, ErroNaoEncontrado, ErroProibido } from '../erros/index.js';
 import type { MetadadosRequisicao, UsuarioAutenticado } from '../autorizacao/tipos.js';
+import { ehUsuarioExterno } from '../../modulos/acessos/verificadorPermissao.js';
 import { hmacComPepper } from '../utilitarios/hash.js';
 
 declare module 'fastify' {
@@ -48,6 +49,7 @@ export function criarGuardas(autenticador: AutenticadorRequisicao, verificador: 
         await exigirAutenticacao(requisicao, resposta);
         const ator = atorDa(requisicao);
         if (ator.exigeTrocaSenha) throw new ErroProibido('Altere sua senha para continuar.');
+        if (ehUsuarioExterno(ator) && modulo !== ModuloCodigo.EXT) throw new ErroNaoEncontrado();
         if (!verificador.podeNoModulo(ator, modulo, acao, recurso)) throw new ErroProibido();
       };
     },

@@ -8,8 +8,10 @@ import { CifraCamposAesGcm } from '../src/compartilhado/utilitarios/cifraCampos.
 import { ProvisionarEmpresa } from '../src/modulos/admin/provisionamento/provisionarEmpresa.js';
 import { RepositorioProvisionamentoEmpresaPrisma } from '../src/modulos/admin/provisionamento/repositorioProvisionamentoPrisma.js';
 import { atualizarEmpresasFase2 } from './atualizarEmpresasFase2.js';
+import { atualizarEmpresasFase3 } from './atualizarEmpresasFase3.js';
 import { semearCenarios, type EmpresaCenario } from './cenariosTeste.js';
 import { popularFase2, verificarIsolamentoFase2 } from './massaFase2.js';
+import { popularFase3, verificarIsolamentoFase3 } from './massaFase3.js';
 import { semearCatalogos } from './semearCatalogos.js';
 
 /**
@@ -320,12 +322,16 @@ async function principal(): Promise<void> {
   try {
     await semearCatalogos(prisma);
     await atualizarEmpresasFase2(prisma);
+    await atualizarEmpresasFase3(prisma);
     for (const empresa of EMPRESAS) semeadas.push(await semearEmpresa(prisma, empresa, hashes, cifra));
     for (const empresa of semeadas) {
       const criada = await prisma.$transaction((tx) => popularFase2(tx, empresa, cifra), { timeout: 60_000 });
       console.log(`${empresa.slug}: massa da Fase 2 ${criada ? 'criada' : 'já existente; ignorada'}.`);
+      const criada3 = await prisma.$transaction((tx) => popularFase3(tx, empresa, cifra), { timeout: 60_000 });
+      console.log(`${empresa.slug}: massa da Fase 3 ${criada3 ? 'criada' : 'já existente; ignorada'}.`);
     }
     await verificarIsolamentoFase2(prisma, semeadas);
+    await verificarIsolamentoFase3(prisma, semeadas);
   } finally {
     await prisma.$disconnect();
   }

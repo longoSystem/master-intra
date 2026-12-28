@@ -4,6 +4,7 @@ import { criarClientePrisma } from '../src/compartilhado/bancoDados/clientePrism
 import { ProvisionarEmpresa } from '../src/modulos/admin/provisionamento/provisionarEmpresa.js';
 import { RepositorioProvisionamentoEmpresaPrisma } from '../src/modulos/admin/provisionamento/repositorioProvisionamentoPrisma.js';
 import { atualizarEmpresasFase2 } from './atualizarEmpresasFase2.js';
+import { atualizarEmpresasFase3 } from './atualizarEmpresasFase3.js';
 import { semearCatalogos } from './semearCatalogos.js';
 
 /**
@@ -26,6 +27,7 @@ async function principal(): Promise<void> {
     const resumo = await semearCatalogos(prisma);
     console.log('Catálogos globais semeados:', resumo);
     console.log('Fase 2 habilitada em empresas existentes:', await atualizarEmpresasFase2(prisma));
+    console.log('Fase 3 habilitada em empresas existentes:', await atualizarEmpresasFase3(prisma));
 
     const slug = argumento('empresa-slug');
     if (slug === undefined) return;

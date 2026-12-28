@@ -99,6 +99,12 @@ const MATRIZ_COMPLEMENTAR: readonly LinhaMatriz[] = [
   [ModuloCodigo.ARQ, 'GERAL', 'VC', 'VC', 'VC', 'VC', 'G', '-'],
   [ModuloCodigo.CPA, 'GERAL', '-', '-', 'G', 'V', 'G', '-'],
   [ModuloCodigo.API, 'GERAL', '-', '-', '-', '-', 'G', '-'],
+  [ModuloCodigo.CHT, 'GERAL', 'VC', 'VC', 'VC', 'VC', 'G', '-'],
+  [ModuloCodigo.ENG, 'GERAL', 'VC', 'VC', 'G', 'VC', 'G', '-'],
+  [ModuloCodigo.HLP, 'GERAL', 'CP', 'CA', 'CP', 'CP', 'G', '-'],
+  [ModuloCodigo.BIB, 'GERAL', 'VC', 'VC', 'VC', 'VC', 'G', '-'],
+  [ModuloCodigo.AUD, 'GERAL', '-', 'V@EQUIPE', '-', 'V', 'G', '-'],
+  [ModuloCodigo.EXT, 'GERAL', '-', '-', '-', '-', 'G', 'V'],
 ];
 
 /** Permissões de perfis que não aparecem como coluna na matriz 3.3. */
@@ -207,6 +213,7 @@ export const PERFIL_PERMISSOES: readonly VinculoPerfilPermissao[] = MATRIZ_MONTA
 // Bases legais padrão (RNF-PRI-01)
 // ---------------------------------------------------------------------------
 export interface BaseLegalCatalogo {
+  modulo?: ModuloCodigo;
   tratamento: string;
   finalidade: string;
   base_legal: BaseLegalLgpd;
@@ -215,13 +222,30 @@ export interface BaseLegalCatalogo {
 }
 
 export const BASES_LEGAIS_PADRAO: readonly BaseLegalCatalogo[] = [
-  { tratamento: 'Cadastro de colaboradores', finalidade: 'Identificar o colaborador e organizar a estrutura da empresa na intranet.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Nome, e-mail corporativo, matrícula, CPF, cargo, departamento, unidade.', retencao: 'Vínculo ativo + 5 anos' },
-  { tratamento: 'Autenticação e segurança de acesso', finalidade: 'Controlar o acesso, prevenir fraudes e proteger as contas.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Credenciais (hash), sessões, IP (hash), dispositivo.', retencao: 'Sessão + 6 meses' },
-  { tratamento: 'Trilha de auditoria', finalidade: 'Registrar ações administrativas e acessos para prestação de contas.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Identificador do autor, ação, entidade, data e hora.', retencao: '5 anos' },
-  { tratamento: 'Comunicados oficiais', finalidade: 'Entregar comunicados e registrar ciência e posicionamento.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Destinatário, leitura, resposta, data e hora.', retencao: 'Vínculo ativo + 5 anos' },
-  { tratamento: 'Ficha médica pessoal', finalidade: 'Permitir que o titular registre dados de saúde e contatos para emergências e compartilhe por concessão.', base_legal: BaseLegalLgpd.CONSENTIMENTO, dados_tratados: 'Dados de saúde autodeclarados e contatos de emergência (cifrados).', retencao: 'Até a revogação ou o desligamento' },
-  { tratamento: 'Rede social e aniversários', finalidade: 'Promover a integração entre colaboradores.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Publicações, reações, data de aniversário e tempo de casa (com opção de ocultar).', retencao: 'Vínculo ativo' },
-  { tratamento: 'Atendimento ao titular', finalidade: 'Responder às solicitações de direitos do titular.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Identificação do titular, pedido, resposta e prazos.', retencao: '5 anos' },
+  { modulo: ModuloCodigo.EST, tratamento: 'Cadastro de colaboradores', finalidade: 'Identificar o colaborador e organizar a estrutura da empresa na intranet.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Nome, e-mail corporativo, matrícula, CPF, cargo, departamento, unidade.', retencao: 'Vínculo ativo + 5 anos' },
+  { modulo: ModuloCodigo.AUT, tratamento: 'Autenticação e segurança de acesso', finalidade: 'Controlar o acesso, prevenir fraudes e proteger as contas.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Credenciais (hash), sessões, IP (hash), dispositivo, MFA cifrado.', retencao: 'Sessão + 6 meses' },
+  { modulo: ModuloCodigo.ADM, tratamento: 'Trilha de auditoria', finalidade: 'Registrar ações administrativas e acessos para prestação de contas.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Identificador do autor, ação, entidade, data e hora.', retencao: '5 anos' },
+  { modulo: ModuloCodigo.COM, tratamento: 'Comunicados oficiais', finalidade: 'Entregar comunicados e registrar ciência e posicionamento.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Destinatário, leitura, resposta, data e hora.', retencao: 'Vínculo ativo + 5 anos' },
+  { modulo: ModuloCodigo.PER, tratamento: 'Ficha médica pessoal', finalidade: 'Permitir que o titular registre dados de saúde e contatos para emergências e compartilhe por concessão.', base_legal: BaseLegalLgpd.CONSENTIMENTO, dados_tratados: 'Dados de saúde autodeclarados e contatos de emergência (cifrados).', retencao: 'Até a revogação ou o desligamento' },
+  { modulo: ModuloCodigo.SOC, tratamento: 'Rede social e aniversários', finalidade: 'Promover a integração entre colaboradores.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Publicações, reações, data de aniversário e tempo de casa (com opção de ocultar).', retencao: 'Vínculo ativo' },
+  { modulo: ModuloCodigo.LGP, tratamento: 'Atendimento ao titular', finalidade: 'Responder às solicitações de direitos do titular.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Identificação do titular, pedido, resposta e prazos.', retencao: '5 anos' },
+  { modulo: ModuloCodigo.NOT, tratamento: 'Notificações e alertas', finalidade: 'Entregar alertas internos e resumos por e-mail.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Destinatário, preferências de canal, leitura e histórico.', retencao: '12 meses' },
+  { modulo: ModuloCodigo.EVE, tratamento: 'Eventos e sorteios internos', finalidade: 'Gerenciar inscrições, lista de espera e participação em sorteios.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Inscrição, presença e resultado.', retencao: 'Vínculo ativo + 2 anos' },
+  { modulo: ModuloCodigo.GAL, tratamento: 'Galerias de fotos e vídeos', finalidade: 'Divulgar registros de eventos corporativos e tratar pedidos de remoção.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Mídias institucionais e pedidos de retirada de imagem.', retencao: 'Vínculo ativo ou até remoção' },
+  { modulo: ModuloCodigo.REQ, tratamento: 'Requisições e fluxos de aprovação', finalidade: 'Tramitar pedidos internos entre áreas e aprovadores.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Solicitante, formulário cifrado, histórico de decisões e anexos.', retencao: '5 anos' },
+  { modulo: ModuloCodigo.RES, tratamento: 'Reserva de recursos compartilhados', finalidade: 'Controlar agendamentos de salas e veículos corporativos.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Solicitante, horário, recurso e aprovação.', retencao: '2 anos' },
+  { modulo: ModuloCodigo.CAP, tratamento: 'Capacitação e certificados', finalidade: 'Registrar trilhas, avaliações e emissão de certificados.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Matrículas, notas, progresso e código de certificado.', retencao: 'Vínculo ativo + 5 anos' },
+  { modulo: ModuloCodigo.DOC, tratamento: 'Documentos eletrônicos e assinaturas', finalidade: 'Coletar ciência e assinatura eletrônica em políticas e termos.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Titular, versão do documento, data/hora e hash de assinatura.', retencao: '5 anos após vigência' },
+  { modulo: ModuloCodigo.CHT, tratamento: 'Chat e reuniões online', finalidade: 'Viabilizar comunicação instantânea e registro auditável quando aplicável.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Participantes, mensagens, presença e links de reunião.', retencao: 'Vínculo ativo + 2 anos' },
+  { modulo: ModuloCodigo.CAN, tratamento: 'Canais editoriais e newsletters', finalidade: 'Distribuir blog, hotsites, newsletters e programação de TV corporativa.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Métricas agregadas de abertura e clique por token assinado.', retencao: '2 anos' },
+  { modulo: ModuloCodigo.ENG, tratamento: 'Engajamento, stories e classificados', finalidade: 'Fomentar reconhecimento entre pares, comunidades e classificados internos.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Stories (24h), reconhecimentos, anúncios (30d) e moderação.', retencao: '24h (stories), 30d (classificados), vínculo ativo (demais)' },
+  { modulo: ModuloCodigo.HOL, tratamento: 'Holerite Online', finalidade: 'Disponibilizar demonstrativos de pagamento e tratar divergências com o RH.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Dados financeiros e rubricas cifrados em repouso (AES-256-GCM), ciência e divergências.', retencao: '5 anos (obrigação trabalhista/fiscal)' },
+  { modulo: ModuloCodigo.REC, tratamento: 'Recrutamento e Seleção', finalidade: 'Conduzir processos seletivos internos e banco de talentos externo.', base_legal: BaseLegalLgpd.CONSENTIMENTO, dados_tratados: 'Currículo, candidaturas, etapas e avaliações.', retencao: '12 meses para currículos externos' },
+  { modulo: ModuloCodigo.HLP, tratamento: 'Help Desk interno', finalidade: 'Atender chamados internos e cumprir níveis de serviço.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Solicitante, descrição do chamado, anexos e SLA.', retencao: '2 anos' },
+  { modulo: ModuloCodigo.BIB, tratamento: 'Biblioteca corporativa', finalidade: 'Controlar acervo, empréstimos e devoluções de exemplares.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Empréstimos, datas de devolução e reservas.', retencao: 'Vínculo ativo' },
+  { modulo: ModuloCodigo.AUD, tratamento: 'Auditoria interna de processos', finalidade: 'Executar checklists, planos de ação e não conformidades.', base_legal: BaseLegalLgpd.LEGITIMO_INTERESSE, dados_tratados: 'Responsáveis, evidências, notas e planos de ação.', retencao: '5 anos' },
+  { modulo: ModuloCodigo.EXT, tratamento: 'Extranet e Canal de Denúncias', finalidade: 'Compartilhar conteúdo com parceiros externos e receber denúncias anônimas.', base_legal: BaseLegalLgpd.OBRIGACAO_LEGAL, dados_tratados: 'Convites externos com expiração e denúncias sem vínculo nem IP.', retencao: 'Expiração do acesso / 5 anos para denúncias' },
+  { modulo: ModuloCodigo.API, tratamento: 'Integrações e API Pública', finalidade: 'Integrar sistemas autorizados via OAuth2 e webhooks assinados.', base_legal: BaseLegalLgpd.EXECUCAO_CONTRATO, dados_tratados: 'Credenciais de aplicação (cifradas) e logs de entrega.', retencao: '2 anos' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -258,11 +282,11 @@ export interface ModuloConfiguracaoCatalogo {
   rotulo: string;
 }
 
-/** Fases 1 e 2 ativas; Fase 3 cadastrada e inativa. */
+/** Fases 1, 2 e 3 ativas, exceto HLP (desligado por padrão — decisão 13.5). */
 export const MODULOS_CONFIGURACAO_PADRAO: readonly ModuloConfiguracaoCatalogo[] = Object.values(MODULOS).map(
   (modulo, indice) => ({
     codigo: modulo.codigo,
-    ativo: modulo.fase <= 2,
+    ativo: modulo.codigo !== ModuloCodigo.HLP,
     cor: COR_POR_AREA[modulo.area],
     icone: ICONE_POR_MODULO[modulo.codigo],
     ordem: (indice + 1) * 10,

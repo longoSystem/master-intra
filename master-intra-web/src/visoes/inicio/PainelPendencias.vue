@@ -42,6 +42,12 @@ const ICONES: Readonly<Record<TipoPendencia, Component>> = {
   RESERVA: CalendarClock,
   TAREFA: ListChecks,
   DOCUMENTO: FileSignature,
+  COMUNIDADE: Mail,
+  HOLERITE: ClipboardCheck,
+  RECRUTAMENTO: ClipboardList,
+  HELP_DESK: Megaphone,
+  BIBLIOTECA: BookOpen,
+  AUDITORIA_INTERNA: ClipboardCheck,
 };
 
 const TIPOS_CONTADORES: readonly TipoPendencia[] = ['REQUISICAO', 'TAREFA', 'DOCUMENTO', 'CURSO'];

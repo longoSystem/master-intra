@@ -37,7 +37,15 @@ export interface OpcoesContextoTransacao {
   escopoAmpliado?: readonly TabelaEscopoAmpliado[];
 }
 
-export type TabelaEscopoAmpliado = 'credenciais_usuario' | 'sessoes' | 'solicitacoes_lgpd';
+export type TabelaEscopoAmpliado =
+  | 'credenciais_usuario'
+  | 'sessoes'
+  | 'solicitacoes_lgpd'
+  | 'conversas'
+  | 'mensagens'
+  | 'holerites'
+  | 'holerite_ciencias'
+  | 'holerite_divergencias';
 
 export interface UnidadeTrabalho {
   executar<T>(

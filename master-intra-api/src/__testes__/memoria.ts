@@ -35,6 +35,20 @@ import { ProcessadorImagemSharp } from '../compartilhado/arquivos/processadorIma
 import { comporServicosFase2Conhecimento } from '../composicaoFase2Conhecimento.js';
 import { comporServicosFase2Requisicoes } from '../composicaoFase2Requisicoes.js';
 import { comporServicosFase2Conteudo } from '../composicaoFase2Conteudo.js';
+import { comporServicosFase3Comunicacao } from '../composicaoFase3Comunicacao.js';
+import {
+  DadosFase3Comunicacao,
+  RepositorioCanaisMemoria,
+  RepositorioChatMemoria,
+  RepositorioEngajamentoMemoria,
+} from './memoriaFase3Comunicacao.js';
+import { comporServicosFase3Pessoas, criarConfirmadorIdentidade } from '../composicaoFase3Pessoas.js';
+import {
+  DadosFase3Pessoas,
+  FonteCurriculoPerfilMemoria,
+  RepositorioHoleritesMemoria,
+  RepositorioRecrutamentoMemoria,
+} from './memoriaFase3Pessoas.js';
 import {
   DadosFase2,
   RepositorioCompromissosMemoria,
@@ -47,6 +61,19 @@ import {
 } from './memoriaFase2.js';
 import { DadosConhecimento, RepositorioCapacitacaoMemoria, RepositorioConhecimentoMemoria } from './memoriaConhecimento.js';
 import { DadosRequisicoes, PublicadorEventosMemoria, RepositorioFluxosMemoria, RepositorioRequisicoesMemoria } from './memoriaRequisicoes.js';
+import { comporServicosFase3Operacional } from '../composicaoFase3Operacional.js';
+import { CaptchaNuloDev } from '../modulos/extranet/captcha.js';
+import {
+  DadosWave04Fase3,
+  FonteFlagModuloMemoria,
+  FonteNoticiasExternasMemoria,
+  FonteRegrasBibliotecaMemoria,
+  FonteVagasPublicasMemoria,
+  RepositorioAuditoriaInternaMemoria,
+  RepositorioBibliotecaMemoria,
+  RepositorioExtranetMemoria,
+  RepositorioHelpDeskMemoria,
+} from './memoriaWave04Fase3.js';
 import { ContadorConvitesAgenda } from '../modulos/agenda/integracoes.js';
 import { comporServicosWave06 } from '../composicaoWave06.js';
 import { comporServicosWave07 } from '../composicaoWave07.js';
@@ -257,6 +284,11 @@ export const PERMISSOES_PERFIL: Record<string, PermissaoEfetiva[]> = {
     permissao(ModuloCodigo.ARQ, 'GERAL', AcaoPermissao.VISUALIZAR, EscopoPermissao.TODOS),
     permissao(ModuloCodigo.ARQ, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
     permissao(ModuloCodigo.DOC, 'GERAL', AcaoPermissao.PROPRIOS, EscopoPermissao.PROPRIOS),
+    // Fase 3 (Wave 02) — Chat e Engajamento para todos os colaboradores.
+    permissao(ModuloCodigo.CHT, 'GERAL', AcaoPermissao.VISUALIZAR, EscopoPermissao.TODOS),
+    permissao(ModuloCodigo.CHT, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
+    permissao(ModuloCodigo.ENG, 'GERAL', AcaoPermissao.VISUALIZAR, EscopoPermissao.TODOS),
+    permissao(ModuloCodigo.ENG, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
   ],
   [PerfilAcessoCodigo.GESTOR]: [
     permissao(ModuloCodigo.RES, 'GERAL', AcaoPermissao.APROVAR, EscopoPermissao.TODOS),
@@ -268,9 +300,11 @@ export const PERMISSOES_PERFIL: Record<string, PermissaoEfetiva[]> = {
     permissao(ModuloCodigo.ENQ, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
     permissao(ModuloCodigo.DOC, 'GERAL', AcaoPermissao.VISUALIZAR, EscopoPermissao.EQUIPE),
     permissao(ModuloCodigo.IND, 'GERAL', AcaoPermissao.VISUALIZAR, EscopoPermissao.EQUIPE),
+    permissao(ModuloCodigo.REC, 'GERAL', AcaoPermissao.VISUALIZAR, EscopoPermissao.TODOS),
+    permissao(ModuloCodigo.REC, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
   ],
   [PerfilAcessoCodigo.ADMIN_GERAL]: [
-    ...[ModuloCodigo.RES, ModuloCodigo.TAR, ModuloCodigo.ARQ, ModuloCodigo.DOC, ModuloCodigo.CPA, ModuloCodigo.IND, ModuloCodigo.API].map((m) =>
+    ...[ModuloCodigo.RES, ModuloCodigo.TAR, ModuloCodigo.ARQ, ModuloCodigo.DOC, ModuloCodigo.CPA, ModuloCodigo.IND, ModuloCodigo.API, ModuloCodigo.CHT, ModuloCodigo.CAN, ModuloCodigo.ENG].map((m) =>
       permissao(m, 'GERAL', AcaoPermissao.GERENCIAR, EscopoPermissao.TODOS),
     ),
     permissao(ModuloCodigo.REQ, 'GERAL', AcaoPermissao.GERENCIAR, EscopoPermissao.TODOS),
@@ -299,6 +333,8 @@ export const PERMISSOES_PERFIL: Record<string, PermissaoEfetiva[]> = {
     permissao(ModuloCodigo.COM, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
     permissao(ModuloCodigo.PER, 'GERAL', AcaoPermissao.GERENCIAR, EscopoPermissao.TODOS),
     permissao(ModuloCodigo.ENQ, 'GERAL', AcaoPermissao.CRIAR, EscopoPermissao.TODOS),
+    permissao(ModuloCodigo.HOL, 'GERAL', AcaoPermissao.GERENCIAR, EscopoPermissao.TODOS),
+    permissao(ModuloCodigo.REC, 'GERAL', AcaoPermissao.GERENCIAR, EscopoPermissao.TODOS),
   ],
   [PerfilAcessoCodigo.COMUNICACAO]: [ModuloCodigo.AVI, ModuloCodigo.COM, ModuloCodigo.NTC, ModuloCodigo.INS, ModuloCodigo.CAN, ModuloCodigo.SOC, ModuloCodigo.ENQ, ModuloCodigo.EVE, ModuloCodigo.GAL, ModuloCodigo.IDE, ModuloCodigo.CPA].map((m) =>
     permissao(m, 'GERAL', AcaoPermissao.GERENCIAR, EscopoPermissao.TODOS),
@@ -868,6 +904,12 @@ export interface AmbienteTeste {
   operacional: DadosOperacional;
   /** Documentos, campanhas, indicadores e integrações. */
   pessoas: DadosPessoas;
+  /** Fase 3 (Wave 02): chat, canais e engajamento. */
+  fase3Comunicacao: DadosFase3Comunicacao;
+  /** Fase 3 (Wave 03): holerites e recrutamento. */
+  fase3Pessoas: DadosFase3Pessoas;
+  /** Fase 3 (Wave 04): help desk, biblioteca, auditoria interna e extranet. */
+  fase3Operacional: DadosWave04Fase3;
 }
 
 /** Fakes da Wave 07 (estado + verificador de links sem rede). */
@@ -1076,7 +1118,7 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
     relogio,
     pepper: CONFIG_AUTH_TESTE.pepper,
   });
-  let socialRef: Pick<ServicoSocial, 'publicarAutomatica'> | undefined;
+  let socialRef: Pick<ServicoSocial, 'publicarAutomatica' | 'publicarNoContexto'> | undefined;
   const repoCredenciais = new RepositorioCredenciaisMemoria(pessoas);
   const fase2Pessoas = comporServicosFase2Pessoas({
     uow,
@@ -1131,6 +1173,85 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
       requisicoes: new RepositorioRequisicoesMemoria(requisicoes),
     },
   });
+  const dadosFase3Com = new DadosFase3Comunicacao();
+  const fase3Comunicacao = comporServicosFase3Comunicacao({
+    uow,
+    auditoria,
+    relogio,
+    verificador,
+    perfis: new FontePerfisMemoria(dados),
+    notificador: comuns.notificador,
+    fila: w04.fila,
+    email,
+    segredoAssinatura: CONFIG_AUTH_TESTE.pepper,
+    urlPublicaApi: 'https://api.teste.local',
+    linhaDoTempo: {
+      publicarNoContexto: (ctx, entrada) => {
+        if (!socialRef) throw new Error('ServicoSocial não inicializado.');
+        return socialRef.publicarNoContexto(ctx, entrada);
+      },
+    },
+    repos: {
+      chat: new RepositorioChatMemoria(dadosFase3Com, banco, w04.dados),
+      canais: new RepositorioCanaisMemoria(dadosFase3Com, banco, w04.dados),
+      engajamento: new RepositorioEngajamentoMemoria(dadosFase3Com, banco, w04.dados),
+    },
+  });
+  const dadosFase3Pessoas = new DadosFase3Pessoas();
+  const fonteUsuarios = {
+    usuariosPorEmpresa: (empresaId: Id) =>
+      banco.usuarios
+        .filter((u) => u.empresaId === empresaId && u.anonimizadoEm === null)
+        .map((u) => ({
+          id: u.id,
+          nome: u.nome,
+          email: u.email,
+          matricula: u.matricula,
+          superiorId: u.superior_id,
+        })),
+  };
+  const fase3Pessoas = comporServicosFase3Pessoas({
+    uow,
+    auditoria,
+    relogio,
+    cifra: cifraTeste,
+    verificador,
+    notificador: comuns.notificador,
+    email,
+    identidade: criarConfirmadorIdentidade(uow, new RepositorioAuthMemoria(banco), hasherTeste),
+    segredoReautenticacao: CONFIG_AUTH_TESTE.segredoAcesso,
+    repos: {
+      holerites: new RepositorioHoleritesMemoria(dadosFase3Pessoas, fonteUsuarios),
+      recrutamento: new RepositorioRecrutamentoMemoria(dadosFase3Pessoas, fonteUsuarios),
+      fonteCurriculo: new FonteCurriculoPerfilMemoria(fonteUsuarios),
+    },
+  });
+  const dadosWave04Fase3 = new DadosWave04Fase3();
+  const fase3Operacional = comporServicosFase3Operacional({
+    uow,
+    auditoria,
+    relogio,
+    verificador,
+    notificador: comuns.notificador,
+    email,
+    anexos: new RepositorioComumMemoria(dados),
+    armazenamento: w04.armazenamento,
+    feriados: compromissos,
+    conhecimento: fase2Conhecimento.conhecimento,
+    resolvedor: new ResolvedorMemoria(banco),
+    captcha: new CaptchaNuloDev(),
+    hasher: hasherTeste,
+    repos: {
+      helpdesk: new RepositorioHelpDeskMemoria(dadosWave04Fase3, banco),
+      flags: new FonteFlagModuloMemoria(dadosWave04Fase3, banco),
+      biblioteca: new RepositorioBibliotecaMemoria(dadosWave04Fase3, banco),
+      regrasBiblioteca: new FonteRegrasBibliotecaMemoria(dadosWave04Fase3),
+      auditoriaInterna: new RepositorioAuditoriaInternaMemoria(dadosWave04Fase3, banco),
+      extranet: new RepositorioExtranetMemoria(dadosWave04Fase3, banco),
+      vagasPublicas: new FonteVagasPublicasMemoria(dadosWave04Fase3),
+      noticiasExternas: new FonteNoticiasExternasMemoria(dadosWave04Fase3),
+    },
+  });
   const wave06 = comporServicosWave06({
     uow,
     auditoria,
@@ -1151,6 +1272,9 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
       ...fase2Requisicoes.provedores,
       ...fase2Operacional.provedores,
       ...fase2Pessoas.provedores,
+      ...fase3Comunicacao.provedores,
+      ...fase3Pessoas.provedores,
+      ...fase3Operacional.provedores,
     ],
     repos: {
       perfil: repoPerfil,
@@ -1167,6 +1291,7 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
     usuarios,
     transferencia: new ServicoTransferenciaAtividades(uow, repoUsuarios, [], auditoria),
     guardas: criarGuardas(auth, verificador),
+    verificador,
     pepper: CONFIG_AUTH_TESTE.pepper,
     comuns,
     comunicacao,
@@ -1177,8 +1302,11 @@ export function criarAmbienteTeste(banco = new BancoMemoria()): AmbienteTeste {
     fase2Requisicoes,
     fase2Operacional,
     fase2Pessoas,
+    fase3Comunicacao,
+    fase3Pessoas,
+    fase3Operacional,
   };
-  return { banco, relogio, uow, auditoria, email, verificador, servicos, w04, w05, w06, w07, f2, conhecimento, requisicoes, operacional, pessoas };
+  return { banco, relogio, uow, auditoria, email, verificador, servicos, w04, w05, w06, w07, f2, conhecimento, requisicoes, operacional, pessoas, fase3Comunicacao: dadosFase3Com, fase3Pessoas: dadosFase3Pessoas, fase3Operacional: dadosWave04Fase3 };
 }
 
 export const CLIENTE_TESTE = { idRequisicao: 'req-teste', ipHash: null, dispositivo: 'vitest' };

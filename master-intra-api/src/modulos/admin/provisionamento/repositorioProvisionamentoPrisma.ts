@@ -8,6 +8,7 @@ import {
   TERMOS_PADRAO,
 } from './catalogos.js';
 import { semearCatalogosFase2 } from './catalogosFase2.js';
+import { semearCatalogosFase3 } from './catalogosFase3.js';
 import type {
   DadosProvisionamentoEmpresa,
   EmpresaProvisionada,
@@ -94,10 +95,23 @@ export class RepositorioProvisionamentoEmpresaPrisma implements RepositorioProvi
       });
 
       const basesPadrao = await tx.baseLegalPadrao.findMany({ orderBy: { id: 'asc' } });
-      const bases = basesPadrao.length > 0 ? basesPadrao : BASES_LEGAIS_PADRAO;
+      const porTratamento = new Map<string, { modulo?: typeof BASES_LEGAIS_PADRAO[number]['modulo']; tratamento: string; finalidade: string; base_legal: typeof BASES_LEGAIS_PADRAO[number]['base_legal']; dados_tratados: string; retencao: string }>();
+      for (const b of BASES_LEGAIS_PADRAO) porTratamento.set(b.tratamento, { ...b });
+      for (const b of basesPadrao) {
+        const existente = porTratamento.get(b.tratamento);
+        porTratamento.set(b.tratamento, {
+          modulo: existente?.modulo,
+          tratamento: b.tratamento,
+          finalidade: b.finalidade,
+          base_legal: b.base_legal,
+          dados_tratados: b.dados_tratados,
+          retencao: b.retencao,
+        });
+      }
       await tx.baseLegal.createMany({
-        data: bases.map((b) => ({
+        data: [...porTratamento.values()].map((b) => ({
           empresa_id: empresaId,
+          modulo: b.modulo ?? null,
           tratamento: b.tratamento,
           finalidade: b.finalidade,
           base_legal: b.base_legal,
@@ -107,6 +121,7 @@ export class RepositorioProvisionamentoEmpresaPrisma implements RepositorioProvi
       });
 
       await semearCatalogosFase2(tx, empresaId);
+      await semearCatalogosFase3(tx, empresaId);
 
       return { empresaId, matrizId: matriz.id, slug: dados.slug };
     });

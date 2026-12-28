@@ -7,7 +7,13 @@ const tx = obterClienteTransacao;
 
 export class RepositorioNoticiasPrisma implements RepositorioNoticias {
   async salvarDetalhe(ctx: ContextoTransacao, conteudoId: Id, d: DetalheNoticia): Promise<void> {
-    const dados = { idioma: d.idioma, imagem_alt: d.imagemAlt, aprovacao_pendente: d.aprovacaoPendente, editado_em: d.editadoEm };
+    const dados = {
+      idioma: d.idioma,
+      imagem_alt: d.imagemAlt,
+      aprovacao_pendente: d.aprovacaoPendente,
+      editado_em: d.editadoEm,
+      ...(d.externa !== undefined ? { externa: d.externa } : {}),
+    };
     await tx(ctx).noticiaDetalhe.upsert({
       where: { empresa_id_conteudo_id: { empresa_id: ctx.empresaId, conteudo_id: conteudoId } },
       create: { empresa_id: ctx.empresaId, conteudo_id: conteudoId, ...dados },
@@ -19,7 +25,10 @@ export class RepositorioNoticiasPrisma implements RepositorioNoticias {
     if (conteudoIds.length === 0) return new Map();
     const linhas = await tx(ctx).noticiaDetalhe.findMany({ where: { conteudo_id: { in: [...conteudoIds] } } });
     return new Map(
-      linhas.map((l) => [l.conteudo_id, { idioma: l.idioma, imagemAlt: l.imagem_alt, aprovacaoPendente: l.aprovacao_pendente, editadoEm: l.editado_em }]),
+      linhas.map((l) => [
+        l.conteudo_id,
+        { idioma: l.idioma, imagemAlt: l.imagem_alt, aprovacaoPendente: l.aprovacao_pendente, editadoEm: l.editado_em, externa: l.externa },
+      ]),
     );
   }
 
@@ -85,5 +94,13 @@ export class RepositorioNoticiasPrisma implements RepositorioNoticias {
 
   async definirExigeAprovacao(ctx: ContextoTransacao, id: Id, exige: boolean): Promise<void> {
     await tx(ctx).categoria.update({ where: { id }, data: { exige_aprovacao: exige } });
+  }
+
+  async definirExterna(ctx: ContextoTransacao, conteudoId: Id, externa: boolean): Promise<void> {
+    await tx(ctx).noticiaDetalhe.upsert({
+      where: { empresa_id_conteudo_id: { empresa_id: ctx.empresaId, conteudo_id: conteudoId } },
+      create: { empresa_id: ctx.empresaId, conteudo_id: conteudoId, externa },
+      update: { externa },
+    });
   }
 }

@@ -86,4 +86,22 @@ describe('guards de rota', () => {
     expect((await navegar('/noticias/configuracoes')).name).toBe('noticias-configuracoes');
     expect((await navegar('/enquetes/nova')).name).toBe('sem-acesso');
   });
+
+  it('usuário EXTERNO autenticado é redirecionado de qualquer rota interna para /extranet (RN-EXT-01)', async () => {
+    const auth = entrar(['EXT', 'VISUALIZAR']);
+    auth.eu = {
+      ...auth.eu,
+      perfis: [{ perfil_id: 9, codigo: 'EXTERNO', nome: 'Externo', modulo: null }],
+    } as unknown as EuResposta;
+    expect((await navegar('/')).name).toBe('extranet');
+    expect((await navegar('/noticias')).name).toBe('extranet');
+    expect((await navegar('/admin/extranet')).name).toBe('extranet');
+    expect((await navegar('/extranet')).name).toBe('extranet');
+  });
+
+  it('Canal de denúncias, Trabalhe Conosco e formulários públicos funcionam sem login', async () => {
+    expect((await navegar('/denuncias/acme')).name).toBe('canal-denuncias');
+    expect((await navegar('/trabalhe-conosco/acme')).name).toBe('trabalhe-conosco');
+    expect((await navegar('/formularios-publicos/acme/pesquisa')).name).toBe('formulario-publico');
+  });
 });

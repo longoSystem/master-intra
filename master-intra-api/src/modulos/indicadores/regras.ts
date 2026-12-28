@@ -78,4 +78,13 @@ const MAPA_PREFIXO_MODULO: Readonly<Record<string, ModuloCodigo>> = {
   campanhas: ModuloCodigo.CPA,
   indicadores: ModuloCodigo.IND,
   integracoes: ModuloCodigo.API,
+  holerites: ModuloCodigo.HOL,
+  recrutamento: ModuloCodigo.REC,
+  chat: ModuloCodigo.CHT,
+  canais: ModuloCodigo.CAN,
+  engajamento: ModuloCodigo.ENG,
+  helpdesk: ModuloCodigo.HLP,
+  biblioteca: ModuloCodigo.BIB,
+  'auditoria-interna': ModuloCodigo.AUD,
+  extranet: ModuloCodigo.EXT,
 };

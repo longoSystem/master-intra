@@ -5,6 +5,7 @@ import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
+import websocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance } from 'fastify';
 import {
   jsonSchemaTransform,
@@ -60,6 +61,7 @@ export async function construirAplicacao({ ambiente, silenciarLogs = false, serv
   await app.register(multipart, {
     limits: { fileSize: ambiente.UPLOAD_MAX_MB * 1024 * 1024, files: 10 },
   });
+  await app.register(websocket);
 
   // RNF-MAN-05 / RF-API-10: documentação OpenAPI com esquemas de segurança.
   await app.register(swagger, {

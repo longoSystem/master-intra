@@ -80,7 +80,23 @@ Criados nas duas empresas (`empresa-a-teste` e `empresa-b-teste`) pelo mesmo `np
 | Indicadores | Painel `Adesão mensal (teste)` | Supressão de grupo `< 5` e visão do gestor |
 | Integrações | Credencial `Folha de pagamento (teste)` e webhook `Aviso de requisição (teste)` | OAuth2 `client_credentials` e entrega assinada |
 
-CA-07 é da Fase 3 (holerite) e não tem massa de testes.
+CA-07 é da Fase 3 (holerite) e está coberto nos testes automatizados abaixo, sem senhas gravadas.
+
+## Cenários e dados da Fase 3
+
+Coleta de cenários para homologação da Fase 3 (sem senhas gravadas; contas de teste utilizam `SEED_TEST_PASSWORD` quando aplicável):
+
+| Módulo | Cenário / registro fictício | Como conferir |
+|---|---|---|
+| Holerite Online (`CA-07`) | Importação CSV/XML cifrada em repouso (`AES-256-GCM`) para `colaborador` | Reautenticação em memória obrigatória; acesso de outra conta ou `admin.geral` retorna `404` e gera registro em `logs_auditoria`; ciência e divergência |
+| Chat e Reuniões (`CHT`) | Conversa direta e grupo entre `colaborador` e `gestor` + link de reunião `https://` | Mensagens em tempo real via WebSocket (`/api/v1/chat/ws`) com fallback polling; terceiro fora da conversa não vê pelo RLS; auditoria restrita |
+| Canais Editoriais (`CAN`) | Postagem no Blog, Hotsite temático, Newsletter com tracking HMAC e playlist de TV | Pixel de abertura e redirecionamento validam HMAC e domínio (sem open redirect); player de TV opera offline via cache local e rejeita conteúdo privado/PII |
+| Engajamento (`ENG`) | Stories (24h), reconhecimentos entre pares (máx. 5/mês), classificados (30d) e comunidades | Stories expirados somem automaticamente; 6º reconhecimento no mês é bloqueado; moderação de anúncio |
+| Recrutamento (`REC`) | Vaga interna/pública e candidatura interna de `colaborador` | Candidatura interna fica sigilosa ao gestor atual; quadro Kanban operável por teclado; descarte automático de currículos externos após 12 meses |
+| Help Desk (`HLP`) | Módulo desligado por padrão por empresa/unidade (`modulos_configuracao`) | Com módulo desligado responde `404` (fail-closed); quando habilitado, controla chamados, SLA e encerramento automático |
+| Biblioteca (`BIB`) | Acervo com exemplares, reserva e empréstimo | Bloqueio de novo empréstimo quando o colaborador possui item em atraso; avisos de devolução |
+| Auditoria Interna (`AUD`) | Checklist ponderado, plano de ação e não conformidade (NC) | Bloqueio de autoauditoria no próprio departamento e bloqueio de encerramento de NC pelo próprio responsável |
+| Extranet e Denúncias (`EXT`) | Conta `externo`, compartilhamento com expiração, Trabalhe Conosco e Canal de Denúncias | `externo` é isolado em `/extranet` (`404` nos módulos internos); denúncia anônima gera protocolo sem sessão nem IP; acesso vencido é revogado pelo job |
 
 ## Salvaguardas
 

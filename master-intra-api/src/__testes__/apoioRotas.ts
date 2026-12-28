@@ -7,6 +7,7 @@ import { manipuladoresAgenda } from '../modulos/agenda/tarefas.js';
 import { manipuladorFotos, manipuladorRemoverArquivo } from '../modulos/comum/fotos.js';
 import { TAREFA_PROCESSAR_IMPORTACAO } from '../modulos/integracoes/servicoRecursos.js';
 import { TAREFA_ENTREGAR_WEBHOOK } from '../modulos/integracoes/servicoWebhooks.js';
+import { TAREFA_ENVIAR_NEWSLETTER } from '../modulos/canais/servico.js';
 import { SENHA_VALIDA, criarAmbienteTeste, type AmbienteTeste } from './memoria.js';
 
 export const PUBLICO = { visibilidade: 'PUBLICO', criterios: [] };
@@ -62,6 +63,7 @@ export async function criarCenarioRotas(): Promise<CenarioRotas> {
     ...manipuladoresAgenda(s.agenda, s.reservas),
     [TAREFA_PROCESSAR_IMPORTACAO, (ctx, carga) => amb.servicos.fase2Pessoas.integracoes.recursos.processarImportacao(ctx, carga)],
     [TAREFA_ENTREGAR_WEBHOOK, (ctx, carga) => amb.servicos.fase2Pessoas.integracoes.webhooks.entregar(ctx, carga)],
+    [TAREFA_ENVIAR_NEWSLETTER, (ctx, carga) => amb.servicos.fase3Comunicacao.canais.processarEnvioNewsletter(ctx, carga)],
   ]);
 
   return {

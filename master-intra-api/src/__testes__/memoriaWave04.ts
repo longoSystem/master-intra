@@ -101,6 +101,7 @@ function normalizar(texto: string): string {
 
 export interface ConteudoMemoria extends DoTenant<ConteudoAcesso> {
   resumo: string | null;
+  corpoHtml?: string | null;
   excluidoEm: Date | null;
 }
 

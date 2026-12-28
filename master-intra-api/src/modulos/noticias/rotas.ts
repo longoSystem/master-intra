@@ -82,6 +82,19 @@ export function criarRotasNoticias(deps: DependenciasRotasNoticias): FastifyPlug
       { preHandler: ver, schema: { tags, params: paramId, body: enviarNoticiaEmailEntradaSchema, response: { 200: resultadoEnvioEmailSchema } } },
       (req) => servico.enviarEmail(atorDa(req), req.params.id, req.body.usuario_ids, metadadosDa(req, pepper)),
     );
+    app.post(
+      '/:id/externa',
+      {
+        preHandler: ver,
+        schema: {
+          tags,
+          params: paramId,
+          body: z.object({ externa: z.boolean() }),
+          response: { 200: z.object({ id: idSchema, externa: z.boolean() }) },
+        },
+      },
+      (req) => servico.definirExterna(atorDa(req), req.params.id, req.body.externa, metadadosDa(req, pepper)),
+    );
     app.get('/:id/imagem', { preHandler: ver, schema: { tags, params: paramId } }, async (req, res) => {
       const arquivo = await servico.imagem(atorDa(req), req.params.id);
       return res

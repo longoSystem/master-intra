@@ -425,4 +425,16 @@ export class ServicoNoticias {
     });
     return lerImagem(anexo, this.d.armazenamento);
   }
+
+  /** RF-NTC-10 / RN-EXT-02: ação explícita e registrada para tornar notícia externa. */
+  definirExterna(ator: UsuarioAutenticado, id: Id, externa: boolean, meta: MetadadosRequisicao): Promise<{ id: Id; externa: boolean }> {
+    return this.executar(ator, async (ctx) => {
+      await this.exigirAutorOuGestor(ctx, ator, id);
+      if (this.d.repo.definirExterna) {
+        await this.d.repo.definirExterna(ctx, id, externa);
+      }
+      await this.auditar(ctx, meta, externa ? 'noticia.marcar_externa' : 'noticia.desmarcar_externa', id);
+      return { id, externa };
+    });
+  }
 }

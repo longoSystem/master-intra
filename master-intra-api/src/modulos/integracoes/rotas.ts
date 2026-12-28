@@ -15,7 +15,9 @@ import {
   entregaWebhookSchema,
   EscopoApi,
   idSchema,
+  importacaoHoleriteSchema,
   importacaoIntegracaoEntradaSchema,
+  importarHoleriteApiEntradaSchema,
   listarChamadasQuerySchema,
   listarEntregasQuerySchema,
   listarEstruturaQuerySchema,
@@ -42,6 +44,7 @@ import { z } from 'zod';
 import { ErroDominio, ErroLimiteTaxa, ErroNaoAutenticado, ErroValidacao } from '../../compartilhado/erros/index.js';
 import { atorDa, metadadosDa, type Guardas } from '../../compartilhado/http/guardas.js';
 import type { ServicoEstrutura } from '../estrutura/servico.js';
+import type { ServicoHolerites } from '../holerites/servico.js';
 import type { ServicoUsuarios } from '../usuarios/servico.js';
 import type { AcessoIntegracao } from './ports.js';
 import type { OrigemChamada, ServicoCredenciais } from './servicoCredenciais.js';
@@ -73,6 +76,7 @@ export interface DependenciasRotasIntegracoes {
   webhooks: ServicoWebhooks;
   usuarios: ServicoUsuarios;
   estrutura: ServicoEstrutura;
+  holerites?: ServicoHolerites | undefined;
   guardas: Guardas;
   pepper: string;
 }
@@ -113,7 +117,7 @@ export function criarRotasIntegracoes(deps: DependenciasRotasIntegracoes): Fasti
 }
 
 // ==================================================================== API pública
-function rotasPublicas({ credenciais, recursos, usuarios, estrutura, pepper }: DependenciasRotasIntegracoes): FastifyPluginAsyncZod {
+function rotasPublicas({ credenciais, recursos, usuarios, estrutura, holerites, pepper }: DependenciasRotasIntegracoes): FastifyPluginAsyncZod {
   return async (app) => {
     const tags = ['integracoes'];
 
@@ -221,6 +225,34 @@ function rotasPublicas({ credenciais, recursos, usuarios, estrutura, pepper }: D
         );
       },
     );
+
+    // Holerites em lote (RF-API-04) — reutiliza ServicoHolerites com escopo de importação.
+    if (holerites) {
+      const escreverH = exigir(EscopoApi.IMPORTACOES_ESCREVER);
+      app.post(
+        '/holerites/importacoes',
+        {
+          ...escreverH,
+          bodyLimit: LIMITE_CORPO_IMPORTACAO,
+          schema: {
+            ...seg(EscopoApi.IMPORTACOES_ESCREVER),
+            headers,
+            body: importarHoleriteApiEntradaSchema,
+            response: { 201: importacaoHoleriteSchema },
+          },
+        },
+        async (req, res) => {
+          const acesso = acessoDa(req);
+          const resultado = await recursos.comIdempotencia(
+            acesso,
+            pedido(req, req.headers['idempotency-key'], req.body),
+            (v) => importacaoHoleriteSchema.parse(v),
+            () => holerites.importarPorCodigoApi(acesso.ator, req.body, metaDa(req)),
+          );
+          return res.status(201).send(resultado);
+        },
+      );
+    }
 
     // Estrutura (RF-API-05)
     const lerE = exigir(EscopoApi.ESTRUTURA_LER);

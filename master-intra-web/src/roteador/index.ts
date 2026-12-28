@@ -10,6 +10,8 @@ declare module 'vue-router' {
     permitirAutenticado?: boolean;
     /** Rota de passo obrigatório (troca de senha / termos): exige login, mas não os próprios bloqueios. */
     etapaObrigatoria?: 'senha' | 'termos';
+    /** Rota exclusiva do portal externo (RN-EXT-01). */
+    extranet?: boolean;
     /** Permissão exigida; sem ela, mostra a mesma tela de não encontrado (CA-04). */
     permissao?: { modulo: ModuloCodigo; acao?: AcaoPermissao | readonly AcaoPermissao[] };
   }
@@ -127,8 +129,35 @@ const rotas: RouteRecordRaw[] = [
       { path: 'cpa', name: 'campanhas', component: () => import('@/visoes/campanhas/CampanhasVisao.vue'), meta: { permissao: { modulo: 'CPA', acao: ['VISUALIZAR', 'GERENCIAR'] } } },
       { path: 'indicadores', name: 'indicadores', component: () => import('@/visoes/indicadores/IndicadoresVisao.vue'), meta: { permissao: { modulo: 'IND', acao: ['VISUALIZAR', 'GERENCIAR'] } } },
       { path: 'integracoes', name: 'integracoes', component: () => import('@/visoes/admin/integracoes/IntegracoesVisao.vue'), meta: { permissao: { modulo: 'API', acao: 'GERENCIAR' } } },
+      // Wave 05 (Fase 3): Chat e Reuniões, Canais e Engajamento.
+      { path: 'chat', name: 'chat', component: () => import('@/visoes/chat/ChatVisao.vue'), meta: { permissao: { modulo: 'CHT' } } },
+      { path: 'canais/hotsites/:slug', name: 'canais-hotsite-publico', component: () => import('@/visoes/canais/HotsitePublicoVisao.vue'), meta: { permissao: { modulo: 'CAN' } } },
+      { path: 'canais', name: 'canais', component: () => import('@/visoes/canais/CanaisVisao.vue'), meta: { permissao: { modulo: 'CAN' } } },
+      { path: 'engajamento', name: 'engajamento', component: () => import('@/visoes/engajamento/EngajamentoVisao.vue'), meta: { permissao: { modulo: 'ENG' } } },
+      // Wave 06 (Fase 3): Holerite, Recrutamento, Help Desk, Biblioteca e Auditoria Interna.
+      { path: 'holerites/:id(\\d+)', name: 'holerite-detalhe', component: () => import('@/visoes/holerites/DetalheHoleriteVisao.vue'), meta: { permissao: { modulo: 'HOL', acao: 'PROPRIOS' } } },
+      { path: 'holerites', name: 'holerites', component: () => import('@/visoes/holerites/HoleritesVisao.vue'), meta: { permissao: { modulo: 'HOL', acao: 'PROPRIOS' } } },
+      { path: 'recrutamento/vagas/:id(\\d+)', name: 'recrutamento-vaga', component: () => import('@/visoes/recrutamento/DetalheVagaVisao.vue'), meta: { permissao: { modulo: 'REC' } } },
+      { path: 'recrutamento', name: 'recrutamento', component: () => import('@/visoes/recrutamento/RecrutamentoVisao.vue'), meta: { permissao: { modulo: 'REC' } } },
+      { path: 'help-desk/:id(\\d+)', name: 'helpdesk-detalhe', component: () => import('@/visoes/helpdesk/DetalheChamadoVisao.vue'), meta: { permissao: { modulo: 'HLP', acao: 'VISUALIZAR' } } },
+      { path: 'help-desk', name: 'helpdesk', component: () => import('@/visoes/helpdesk/HelpDeskVisao.vue'), meta: { permissao: { modulo: 'HLP', acao: 'VISUALIZAR' } } },
+      { path: 'biblioteca/:id(\\d+)', name: 'biblioteca-obra', component: () => import('@/visoes/biblioteca/DetalheObraVisao.vue'), meta: { permissao: { modulo: 'BIB', acao: 'VISUALIZAR' } } },
+      { path: 'biblioteca', name: 'biblioteca', component: () => import('@/visoes/biblioteca/BibliotecaVisao.vue'), meta: { permissao: { modulo: 'BIB', acao: 'VISUALIZAR' } } },
+      { path: 'auditoria/:id(\\d+)', name: 'auditoria-detalhe', component: () => import('@/visoes/auditoria-interna/DetalheAuditoriaVisao.vue'), meta: { permissao: { modulo: 'AUD', acao: 'VISUALIZAR' } } },
+      { path: 'auditoria', name: 'auditoria', component: () => import('@/visoes/auditoria-interna/AuditoriaInternaVisao.vue'), meta: { permissao: { modulo: 'AUD', acao: 'VISUALIZAR' } } },
+      // Wave 07 (Fase 3): Administração da Extranet.
+      { path: 'admin/extranet', name: 'admin-extranet', component: () => import('@/visoes/admin/extranet/AdminExtranetVisao.vue'), meta: { permissao: { modulo: 'EXT', acao: 'GERENCIAR' } } },
       { path: 'nao-encontrado', name: 'sem-acesso', component: NaoEncontrado },
       { path: ':caminho(.*)*', name: 'nao-encontrado', component: NaoEncontrado },
+    ],
+  },
+  // Portal do Usuário Externo (RN-EXT-01: layout próprio, sem menu interno).
+  {
+    path: '/extranet',
+    component: () => import('@/visoes/extranet/LayoutExtranet.vue'),
+    meta: { extranet: true },
+    children: [
+      { path: '', name: 'extranet', component: () => import('@/visoes/extranet/PortalExtranetVisao.vue'), meta: { extranet: true, permissao: { modulo: 'EXT' } } },
     ],
   },
   {
@@ -141,7 +170,33 @@ const rotas: RouteRecordRaw[] = [
       { path: 'trocar-senha', name: 'trocar-senha', component: () => import('@/visoes/auth/TrocarSenhaVisao.vue'), meta: { etapaObrigatoria: 'senha' } },
       { path: 'termos', name: 'termos', component: () => import('@/visoes/auth/AceiteTermosVisao.vue'), meta: { etapaObrigatoria: 'termos' } },
       { path: 'verificar-certificado/:codigo?', name: 'verificar-certificado', component: () => import('@/visoes/capacitacao/VerificarCertificadoVisao.vue'), meta: { publica: true, permitirAutenticado: true } },
+      { path: 'extranet/convite/:slug?', name: 'extranet-convite', component: () => import('@/visoes/extranet/AceitarConviteExtranetVisao.vue'), meta: { publica: true } },
     ],
+  },
+  // Páginas públicas sem login (Trabalhe Conosco, Formulários Públicos, Canal de Denúncias).
+  {
+    path: '/trabalhe-conosco/:slug?',
+    name: 'trabalhe-conosco',
+    component: () => import('@/visoes/publico/TrabalheConoscoVisao.vue'),
+    meta: { publica: true, permitirAutenticado: true },
+  },
+  {
+    path: '/formularios-publicos/:slug/:formSlug',
+    name: 'formulario-publico',
+    component: () => import('@/visoes/publico/FormularioPublicoVisao.vue'),
+    meta: { publica: true, permitirAutenticado: true },
+  },
+  {
+    path: '/denuncias/:slug?',
+    name: 'canal-denuncias',
+    component: () => import('@/visoes/publico/CanalDenunciasVisao.vue'),
+    meta: { publica: true, permitirAutenticado: true },
+  },
+  {
+    path: '/tv/player/:token?',
+    name: 'tv-player',
+    component: () => import('@/visoes/canais/PlayerTvVisao.vue'),
+    meta: { publica: true, permitirAutenticado: true },
   },
 ];
 
@@ -157,7 +212,10 @@ roteador.beforeEach(async (destino) => {
   await auth.restaurar();
 
   if (destino.meta.publica) {
-    return auth.autenticado && !destino.meta.permitirAutenticado ? { name: 'inicio' } : true;
+    if (auth.autenticado && !destino.meta.permitirAutenticado) {
+      return auth.ehExterno ? { name: 'extranet' } : { name: 'inicio' };
+    }
+    return true;
   }
   if (!auth.autenticado) {
     return { name: 'login', query: destino.fullPath !== '/' ? { redirecionar: destino.fullPath } : {} };
@@ -169,7 +227,11 @@ roteador.beforeEach(async (destino) => {
     return destino.meta.etapaObrigatoria === 'termos' ? true : { name: 'termos' };
   }
   if (destino.meta.etapaObrigatoria) {
-    return { name: 'inicio' };
+    return auth.ehExterno ? { name: 'extranet' } : { name: 'inicio' };
+  }
+  // RN-EXT-01: usuário externo nunca acessa rotas internas.
+  if (auth.ehExterno && !destino.meta.extranet) {
+    return { name: 'extranet' };
   }
   const permissao = destino.meta.permissao;
   const exigida = permissao?.acao;

@@ -9,6 +9,13 @@ export const clienteHttp = axios.create({
   timeout: 15_000,
 });
 
+/** Cliente para rotas públicas/anônimas (Trabalhe Conosco, Denúncias): nunca envia cookies de sessão nem Authorization. */
+export const clientePublico = axios.create({
+  baseURL: configuracao.apiBaseUrl,
+  withCredentials: false,
+  timeout: 15_000,
+});
+
 /** Rotas que nunca disparam renovação automática (evita laço). */
 const ROTAS_SEM_RENOVACAO = ['/auth/login', '/auth/refresh', '/auth/logout', '/publico/'];
 

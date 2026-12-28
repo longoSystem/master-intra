@@ -43,6 +43,18 @@ export const MODULO_DO_CONTEUDO: Readonly<Record<TipoConteudo, ModuloCodigo>> = 
   ARQUIVO: 'ARQ',
   DOCUMENTO: 'DOC',
   AUTOMACAO_PUBLICACAO: 'CPA',
+  BLOG_POST: 'CAN',
+  HOTSITE: 'CAN',
+  STORY: 'ENG',
+  RECONHECIMENTO: 'ENG',
+  CLASSIFICADO: 'ENG',
+  COMUNIDADE: 'ENG',
+  VAGA: 'REC',
+  CHAMADO: 'HLP',
+  OBRA: 'BIB',
+  AUDITORIA_INTERNA: 'AUD',
+  CONVERSA: 'CHT',
+  FORMULARIO_PUBLICO: 'EXT',
 };
 
 /** Exclusões exigem confirmação explícita (RF-GER-11). */

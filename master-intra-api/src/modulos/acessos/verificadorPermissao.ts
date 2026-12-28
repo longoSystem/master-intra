@@ -1,15 +1,20 @@
 import {
   AcaoPermissao,
   EscopoPermissao,
+  ModuloCodigo,
   PerfilAcessoCodigo,
   type Id,
-  type ModuloCodigo,
 } from '@master-intra/contratos';
 import type { PerfilAtribuido, PermissaoEfetiva } from '../../compartilhado/autorizacao/tipos.js';
 
 /** Recurso protegido de dados pessoais de saúde: nunca liberado por perfil (zero break-glass). */
 export const RECURSO_FICHA_MEDICA = 'FICHA_MEDICA';
 export const RECURSO_GERAL = 'GERAL';
+
+/** RN-EXT-01: usuário externo não acessa feed, contatos, perfis nem qualquer módulo interno. */
+export function ehUsuarioExterno(sujeito: Pick<SujeitoPermissao, 'perfis'>): boolean {
+  return sujeito.perfis.some((p) => p.codigo === PerfilAcessoCodigo.EXTERNO);
+}
 
 /** Consultas de relacionamento usadas para avaliar escopos EQUIPE/AREA e concessões. */
 export interface RelacoesUsuarios {
@@ -42,6 +47,7 @@ export class VerificadorPermissao {
 
   /** Avaliação síncrona de acesso ao módulo (sem objeto) — usada pelos guards. */
   podeNoModulo(sujeito: SujeitoPermissao, modulo: ModuloCodigo, acao: AcaoPermissao, recurso = RECURSO_GERAL): boolean {
+    if (ehUsuarioExterno(sujeito) && modulo !== ModuloCodigo.EXT) return false;
     if (recurso === RECURSO_FICHA_MEDICA) return false;
     return this.semObjeto(this.candidatas(sujeito, modulo, acao, recurso), acao);
   }
@@ -52,6 +58,7 @@ export class VerificadorPermissao {
     acao: AcaoPermissao,
     recurso: RecursoProtegido = {},
   ): Promise<boolean> {
+    if (ehUsuarioExterno(sujeito) && modulo !== ModuloCodigo.EXT) return false;
     const nome = recurso.nome ?? RECURSO_GERAL;
     const { donoId } = recurso;
 

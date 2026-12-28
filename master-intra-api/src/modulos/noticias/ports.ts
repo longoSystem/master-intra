@@ -6,6 +6,7 @@ export interface DetalheNoticia {
   imagemAlt: string | null;
   aprovacaoPendente: boolean;
   editadoEm: Date | null;
+  externa?: boolean;
 }
 
 export interface VersaoRegistro {
@@ -43,4 +44,5 @@ export interface RepositorioNoticias {
   totalComentarios(ctx: ContextoTransacao, conteudoIds: readonly Id[]): Promise<Map<Id, number>>;
   buscarCategoria(ctx: ContextoTransacao, id: Id): Promise<CategoriaNoticia | null>;
   definirExigeAprovacao(ctx: ContextoTransacao, id: Id, exige: boolean): Promise<void>;
+  definirExterna?(ctx: ContextoTransacao, conteudoId: Id, externa: boolean): Promise<void>;
 }

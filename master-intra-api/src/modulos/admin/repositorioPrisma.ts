@@ -42,7 +42,10 @@ function log(l: Prisma.LogAuditoriaGetPayload<object>): LogAuditoriaDto {
 export class RepositorioAdminPrisma implements RepositorioAdmin {
   async listarMenu(ctx: ContextoTransacao): Promise<ModuloMenuAdminDto[]> {
     const tx = obterClienteTransacao(ctx);
-    const [catalogo, configs] = await Promise.all([tx.modulo.findMany({ orderBy: { codigo: 'asc' } }), tx.moduloConfiguracao.findMany()]);
+    const [catalogo, configs] = await Promise.all([
+      tx.modulo.findMany({ orderBy: { codigo: 'asc' } }),
+      tx.moduloConfiguracao.findMany({ where: { unidade_id: null } }),
+    ]);
     return catalogo
       .map((m) => {
         const c = configs.find((x) => x.codigo === m.codigo);
@@ -66,11 +69,15 @@ export class RepositorioAdminPrisma implements RepositorioAdmin {
     const tx = obterClienteTransacao(ctx);
     for (const m of modulos) {
       const dados = { ativo: m.ativo, rotulo: m.rotulo, icone: m.icone, cor: m.cor, ordem: m.ordem, grupo: m.grupo ?? null };
-      await tx.moduloConfiguracao.upsert({
-        where: { empresa_id_codigo: { empresa_id: ctx.empresaId, codigo: m.codigo } },
-        create: { empresa_id: ctx.empresaId, codigo: m.codigo, ...dados },
-        update: dados,
+      const existente = await tx.moduloConfiguracao.findFirst({
+        where: { empresa_id: ctx.empresaId, codigo: m.codigo, unidade_id: null },
+        select: { id: true },
       });
+      if (existente) {
+        await tx.moduloConfiguracao.update({ where: { id: existente.id }, data: dados });
+      } else {
+        await tx.moduloConfiguracao.create({ data: { empresa_id: ctx.empresaId, codigo: m.codigo, unidade_id: null, ...dados } });
+      }
     }
   }
 

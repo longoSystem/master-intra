@@ -66,6 +66,24 @@ import { moduloIndicadores } from './indicadores/index.js';
 import { criarRotasIndicadores } from './indicadores/rotas.js';
 import { moduloIntegracoes } from './integracoes/index.js';
 import { criarRotasIntegracoes } from './integracoes/rotas.js';
+import { moduloChat } from './chat/index.js';
+import { criarRotasChat } from './chat/rotas.js';
+import { moduloCanais } from './canais/index.js';
+import { criarRotasCanais, criarRotasCanaisPublicos } from './canais/rotas.js';
+import { moduloEngajamento } from './engajamento/index.js';
+import { criarRotasEngajamento } from './engajamento/rotas.js';
+import { moduloHolerites } from './holerites/index.js';
+import { criarRotasHolerites } from './holerites/rotas.js';
+import { moduloRecrutamento } from './recrutamento/index.js';
+import { criarRotasRecrutamento } from './recrutamento/rotas.js';
+import { moduloHelpDesk } from './helpdesk/index.js';
+import { criarRotasHelpDesk } from './helpdesk/rotas.js';
+import { moduloBiblioteca } from './biblioteca/index.js';
+import { criarRotasBiblioteca } from './biblioteca/rotas.js';
+import { moduloAuditoriaInterna } from './auditoria-interna/index.js';
+import { criarRotasAuditoriaInterna } from './auditoria-interna/rotas.js';
+import { moduloExtranet } from './extranet/index.js';
+import { criarRotasExtranet, criarRotasExtranetPublicas } from './extranet/rotas.js';
 import { moduloSocial } from './social/index.js';
 import { moduloSoftwares } from './softwares/index.js';
 import { moduloUsuarios } from './usuarios/index.js';
@@ -111,6 +129,19 @@ export const MODULOS_FASE_2: readonly DescritorModulo[] = [
   moduloCampanhas,
   moduloIndicadores,
   moduloIntegracoes,
+];
+
+/** Módulos da Fase 3 já entregues. */
+export const MODULOS_FASE_3: readonly DescritorModulo[] = [
+  moduloChat,
+  moduloCanais,
+  moduloEngajamento,
+  moduloHolerites,
+  moduloRecrutamento,
+  moduloHelpDesk,
+  moduloBiblioteca,
+  moduloAuditoriaInterna,
+  moduloExtranet,
 ];
 
 export interface OpcoesModulos {
@@ -182,9 +213,33 @@ export const registrarModulos: FastifyPluginAsync<OpcoesModulos> = async (app, {
       webhooks: fp.integracoes.webhooks,
       usuarios: servicos.usuarios,
       estrutura: servicos.estrutura,
+      holerites: servicos.fase3Pessoas.holerites,
       guardas,
       pepper,
     }),
     { prefix: moduloIntegracoes.prefixo },
   );
+  const { fase3Comunicacao: f3 } = servicos;
+  await app.register(
+    criarRotasChat({
+      servico: f3.chat,
+      guardas,
+      autenticador: servicos.auth,
+      verificador: servicos.verificador,
+      pepper,
+    }),
+    { prefix: moduloChat.prefixo },
+  );
+  await app.register(criarRotasCanais({ servico: f3.canais, guardas, pepper }), { prefix: moduloCanais.prefixo });
+  await app.register(criarRotasCanaisPublicos({ servico: f3.canais }), { prefix: '/publico/canais' });
+  await app.register(criarRotasEngajamento({ servico: f3.engajamento, guardas, pepper }), { prefix: moduloEngajamento.prefixo });
+  const { fase3Pessoas: f3p } = servicos;
+  await app.register(criarRotasHolerites({ servico: f3p.holerites, guardas, pepper }), { prefix: moduloHolerites.prefixo });
+  await app.register(criarRotasRecrutamento({ servico: f3p.recrutamento, guardas, pepper }), { prefix: moduloRecrutamento.prefixo });
+  const { fase3Operacional: f3o } = servicos;
+  await app.register(criarRotasHelpDesk({ servico: f3o.helpdesk, guardas, pepper }), { prefix: moduloHelpDesk.prefixo });
+  await app.register(criarRotasBiblioteca({ servico: f3o.biblioteca, guardas, pepper }), { prefix: moduloBiblioteca.prefixo });
+  await app.register(criarRotasAuditoriaInterna({ servico: f3o.auditoriaInterna, guardas, pepper }), { prefix: moduloAuditoriaInterna.prefixo });
+  await app.register(criarRotasExtranet({ servico: f3o.extranet, guardas, pepper }), { prefix: moduloExtranet.prefixo });
+  await app.register(criarRotasExtranetPublicas({ servico: f3o.extranet, pepper }), { prefix: '/publico' });
 };

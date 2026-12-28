@@ -27,6 +27,7 @@
     "@fastify/rate-limit": "^10.2.2",
     "@fastify/swagger": "^9.4.2",
     "@fastify/swagger-ui": "^6.1.5",
+    "@fastify/websocket": "^11.3.8",
     "@master-intra/contratos": "0.1.0",
     "@prisma/client": "^6.3.0",
     "argon2": "^0.41.1",

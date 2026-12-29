@@ -1,0 +1,70 @@
+# Wave 01 — Contratos, Banco de Dados (Schema Incremental + RLS) e Envelope Encryption do Cofre (`COF`)
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; ao concluir, atualize-o **apenas** se a wave introduzir novo contrato global estável e descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` (ou `extract . --code-only` se `graphify-out/graph.json` não existir) e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>` (fallback para `python` em Linux).
+   - **Alethe Orchestrator (modo sequencial síncrono headless):** grave um plano curto e cirúrgico da wave em `.alethe/waves/current-plan.md`, execute **imediatamente** nesta mesma sessão (**sem** pausar aguardando aprovação humana!), valide e expurgue `.alethe/waves/` ao terminar.
+   - **Evidência final honesta:** ao concluir, relate o que foi realmente executado e imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]` indicando apenas ferramentas de fato disponíveis/executadas.
+3. Trabalhe sempre a partir da raiz do repositório `master-intra/` usando caminhos relativos.
+4. No PowerShell, **nunca** encadeie comandos com `&&` (use `;` ou comandos separados).
+5. **Não** execute `git commit`, `git push`, `npm run build:dev`, `npm run build:homolog`, instruções `DELETE`/`DROP` no banco ou comandos destrutivos. Não leia `.env` com ferramenta de leitura de arquivo (verifique só nomes de chaves via script, nunca valores).
+6. **Proibição absoluta de `any`** (implícito ou explícito, inclusive `z.any()`) e de credenciais reais em código, prompts, logs ou `.env.example`.
+7. **Princípios SOLID obrigatórios no backend:** **rotas/controllers HTTP** (transporte, validação Zod, serialização), **casos de uso/services** (regras de negócio), **repositórios via interfaces/ports** (DIP) e **erros de domínio desacoplados do Fastify**, com injeção de dependência explícita. A API devolve dados limpos, **sem máscaras**; máscaras existem só no frontend.
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md` (seção de banco, criptografia e contratos)
+- `C:/Teampass/Boas_Praticas_Modulo_Cofre_Senhas_MasterIntra.md` (Seções 0, 2, 3 e 4)
+- `C:/Teampass/Requisitos_Teampass.MD` (RF-06..RF-15, RF-25, RNF-01..RNF-04, G-10..G-17, G-23)
+- `packages/contratos/src/enums.ts` e `master-intra-api/src/compartilhado/utilitarios/cifraCampos.ts`
+
+## Pré-requisitos
+- Fases 1, 2 e 3 do `master-intra` concluídas.
+- **Reutilize** a infraestrutura existente (`CifraCamposAesGcm`, `logs_auditoria`, `usuarios`, `estrutura`, `acessos`, `modulos_configuracao`).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Contratos Compartilhados (`packages/contratos`)
+- Registrar `COF: 'COF'` em `ModuloCodigo` e sua entrada em `MODULOS` (nome: `'Cofre de Senhas'`, área adequada em `AreaModulo`).
+- Criar contratos e enums `as const` para o domínio do cofre:
+  - `NivelPermissaoCofre`: `'W' | 'ND' | 'NE' | 'NDNE' | 'R' | 'NO'`
+  - `StatusSugestaoCofre`: `'PENDENTE' | 'APROVADA' | 'REJEITADA'`
+  - `TipoCampoCustomCofre`: `'TEXTO' | 'TEXTO_LONGO' | 'SENHA' | 'DATA' | 'LISTA' | 'URL'`
+  - `StatusBreakGlassCofre`: `'ATIVO' | 'EXPIRADO' | 'REVOGADO'`
+  - Schemas **Zod** iniciais para pastas, permissões de pasta, itens, versões, locks e resposta de revelação de segredo.
+
+### 2. Migrations Incrementais PostgreSQL + Prisma + RLS (`master-intra-api`)
+- Criar migration incremental (nunca recriar nem apagar tabelas; compatível com PostgreSQL 12+).
+- Convenções obrigatórias: nomes em **português do Brasil**, `snake_case`, sem acentos, `id serial4 NOT NULL` (`Int @id @default(autoincrement())`), FKs `int4`, `criado_em`/`atualizado_em`/`excluido_em` (`TIMESTAMPTZ`), constraints `pk_`/`fk_`/`uq_`/`idx_`/`ck_`/`pol_`.
+- **Multiempresa fail-closed:** todas as tabelas novas recebem `empresa_id int4 NOT NULL`, `uq_<tabela>_empresa_id_id`, FKs compostas `(empresa_id, <x>_id)` e `ENABLE` + `FORCE ROW LEVEL SECURITY` com `pol_<tabela>_isolamento_empresa` usando `fn_empresa_atual()`.
+- Tabelas desta wave:
+  1. `cofre_pastas` (`id`, `empresa_id`, `pasta_pai_id`, `nome`, `pessoal`, `dono_usuario_id`, `complexidade_minima_json`, `dias_expiracao`, `herdar_permissoes`, `criado_por_id`, `criado_em`, `atualizado_em`, `excluido_em`) — **RLS adicional para pastas pessoais**: somente o `dono_usuario_id` acessa por padrão, salvo sessão/autorização formal de recuperação *Break-Glass* (Cenário B).
+  2. `cofre_pasta_ancestrais` (Closure Table: `empresa_id`, `ancestral_id`, `descendente_id`, `profundidade`, sem `nested_set` para evitar corrupção em concorrência).
+  3. `cofre_permissoes_pasta` (`id`, `empresa_id`, `pasta_id`, `perfil_acesso_id` / `usuario_id`, `nivel_permissao`).
+  4. `cofre_itens` (`id`, `empresa_id`, `pasta_id`, `titulo`, `descricao`, `login_usuario`, `email`, `url`, `senha_cifrada`, `dek_cifrada`, `versao_cifra`, `chave_id`, `versao_atual`, `qualquer_um_edita`, `expira_em`, `criado_por_id`, `atualizado_por_id`, `criado_em`, `atualizado_em`, `excluido_em`).
+  5. `cofre_item_versoes` (snapshots históricos imutáveis com `versao`, `senha_cifrada`, `dek_cifrada`, `versao_cifra`, `chave_id`, `metadados_json`, `criado_por_id`, `criado_em`).
+  6. `cofre_item_bloqueios` (lock exclusivo de edição com `usuario_id`, `expira_em`, `heartbeat_em`).
+  7. `cofre_item_restricoes` (lista de permissão/restrição explícita por usuário/papel sobre o item).
+  8. `cofre_favoritos`, `cofre_tags`, `cofre_item_tags`, `cofre_anexos`, `cofre_campos_customizados`, `cofre_item_campos_valores`, `cofre_sugestoes`, `cofre_compartilhamentos_otv`, `cofre_break_glass_acessos`.
+
+### 3. Serviço de Envelope Encryption (`master-intra-api/src/modulos/cofre/`)
+- Criar `EnvelopadorSegredo` (interface/port + implementação `EnvelopadorSegredoAesGcm`) evoluindo `CifraCamposAesGcm`:
+  - Gera **DEK** aleatória de 32 bytes por item/versão (`randomBytes(32)`).
+  - Cifra o segredo com a DEK usando **AES-256-GCM** e **AAD** vinculando `empresa_id:item_id:versao:campo` (impedindo troca de ciphertexts entre linhas/empresas).
+  - Cifra a DEK com a KEK do ambiente (derivada/configurada via env, nunca hardcoded) gravando `versao_cifra` e `chave_id`.
+- Criar testes unitários cobrindo cifragem, decifragem, falha ao adulterar AAD (`empresa_id`/`item_id`/campo) e rotação/leitura por `versao_cifra`.
+
+### 4. Seeds
+- Atualizar `seed.ts` (idempotente): registrar módulo `COF` em `modulos_configuracao` e permissões iniciais por perfil (garantindo separação de funções: `ADMIN_GERAL` não recebe leitura automática das pastas compartilhadas por padrão).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. `packages/contratos`, Prisma schema, migrations RLS e `EnvelopadorSegredoAesGcm` compilando sem erros e sem nenhuma ocorrência de `any`.
+2. Gates executados e aprovados:
+   - `npm run build --prefix packages/contratos`
+   - `npx --prefix master-intra-api prisma validate`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+3. Nenhum arquivo fora do escopo (`planejamento/`, `SKILL-*.md`, `CLAUDE.md`, `GEMINI.md`, `automacao_wave/`) alterado.
+4. Ao finalizar, liste arquivos criados/alterados, tabelas/políticas RLS criadas e resultados das validações.

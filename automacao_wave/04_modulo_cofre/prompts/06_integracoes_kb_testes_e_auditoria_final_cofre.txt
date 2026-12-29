@@ -1,0 +1,53 @@
+# Wave 06 — Integrações (`/api/v1/integracoes` e `conhecimento`), Testes RLS e Auditoria Final (`COF`)
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se disponível, acione no início para classificar intenção/escopo.
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md`; descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize com `-m graphify update .` e consulte via `.alethe/query_graph.py <termo>`.
+   - **Alethe Orchestrator:** grave plano em `.alethe/waves/current-plan.md`, execute imediatamente, valide e expurgue `.alethe/waves/`.
+   - **Skill `gemini-frontend-design`:** aplique as regras de UI/UX caso ajuste qualquer tela/componente.
+   - **Evidência final honesta:** imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]`.
+3. Trabalhe sempre a partir da raiz `master-intra/`. No PowerShell, **nunca** use `&&`.
+4. **Proibição absoluta de `any`** (inclusive `z.any()`). SOLID no backend; máscaras só no frontend.
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md`, `README.md`
+- `C:/Teampass/Boas_Praticas_Modulo_Cofre_Senhas_MasterIntra.md`
+- `C:/Teampass/Requisitos_Teampass.MD` (RF-23, RF-30, RNF-03..RNF-10, G-09, G-35)
+
+## Pré-requisitos
+- Waves 01 a 05 concluídas.
+
+## Escopo Permitido e Entregáveis
+
+### 1. Integração com Base de Conhecimento (`conhecimento` / `BAS`)
+- Permitir vincular artigos existentes do módulo `conhecimento` a pastas/itens do cofre (runbooks/procedimentos), respeitando as permissões de ambos os módulos (usuário só vê o vínculo se tiver acesso ao item e ao artigo).
+
+### 2. API Pública e Webhooks (`integracoes` / `API`)
+- Expor operações escopadas do cofre via `/api/v1/integracoes` (OAuth 2.0 `client_credentials`, rate limit por credencial e escopos granulares `cofre:itens:read`, `cofre:itens:reveal`, `cofre:itens:write`), reutilizando o mesmo `AvaliadorPermissaoCofre` da UI (eliminando risco **G-09**).
+- Emitir eventos de webhook assinados (`HMAC-SHA256`) para eventos configuráveis do cofre (sem incluir senhas em texto claro no payload).
+
+### 3. Bateria de Testes de Segurança, RLS e Responsividade
+- Testes de integração em `master-intra-api/src/modulos/` (ignorados com aviso se `DATABASE_URL_TEST` não estiver definida):
+  - Isolamento multiempresa (`empresa_id`) via RLS com papel de runtime `master_intra_app`.
+  - Isolamento de pastas pessoais (outro usuário e `ADMIN_GERAL` bloqueados sem Break-Glass; acesso liberado e auditado com Break-Glass ativo).
+  - Matriz `W / ND / NE / NDNE / R / NO` incluindo tentativa de bypass movendo item para pasta menos restritiva (`G-18`).
+  - Consumo seguro de link OTV (`GET` não consome, `POST` consome uma única vez).
+- Testes frontend de regressão + conferência de navegação por teclado, foco visível, fechamento por `Esc` e ausência de scroll horizontal em 360px.
+
+### 4. Documentação Final e Registro de Tratamento LGPD
+- Registrar o módulo `COF` no catálogo de tratamentos LGPD (`lgpd` — RF-LGP-09), no `README.md` raiz e em `.alethe/elephant-state.md` (< 800 tokens).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Zero ocorrências de `any`; todos os testes unitários e de integração (com `DATABASE_URL_TEST` quando disponível) passando.
+2. Todos os gates executados e aprovados:
+   - `npm run build --prefix packages/contratos`
+   - `npx --prefix master-intra-api prisma validate`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+   - `npm test --prefix master-intra-web`
+3. Ao finalizar, liste arquivos alterados, endpoints/telas entregues, requisitos atendidos e resultados exatos de cada validação.

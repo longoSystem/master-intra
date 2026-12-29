@@ -1,0 +1,60 @@
+# Wave 02 — Backend Core do Cofre (`COF`): Pastas, RBAC Granular, Itens, Versões, Locks e Busca
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo e validar aderência aos requisitos (nunca simule execução se indisponível).
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>`.
+   - **Alethe Orchestrator:** grave um plano cirúrgico em `.alethe/waves/current-plan.md`, execute imediatamente, valide e expurgue `.alethe/waves/`.
+   - **Evidência final honesta:** imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL VALIDATION (<EXECUTOR>): OK]`.
+3. Trabalhe sempre a partir da raiz `master-intra/` usando caminhos relativos. No PowerShell, **nunca** use `&&`.
+4. **Proibição absoluta de `any`** (inclusive `z.any()`) e de credenciais reais.
+5. **Escopo Exclusivo de Backend:** não altere arquivos de `master-intra-web/`.
+6. **SOLID obrigatório:** rotas/controllers HTTP (Zod + transporte) -> casos de uso/services -> ports/repositórios Prisma -> erros de domínio mapeados em `compartilhado/http/tratadorErros.ts`. API retorna JSON em `snake_case`, datas ISO 8601 UTC e **sem máscaras**.
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`
+- `C:/Teampass/Boas_Praticas_Modulo_Cofre_Senhas_MasterIntra.md` (Seções 2, 3, 5 e 6)
+- `C:/Teampass/Requisitos_Teampass.MD` (RF-06..RF-17, RF-25, RF-28, RN-01..RN-06, G-02, G-18, G-21, G-23)
+
+## Pré-requisitos
+- Wave 01 concluída (`COF` em `packages/contratos`, tabelas `cofre_*` com RLS, `EnvelopadorSegredoAesGcm`).
+
+## Escopo Permitido e Entregáveis
+
+Implementar o módulo `master-intra-api/src/modulos/cofre/` e registrá-lo em `aplicacao.ts` sob `/api/v1/cofre` (rotas sem extensão):
+
+### 1. Motor de Permissões (Policy Engine do Cofre)
+- Centralizar `AvaliadorPermissaoCofre` no domínio (reutilizado por pastas, itens, busca e futuras integrações):
+  - União de papéis/perfis do usuário -> aplicar restrições explícitas do item (`cofre_item_restricoes`) -> aplicar `qualquer_um_edita` quando aplicável (com auditoria reforçada).
+  - **Separação de funções:** `ADMIN_GERAL` não lê segredos nem itens de pastas onde não possui direito explícito (salvo fluxo Break-Glass da Onda 5).
+  - **Bloqueio de bypass (G-18):** impedir movimentação de item para fora de pastas `ND`, `NE` ou `NDNE` (exigir `W` na pasta de origem **e** permissão de criação na pasta de destino na mesma transação).
+
+### 2. Pastas (`cofre_pastas` + `cofre_pasta_ancestrais`)
+- `GET /api/v1/cofre/pastas`: árvore hierárquica autorizada com contagem apenas dos itens visíveis ao usuário e filtro textual preservando ancestrais.
+- `POST /api/v1/cofre/pastas`: criar pasta/subpasta herdando permissões da pasta pai por padrão (`herdar_permissoes = true`, **G-34**) e populando `cofre_pasta_ancestrais`.
+- `PATCH /api/v1/cofre/pastas/:id`: editar nome, complexidade mínima, expiração, mover pasta (`SELECT ... FOR UPDATE` + validação anti-ciclo **RN-01**) e gerenciar matriz `cofre_permissoes_pasta`.
+- `DELETE /api/v1/cofre/pastas/:id`: soft-delete validando permissão e ausência de dependências bloqueantes.
+
+### 3. Itens, Revelação Auditada, Versões, Locks e Lixeira
+- `GET /api/v1/cofre/itens`: listagem paginada por pasta e busca global (`titulo`, `login_usuario`, `descricao`, `tags`, `url`, `pasta`) — **NUNCA retorna `senha_cifrada` nem senha em texto claro** (**RN-05**).
+- `GET /api/v1/cofre/itens/:id`: metadados completos do item autorizado (sem senha em texto claro).
+- `POST /api/v1/cofre/itens/:id/revelar`: valida RBAC, decifra via `EnvelopadorSegredo` com AAD, grava evento obrigatório em `logs_auditoria` e responde com `Cache-Control: no-store`.
+- `POST /api/v1/cofre/itens`: valida política de complexidade efetiva (mais restritiva entre global e pasta destino — **RN-02**), cifra com `EnvelopadorSegredo`, cria versão `1` em `cofre_item_versoes` e audita.
+- `POST /api/v1/cofre/itens/gerar-senha`: gerador CSPRNG aderente à política da pasta destino.
+- `PATCH /api/v1/cofre/itens/:id`: valida lock de edição (ou ausência de lock ativo de outro usuário), grava nova versão em `cofre_item_versoes` e atualiza item.
+- **Locks de Edição (G-21):** `POST /api/v1/cofre/itens/:id/bloqueio` (acquire/heartbeat com TTL padrão de 5 min), `DELETE /api/v1/cofre/itens/:id/bloqueio` (liberação explícita ou forçada por gestor/admin auditado).
+- **Histórico e Lixeira:** `GET /api/v1/cofre/itens/:id/versoes`, `POST /api/v1/cofre/itens/:id/versoes/:versao/restaurar` (gera nova versão), `DELETE /api/v1/cofre/itens/:id` (soft-delete para lixeira), `GET /api/v1/cofre/lixeira`, `POST /api/v1/cofre/lixeira/:id/restaurar` e `DELETE /api/v1/cofre/lixeira/:id` (expurgo definitivo restrito).
+
+### 4. Testes Unitários e de Rota
+- Testar `AvaliadorPermissaoCofre` cobrindo todas as combinações `W/ND/NE/NDNE/R/NO`, bloqueio de movimentação (`G-18`), anti-ciclo em pastas, `POST /revelar` auditado, ausência de senha em listagens e locks com expiração.
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Nenhum endpoint de listagem ou busca retorna senha decifrada; `POST /revelar` exige autorização e registra auditoria.
+2. Rotas inválidas ou não autorizadas retornam HTTP `403`/`404` JSON padrão **sem encerrar a sessão** (**G-02**).
+3. Gates aprovados:
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+4. Ao finalizar, liste arquivos alterados, endpoints criados e resultados das validações.

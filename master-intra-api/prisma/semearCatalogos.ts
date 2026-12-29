@@ -61,7 +61,13 @@ export async function semearCatalogos(prisma: PrismaClient): Promise<ResumoCatal
   for (const b of BASES_LEGAIS_PADRAO) {
     await prisma.baseLegalPadrao.upsert({
       where: { tratamento: b.tratamento },
-      create: { ...b },
+      create: {
+        tratamento: b.tratamento,
+        finalidade: b.finalidade,
+        base_legal: b.base_legal,
+        dados_tratados: b.dados_tratados,
+        retencao: b.retencao,
+      },
       update: { finalidade: b.finalidade, base_legal: b.base_legal, dados_tratados: b.dados_tratados, retencao: b.retencao },
     });
   }

@@ -1,0 +1,57 @@
+# Wave 03 — Frontend Core do Cofre (`COF`): Interface Principal, Pastas, Itens e Busca Global
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se o MCP `jev` estiver disponível nesta sessão, acione-o no início para classificar intenção/escopo.
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md` (< 800 tokens) para carregar invariantes; descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize o índice AST local com `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" -m graphify update .` e consulte símbolos/módulos via `"C:/Users/longo.juliano/AppData/Local/Python/pythoncore-3.14-64/python.exe" .alethe/query_graph.py <termo>`.
+   - **Alethe Orchestrator:** grave um plano cirúrgico em `.alethe/waves/current-plan.md`, execute imediatamente, valide e expurgue `.alethe/waves/`.
+   - **Skill `gemini-frontend-design`:** leia `~/.claude/skills/gemini-frontend-design/SKILL.md` ou `~/.gemini/config/skills/gemini-frontend-design/SKILL.md` (se disponível) e aplique suas regras de layout, cor, tipografia e acessibilidade dentro da stack oficial (Vue 3 + Tailwind CSS).
+   - **Evidência final honesta:** imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]`.
+3. Trabalhe sempre a partir da raiz `master-intra/` usando caminhos relativos. No PowerShell, **nunca** use `&&`.
+4. **Proibição absoluta de `any`** (inclusive `z.any()`).
+5. **Escopo Exclusivo de Frontend:** altere apenas `master-intra-web/`. Todos os componentes novos devem usar `<script setup lang="ts">`, Composition API, Tailwind CSS e Pinia.
+6. **Máscaras e Formatação:** mascaramento de senhas, formatação de datas e truncamentos ficam exclusivamente no frontend.
+
+## Referências Obrigatórias
+- `SKILL-FRONTEND.md`
+- `C:/Teampass/Boas_Praticas_Modulo_Cofre_Senhas_MasterIntra.md` (Seções 2, 3 e 7)
+- `C:/Teampass/Requisitos_Teampass.MD` (Seções 3.3, 3.4, RF-06..RF-17, RNF-08, G-04, G-28)
+
+## Pré-requisitos
+- Wave 02 concluída (endpoints `/api/v1/cofre/*` disponíveis).
+
+## Escopo Permitido e Entregáveis
+
+### 1. Roteamento, Serviço HTTP e Store (`master-intra-web/src/`)
+- Criar `servicos/cofre.ts` tipado consumindo `/api/v1/cofre/*` (sem armazenar senhas reveladas em `localStorage`/`sessionStorage`).
+- Criar `stores/cofre.ts` (Pinia) gerenciando árvore de pastas, pasta selecionada, lista paginada de itens, item selecionado, estado temporário de revelação em memória (limpo ao trocar de item/sair da tela) e timer de limpeza do clipboard.
+- Registrar rotas do módulo `cofre` no roteador e entrada no menu lateral respeitando permissões.
+
+### 2. Visão Principal em 3 Painéis (`visoes/cofre/CofreVisao.vue`)
+- **Painel Esquerdo — Árvore de Pastas:**
+  - Filtro em tempo real preservando ancestrais, contadores de itens visíveis, expandir/recolher e menu contextual acessível por clique/teclado (`Esc` fecha, sem sobreposição jQuery UI — **G-04**).
+  - Ações conforme permissão: criar, editar, mover, excluir pasta e gerenciar permissões (`W/ND/NE/NDNE/R/NO`).
+- **Painel Superior Direito — Lista de Itens:**
+  - Breadcrumb da pasta atual, filtro rápido, ordenação, paginação e botões de Novo Item / Busca Global / Lixeira.
+- **Painel Inferior/Lateral Direito — Detalhes do Item:**
+  - Exibição limpa de Descrição, Login, E-mail, URL, Tags, Restrições e Data de Expiração.
+  - Campo **Senha** mascarado (`••••••••••••`) com botões explícitos:
+    - **Exibir/Ocultar** (chama `POST /itens/:id/revelar` somente ao clicar em exibir; oculta automaticamente após timeout configurável);
+    - **Copiar Senha** (chama `/revelar` se necessário, copia para clipboard e inicia contagem regressiva de 30s para **limpar o clipboard automaticamente** — **G-28**);
+    - **Copiar Login / URL / E-mail**.
+  - Indicação visual de lock de edição (quem está editando + opção de forçar desbloqueio se autorizado) e acesso ao **Histórico de Versões** (comparação e restauração).
+
+### 3. Modais e Telas Secundárias do MVP
+- **Modal Criar/Editar Item:** validação client-side alinhada à complexidade mínima da pasta, **Gerador de Senhas** integrado (comprimento, maiúsculas, minúsculas, números, símbolos, copiar/aplicar) e heartbeat de lock enquanto aberto.
+- **Busca Global e Lixeira:** tabela paginada (10/25/50/100) sem scroll horizontal forçado em 360px/1440px, e tela de Lixeira com restauração e expurgo conforme permissão.
+- **Testes Frontend:** testes Vitest para store, limpeza automática de clipboard, mascaramento/revelação controlada e fluxos principais da visão.
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Zero ocorrências de `any`; responsividade preservada em 360px e desktop; navegação por teclado funcional.
+2. Gates aprovados:
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+   - `npm test --prefix master-intra-web`
+3. Ao finalizar, liste componentes/arquivos criados, fluxos entregues e resultados exatos das validações.

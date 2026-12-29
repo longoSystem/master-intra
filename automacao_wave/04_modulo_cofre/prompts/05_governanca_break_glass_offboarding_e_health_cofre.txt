@@ -1,0 +1,52 @@
+# Wave 05 — Governança: Break-Glass, Offboarding, Vencimentos e Password Health (`COF`)
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se disponível, acione no início para classificar intenção/escopo.
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md`; descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize com `-m graphify update .` e consulte via `.alethe/query_graph.py <termo>`.
+   - **Alethe Orchestrator:** grave plano em `.alethe/waves/current-plan.md`, execute imediatamente, valide e expurgue `.alethe/waves/`.
+   - **Skill `gemini-frontend-design`:** aplique as regras de UI/UX dentro de Vue 3 + Tailwind CSS.
+   - **Evidência final honesta:** imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]`.
+3. Trabalhe sempre a partir da raiz `master-intra/`. No PowerShell, **nunca** use `&&`.
+4. **Proibição absoluta de `any`** (inclusive `z.any()`). SOLID no backend; máscaras só no frontend.
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md`
+- `C:/Teampass/Boas_Praticas_Modulo_Cofre_Senhas_MasterIntra.md` (Seções 0, 5, 6 e 7)
+- `C:/Teampass/Requisitos_Teampass.MD` (RF-27..RF-29, RN-03, RN-08, RN-09, G-14, G-15, G-19, G-24, G-30)
+
+## Pré-requisitos
+- Waves 01 a 04 concluídas.
+
+## Escopo Permitido e Entregáveis
+
+### 1. Fluxo Formal *Break-Glass* (Pastas Compartilhadas e Recuperação de Pastas Pessoais — G-15, G-24)
+- **Backend + Frontend:**
+  - `POST /api/v1/cofre/break-glass`: permite que `ADMIN_GERAL` (ou papel de segurança/DPO configurado) solicite acesso emergencial temporário (TTL configurável, padrão 30 min) a uma pasta compartilhada específica ou à pasta pessoal de um colaborador (Cenário B — ex.: desligamento/emergência).
+  - Exige **justificativa obrigatória** (mínimo de caracteres + número de protocolo/incidente opcional).
+  - Grava registro destacado em `cofre_break_glass_acessos` e `logs_auditoria`, e dispara **alerta imediato** via `notificacoes` para DPO/Diretoria/gestores configurados.
+  - Endpoints para listar sessões Break-Glass ativas/históricas e revogar acesso antecipadamente.
+
+### 2. Relatório de *Offboarding* (RN-08 / G-19)
+- Ao consultar ou inativar um colaborador no módulo `usuarios`, disponibilizar endpoint e tela no cofre: **"Credenciais visualizadas/copiadas pelo usuário"** (filtrável por período), permitindo marcar itens críticos para rotação imediata (`rotacao_pendente`).
+
+### 3. Alertas de Vencimento / Renovação e Rotação de Chaves (`tarefas_fila`)
+- Job agendado em `tarefas_fila` (respeitando `WORKER_ENABLED=true`) que identifica itens próximos do vencimento ou vencidos (`expira_em`) e notifica os responsáveis via `notificacoes` (sem jamais incluir senhas no e-mail).
+- Utilitário administrativo de **re-wrap assíncrono de DEKs** por `chave_id` / `versao_cifra` em `tarefas_fila` (para rotação de KEK sem downtime — **G-14**).
+
+### 4. Painel *Password Health* e Auditoria do Cofre (G-30)
+- Tela de saúde do cofre (para gestores/admins das pastas em que têm visibilidade ou métricas agregadas sem expor segredos): senhas vencidas, senhas que não atendem mais à política da pasta, itens com `rotacao_pendente` e detecção de senhas reutilizadas (comparação por HMAC com pepper no servidor, sem armazenar senha em claro).
+- Visualizador filtrado dos logs de auditoria do cofre (revelações, cópias, alterações, movimentações, OTV, Break-Glass e falhas de acesso).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Break-Glass exige justificativa, tem expiração automática, audita e dispara notificação; offboarding lista apenas itens realmente revelados/copiados pelo usuário alvo.
+2. Gates aprovados:
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+   - `npm test --prefix master-intra-web`
+3. Ao finalizar, liste arquivos alterados, jobs/endpoints criados e resultados das validações.

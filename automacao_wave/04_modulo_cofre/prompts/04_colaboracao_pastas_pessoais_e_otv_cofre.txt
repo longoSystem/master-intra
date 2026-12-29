@@ -1,0 +1,59 @@
+# Wave 04 — Colaboração, Pastas Pessoais (Cenário B), Anexos, Sugestões e Links OTV (`COF`)
+
+## Modo de Execução (Headless Síncrono)
+1. Execute todas as leituras, criações e edições na thread principal. **PROIBIDO** acionar subagentes assíncronos, background tasks ou `swarm` (mantenha `SWARM` desativado).
+2. **Pipeline Obrigatório de Engenharia de Contexto (JEV + Graphify + Alethe + Elephant-Goldfish Model + Gemini-Frontend-Design):**
+   - **JEV (MCP):** se disponível, acione no início para classificar intenção/escopo.
+   - **Elephant-Goldfish Model (EGM):** leia `.alethe/elephant-state.md`; descarte leituras brutas intermediárias (*Goldfish*).
+   - **Graphify (sem leitura bruta de `graphify-out/**`):** atualize com `-m graphify update .` e consulte via `.alethe/query_graph.py <termo>`.
+   - **Alethe Orchestrator:** grave plano em `.alethe/waves/current-plan.md`, execute imediatamente, valide e expurgue `.alethe/waves/`.
+   - **Skill `gemini-frontend-design`:** aplique as regras de UI/UX dentro de Vue 3 + Tailwind CSS.
+   - **Evidência final honesta:** imprima `[GRAPHIFY + ALETHE + SWARM(OFF) + JEV + ELEPHANT-GOLDFISH-MODEL + GEMINI-FRONTEND-DESIGN VALIDATION (<EXECUTOR>): OK]`.
+3. Trabalhe sempre a partir da raiz `master-intra/`. No PowerShell, **nunca** use `&&`.
+4. **Proibição absoluta de `any`** (inclusive `z.any()`). SOLID no backend; máscaras só no frontend.
+
+## Referências Obrigatórias
+- `SKILL-BACKEND.md`, `SKILL-FRONTEND.md`
+- `C:/Teampass/Boas_Praticas_Modulo_Cofre_Senhas_MasterIntra.md` (Seções 0, 4, 5 e 6)
+- `C:/Teampass/Requisitos_Teampass.MD` (RF-08, RF-16, RF-18..RF-22, RF-24, RN-07, G-16, G-20, G-22, G-25)
+
+## Pré-requisitos
+- Waves 01, 02 e 03 concluídas.
+
+## Escopo Permitido e Entregáveis
+
+### 1. Pastas Pessoais (Cenário B — Privadas com Recuperação Corporativa Auditada)
+- Backend + Frontend: criação automática ou sob demanda da pasta pessoal do colaborador (`pessoal = true`, `dono_usuario_id = usuario.id`).
+- No uso normal, **nenhum outro usuário** (nem `ADMIN_GERAL`) visualiza ou acessa itens da pasta pessoal.
+- Exibir aviso claro de privacidade/LGPD na interface da pasta pessoal informando a política corporativa de recuperação (*escrow* auditado na Onda 5).
+
+### 2. Favoritos, Últimos Acessados e Ações em Massa
+- Endpoints + UI para favoritar/desfavoritar itens (`cofre_favoritos`), listar favoritos (com *empty state* claro) e dropdown de últimos itens visualizados na sessão (sem expor senhas e respeitando revogação em tempo real).
+- Ações em massa na busca global (mover/excluir) validando permissão item a item atomicamente na API.
+
+### 3. Anexos Criptografados e Campos Customizados
+- Reaproveitar infraestrutura de `arquivos` + driver antivírus (`clamav` quando ativo), cifrando o conteúdo/DEK em repouso com `EnvelopadorSegredo` e validando *magic bytes* + tamanho + hash SHA-256 (**G-11**, **G-16**).
+- CRUD de categorias/campos customizados por pasta (`cofre_campos_customizados`), tratando campos do tipo `SENHA` com a mesma cifragem e auditoria de revelação do campo principal.
+
+### 4. Fluxo de Sugestões / Aprovação (Anti-*Lost Update*)
+- Usuários com permissão limitada podem propor novo item ou alteração em `cofre_sugestoes` registrando `versao_base`.
+- Tela/fila de revisão para gestores/revisores com comparação (*diff* antes vs. depois), bloqueando aprovação cega caso `versao_atual != versao_base` (**G-20**) e notificando autor via `notificacoes`.
+
+### 5. Compartilhamento One-Time View (OTV) Anti-Preview
+- Gerar link temporário (`cofre_compartilhamentos_otv`) com TTL configurável, limite de visualizações (padrão 1) e PIN opcional.
+- **Regra anti-preview (RN-07 / G-22):** `GET` na rota pública do OTV renderiza apenas tela neutra com botão **"Revelar credencial"** (nunca consome o contador em `GET`/`HEAD` de bots de pré-visualização). A revelação e o consumo ocorrem exclusivamente via `POST` explícito com rate limit e proteção anti-bot.
+
+### 6. Importação e Exportação Segura
+- Importação de CSV / KeePass XML com **pré-visualização** e relatório linha a linha antes de gravar.
+- Exportação controlada (CSV / JSON cifrado) exigindo reautenticação (senha atual) + permissão explícita + auditoria + **sanitização contra *CSV Formula Injection*** (prefixar células iniciadas por `=`, `+`, `-`, `@`, `\t`, `\r` — **G-25**).
+
+## Critérios Objetivos de Aceite / Gate de Validação
+1. Links OTV não são consumidos por requisições `GET`/`HEAD`; importação/exportação sanitizada; sugestões detectam conflito de `versao_base`.
+2. Gates aprovados:
+   - `npm run build --prefix packages/contratos`
+   - `npm run build --prefix master-intra-api`
+   - `npm test --prefix master-intra-api`
+   - `npm run typecheck --prefix master-intra-web`
+   - `npm run build --prefix master-intra-web`
+   - `npm test --prefix master-intra-web`
+3. Ao finalizar, liste arquivos alterados, endpoints/telas entregues e resultados das validações.
